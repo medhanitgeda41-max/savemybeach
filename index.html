@@ -110,6 +110,12 @@ label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-to
 .welcome h2{font-size:30px;line-height:1.12;margin:0 0 6px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
 .welcome p{margin:0;font-size:16px;color:#21424F;font-weight:600}
 .foot a{color:inherit}
+.pts{width:100%;border-collapse:collapse;border:none;margin:6px 0 10px}
+.pts td{border:none;padding:7px 0;font-size:15px}
+.pts td:last-child{text-align:right;font-weight:700;color:var(--coral);white-space:nowrap}
+#locask{position:fixed;inset:0;background:rgba(10,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:999;padding:18px}
+#locask .locbox{background:#fff;border-radius:22px;padding:24px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#locask .card{box-shadow:none;margin:0;padding:0}
 </style>
 </head>
 <body>
@@ -159,7 +165,7 @@ const main = $("#main");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 function toast(t, ms = 2800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
-const ERR = { photo: "That photo could not be read. Please try again.", reused: "This photo was already used.", location: "Please allow location so we know where it is.",
+const ERR = { photo: "That photo could not be read. Please try again.", reused: "This photo was already used.", location: "We couldn't get your position yet. Please try again in a few seconds.", locdenied: "Location is turned off for this app, so we can't send help to the right place.",
   limit: "You've sent a lot of photos today. Thank you! Try again tomorrow.", farbin: "You're not at a bin yet. Walk a little closer.", late: "Time is up (30 minutes). Start a new clean-up.",
   done: "Already finished.", nocollect: "This clean-up was not found.", points: "Not enough points yet.", invite: "This invite code is wrong or expired.", login: "Wrong ID or PIN.",
   pin: "PIN must be 4 to 8 numbers.", locked: "Too many tries. Wait 15 minutes.", auth: "Please log in again.", taken: "Another guard already took this.", notyours: "This alert belongs to another guard.",
@@ -177,12 +183,41 @@ async function api(action, data = {}, token) {
 }
 
 // ---------- location ----------
+// Location: the app asks for it as soon as it opens (the phone shows "Allow location?").
+// The last good position is kept, so a report still works if the GPS is slow for a moment.
+let lastLoc = null, locState = "unknown";
 function getLocation(timeout = 12000) {
   return new Promise((res, rej) => {
     if (!navigator.geolocation) return rej(new Error("location"));
-    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
-      () => rej(new Error("location")), { enableHighAccuracy: true, timeout, maximumAge: 15000 });
+    navigator.geolocation.getCurrentPosition(p => { lastLoc = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; locState = "granted"; locBanner(); res(lastLoc); },
+      err => { if (err && err.code === 1) { locState = "denied"; locBanner(); } if (lastLoc && Date.now() - lastLoc.t < 10 * 60000) res(lastLoc); else rej(new Error(err && err.code === 1 ? "locdenied" : "location")); },
+      { enableHighAccuracy: true, timeout, maximumAge: 15000 });
   });
+}
+async function askLocationAtStart() {
+  try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" }); locState = p.state; p.onchange = () => { locState = p.state; locBanner(); }; } } catch {}
+  if (locState === "granted") { getLocation(15000).catch(() => {}); return; }
+  showLocAsk();                                  // our own "Allow location" screen; the tap opens the phone's permission question
+}
+function showLocAsk() {
+  if (document.getElementById("locask")) return;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>Allow location</h2>
+    <p>Save My Beach needs your location so the nearest beach guard knows exactly where to go. It's only used when you send a photo.</p>
+    <button class="btn coral" id="locyes">Allow location</button><button class="btn ghost" id="locno">Not now</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector("#locno").onclick = () => d.remove();
+  d.querySelector("#locyes").onclick = () => {
+    d.querySelector("#locyes").textContent = "Waiting for your phone…";
+    getLocation(20000).then(() => d.remove()).catch(e => {
+      if (e.message === "locdenied") { d.querySelector(".locbox").innerHTML = locHelp(true); }
+      else { d.querySelector("#locyes").textContent = "Try again"; }
+    });
+  };
+}
+function locBanner() {
+  const b = document.getElementById("locbar"); if (!b) return;
+  b.classList.toggle("hidden", locState === "granted" || locState === "unknown");
 }
 function distM(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 function bearing(a, b, c, d) { const r = x => x * Math.PI / 180; const y = Math.sin(r(d - b)) * Math.cos(r(c)); const x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
@@ -286,8 +321,15 @@ function userTabs() {
 }
 function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
 
+function locHelp(inPopup) {
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  return `<div class="card hero"><div class="big">📍</div><h2>Allow location</h2><p>Your location tells the nearest beach guard exactly where to go. It's used only when you send a photo.</p>
+    <div class="next" style="text-align:left">${ios ? "Open <b>Settings → Privacy & Security → Location Services</b>, turn it on, then choose <b>Safari Websites</b> (or Save My Beach) → <b>While Using</b>."
+      : "Tap the <b>🔒 icon</b> next to the address (or long-press the app icon → <b>App info</b>) → <b>Permissions → Location → Allow</b>."}</div>
+    <button class="btn coral" onclick="location.reload()">I allowed it – try again</button><button class="btn ghost" onclick="${inPopup ? "document.getElementById('locask').remove()" : "showHome()"}">${inPopup ? "Not now" : "Back"}</button></div>`;
+}
 function showHome() {
-  main.innerHTML = `
+  main.innerHTML = `<div id="locbar" class="card hidden" style="border-left:6px solid var(--coral);cursor:pointer" onclick="showLocAsk()"><b>📍 Location not allowed yet</b><p>Tap here to allow it, so guards can find what you report.</p></div>
   <div class="welcome"><h2>Keep Al Dhafra's<br>beaches safe</h2><p>حافظ على شواطئ الظفرة</p></div>
   <div class="card hero">
     <h2>See something on the beach?</h2>
@@ -300,10 +342,16 @@ function showHome() {
   </div>
   <div class="card">
     <h3>How points work</h3>
-    <p>Clean 1–5 items: <b>5</b> · 6–20 items: <b>15</b> · a full bag: <b>30</b> · a report that saves an animal: <b>50</b>.</p>
+    <table class="pts">
+      <tr><td>🧴 Clean 1–5 items</td><td>5 pts</td></tr>
+      <tr><td>🛍️ Clean 6–20 items</td><td>15 pts</td></tr>
+      <tr><td>🗑️ A full bag</td><td>30 pts</td></tr>
+      <tr><td>🐢 A report that saves an animal</td><td>50 pts</td></tr>
+    </table>
     <p>Spend points on discounts at partner shops in Al Dhafra.</p>
   </div>
   <p class="foot">No name or phone number needed. Beach guards never see who reported.</p>`;
+  locBanner();
 }
 
 let busy = false;
@@ -316,13 +364,14 @@ async function startPhoto() {
   try {
     const im = await fileToImage(file);
     const p = prepare(im), takenAt = await photoTime(file);
-    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(() => null)]);
+    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(e => (e.message === "locdenied" ? "denied" : null))]);
+    if (loc === "denied") throw new Error("locdenied");
     $("#s1").className = "step ok"; $("#s2").className = loc ? "step ok" : "step"; $("#s3").className = "step on";
     if (!loc) throw new Error("location");
     const r = await api("analyze", { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, takenAt, ...loc }, await userToken());
     showAnalysis(r, p.data, phone);
   } catch (e) {
-    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+    main.innerHTML = e.message === "locdenied" ? locHelp() : `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
   } finally { busy = false; }
 }
 
@@ -524,7 +573,7 @@ async function showMine() {
 
 // =====================================================================
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-userTabs(); U.collect ? showCollect() : showHome(); loadHome(); setTimeout(() => getModel().catch(() => {}), 1500);
+userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(() => getModel().catch(() => {}), 1500);
 </script>
 </body>
 </html>
