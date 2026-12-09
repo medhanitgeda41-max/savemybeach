@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Save My Beach</title>
+<meta name="theme-color" content="#0E2A36">
+<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Save My Beach">
+<style>
+:root{--dark:#0E2A36;--deep:#16394A;--sea:#1C8A8A;--teal:#167A6B;--coral:#F08A4B;--coral-d:#B4531A;--sand:#F3E3C3;--light:#F7FBFA;--body:#3C5560;--soft:#D3E4E2;--red:#C8362C;--amber:#D98A1A;
+  --r:22px;--shadow:0 10px 30px rgba(14,42,54,.14);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#CFE8EA}
+html,body{margin:0;min-height:100%;color:var(--dark)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg svg{width:100%;height:100%;display:block}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:rgba(14,42,54,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+header .logo{width:34px;height:34px;border-radius:10px;background:var(--coral);display:grid;place-items:center;font-size:19px}
+header h1{font-size:19px;margin:0;font-weight:750;letter-spacing:.2px;flex:1}
+header small{display:block;font-size:11.5px;font-weight:500;opacity:.75;letter-spacing:.3px}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:rgba(255,255,255,.93);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card.dark{background:rgba(14,42,54,.92);color:#fff}
+.card h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:6px 0;color:var(--body);line-height:1.45;font-size:15.5px}
+.card.dark p{color:#BFD8D5}
+.hero{text-align:center;padding:26px 20px}
+.hero .big{font-size:56px;line-height:1;margin-bottom:8px}
+.hero h2{font-size:25px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 18px;font-size:17px;font-weight:700;cursor:pointer;background:var(--dark);color:#fff;text-decoration:none;margin-top:10px;font-family:inherit}
+.btn.coral{background:var(--coral);color:#22140a}
+.btn.teal{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--dark);border:2px solid var(--soft)}
+.btn.small{padding:10px 14px;font-size:15px;border-radius:12px;width:auto;margin-top:0}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.camera{padding:22px;font-size:20px;border-radius:20px;box-shadow:0 8px 22px rgba(240,138,75,.45)}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{flex:1}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.way{border-radius:16px;padding:12px;font-size:13.5px;line-height:1.35;color:var(--body);background:var(--light);border:1.5px solid var(--soft)}
+.way b{display:block;color:var(--dark);font-size:14.5px;margin-bottom:3px}
+.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;letter-spacing:.4px}
+.b-urgent{background:#FBE1DE;color:var(--red)} .b-high{background:#FCEBD2;color:#8A4F06} .b-review{background:#E6ECEF;color:#3C5560}
+.b-ok{background:#DDF2EC;color:var(--teal)} .b-done{background:#DDF2EC;color:var(--teal)}
+.photo{width:100%;border-radius:16px;display:block;max-height:300px;object-fit:cover;margin:10px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin-top:8px}
+.kv b{color:var(--dark)} .kv span{color:var(--body)}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--coral);animation:sp 1s linear infinite;margin:6px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:10px;text-align:left}
+.step{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--body)}
+.step i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;font-weight:800;color:var(--dark);flex:none}
+.step.on i{background:var(--coral)} .step.ok i{background:var(--teal);color:#fff}
+.bin{display:flex;align-items:center;gap:14px}
+.arrow{width:74px;height:74px;border-radius:50%;background:var(--dark);display:grid;place-items:center;flex:none}
+.arrow svg{transition:transform .4s}
+.dist{font-size:34px;font-weight:800;line-height:1}
+.timer{font-variant-numeric:tabular-nums}
+.points-big{font-size:54px;font-weight:850;line-height:1;color:var(--coral)}
+.offer{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E5EFEE}
+.offer:first-of-type{border-top:0}
+.offer .o-main{flex:1} .offer b{display:block} .offer span{font-size:14px;color:var(--body)}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:4px;background:var(--light);border:2px dashed var(--coral);border-radius:14px;padding:10px;text-align:center;margin:8px 0}
+.list-item{padding:12px 0;border-top:1px solid #E5EFEE}
+.list-item:first-child{border-top:0}
+.muted{color:var(--body);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #DCE8E7;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px;font-size:12px;font-weight:700;color:#6B8590;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;cursor:pointer}
+nav.tabs button span{font-size:22px;line-height:1}
+nav.tabs button.on{color:var(--dark)}
+input,select{width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--soft);border-radius:14px;font-family:inherit;background:#fff;color:var(--dark);margin-top:6px}
+label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-top:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--light);border:2px solid var(--soft);cursor:pointer}
+.switch.on{background:#DDF2EC;border-color:var(--teal)}
+.knob{width:58px;height:34px;border-radius:999px;background:#B8C9CC;position:relative;flex:none;transition:.2s}
+.knob::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on .knob{background:var(--teal)} .switch.on .knob::after{left:28px}
+.alert{border-left:6px solid var(--amber)}
+.alert.urgent{border-left-color:var(--red)}
+.alert.new-flash{animation:flash 1s ease-in-out 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px rgba(200,54,44,.35)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--light);border-radius:16px;padding:12px}
+.tile b{display:block;font-size:26px} .tile span{font-size:13px;color:var(--body)}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.subtabs button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;background:rgba(255,255,255,.85);color:var(--dark);white-space:nowrap;font-family:inherit;cursor:pointer}
+.subtabs button.on{background:var(--dark);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90%;box-shadow:var(--shadow);font-size:15px}
+.hidden{display:none!important}
+.qr{display:flex;justify-content:center;margin:10px 0} .qr svg{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#B8C9CC;margin-right:6px} .dot.on{background:#21B07A}
+.sev{display:flex;gap:5px;margin:10px 0 4px}.sev i{flex:1;height:12px;border-radius:6px;background:#E1EAEA}
+.sev i.on1{background:#7FB8A8}.sev i.on2{background:#E4C04A}.sev i.on3{background:#F0A04B}.sev i.on4{background:#E0603A}.sev i.on5{background:#C8362C}
+.sevlbl{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.reasons{margin:8px 0 0;padding-left:20px;color:var(--body);font-size:15px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--light);border:1.5px solid var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--dark)}
+.next{background:var(--light);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px;color:var(--body)}
+.foot{text-align:center;font-size:12.5px;color:#36515C;margin:18px 0 4px}
+.welcome{padding:26px 6px 150px;color:var(--dark)}
+.welcome h2{font-size:30px;line-height:1.12;margin:0 0 6px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.welcome p{margin:0;font-size:16px;color:#21424F;font-weight:600}
+.foot a{color:inherit}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+<!-- Al Dhafra coast: desert dunes meeting the Arabian Gulf (original illustration) -->
+<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3DE"/><stop offset=".55" stop-color="#E4F1EC"/><stop offset="1" stop-color="#F8E9CF"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E9AA0"/><stop offset="1" stop-color="#5CC7C2"/></linearGradient>
+<linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8B97E"/><stop offset="1" stop-color="#D99A5B"/></linearGradient>
+<linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1CF9A"/><stop offset="1" stop-color="#E4B57A"/></linearGradient>
+<linearGradient id="beach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E2BD"/><stop offset="1" stop-color="#EFD3A2"/></linearGradient>
+</defs>
+<rect width="400" height="860" fill="url(#sky)"/>
+<circle cx="310" cy="150" r="46" fill="#FFF3D6"/><circle cx="310" cy="150" r="70" fill="#FFF3D6" opacity=".35"/>
+<path d="M0 360 C60 300 120 310 170 340 C220 290 300 280 400 330 L400 470 L0 470Z" fill="url(#d1)" opacity=".75"/>
+<path d="M0 400 C80 350 150 370 220 395 C280 360 340 360 400 385 L400 480 L0 480Z" fill="url(#d2)"/>
+<g fill="#7A5A3A" opacity=".55"><path d="M58 392 l3 -26 l3 26z"/><path d="M61 368 c-10 -2 -16 4 -18 8 c6 -4 12 -5 18 -6z M61 368 c10 -3 17 2 19 6 c-6 -3 -12 -4 -19 -4z M61 367 c-4 -9 0 -15 4 -17 c-2 6 -2 11 -4 17z"/></g>
+<g fill="#7A5A3A" opacity=".5"><rect x="262" y="372" width="30" height="20"/><rect x="258" y="364" width="9" height="28"/><rect x="287" y="364" width="9" height="28"/><rect x="273" y="380" width="8" height="12" fill="#5E432A"/></g>
+<rect y="470" width="400" height="120" fill="url(#sea)"/>
+<g stroke="#E9FBF8" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"><path d="M30 500 q12 -6 24 0 t24 0"/><path d="M220 520 q12 -6 24 0 t24 0"/><path d="M120 548 q12 -6 24 0 t24 0"/><path d="M300 565 q12 -6 24 0 t24 0"/></g>
+<path d="M0 585 C70 565 140 600 210 585 C280 570 340 595 400 580 L400 860 L0 860Z" fill="url(#beach)"/>
+<path d="M0 585 C70 565 140 600 210 585 C280 570 340 595 400 580" stroke="#FFFFFF" stroke-width="5" fill="none" opacity=".7"/>
+<g fill="#E2C08C" opacity=".6"><ellipse cx="80" cy="700" rx="40" ry="5"/><ellipse cx="300" cy="760" rx="55" ry="6"/><ellipse cx="190" cy="660" rx="30" ry="4"/></g>
+</svg>
+</div>
+
+<header>
+  <div class="logo">🐢</div>
+  <h1>Save My Beach<small id="hdrSub">AL DHAFRA · أنقذ شاطئي</small></h1>
+  <div class="pill" id="hdrPill">⭐ 0</div>
+</header>
+
+<main id="main"></main>
+
+<nav class="tabs" id="tabs"></nav>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+
+<script src="qrcode.js"></script>
+<script>
+"use strict";
+// ======================= SETTINGS =======================
+const API_URL = "https://savemybeach.medhanitgeda41.workers.dev";   // <- your Cloudflare Worker address
+// =========================================================
+const LABELS_HUMAN = { trapped_animal: "animal in trouble", oil_tar: "oil or tar", plastic_waste: "plastic or litter", clean_beach: "clean beach", other: "nothing harmful" };
+const $ = s => document.querySelector(s);
+const main = $("#main");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+const mode = location.hash.startsWith("#guard") ? "guard" : location.hash.startsWith("#admin") ? "admin" : "user";
+function toast(t, ms = 2800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+const ERR = { photo: "That photo could not be read. Please try again.", reused: "This photo was already used.", location: "Please allow location so we know where it is.",
+  limit: "You've sent a lot of photos today. Thank you! Try again tomorrow.", farbin: "You're not at a bin yet. Walk a little closer.", late: "Time is up (30 minutes). Start a new clean-up.",
+  done: "Already finished.", nocollect: "This clean-up was not found.", points: "Not enough points yet.", invite: "This invite code is wrong or expired.", login: "Wrong ID or PIN.",
+  pin: "PIN must be 4 to 8 numbers.", locked: "Too many tries. Wait 15 minutes.", auth: "Please log in again.", taken: "Another guard already took this.", notyours: "This alert belongs to another guard.",
+  origin: "This app address is not allowed by the server.", noanalysis: "This check was cancelled. Take the photo again.", old: "This check is too old. Take the photo again.", setup: "The server is not set up yet.", network: "No connection. Please try again.", big: "Photo too large." };
+const errText = e => ERR[e] || "Something went wrong (" + e + ").";
+
+async function api(action, data = {}, token) {
+  let r;
+  try {
+    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ...data }) });
+  } catch { throw new Error("network"); }
+  let j; try { j = await r.json(); } catch { throw new Error("server"); }
+  if (!j.ok) throw new Error(j.error || "server");
+  return j;
+}
+
+// ---------- location ----------
+function getLocation(timeout = 12000) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("location"));
+    navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
+      () => rej(new Error("location")), { enableHighAccuracy: true, timeout, maximumAge: 15000 });
+  });
+}
+function distM(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function bearing(a, b, c, d) { const r = x => x * Math.PI / 180; const y = Math.sin(r(d - b)) * Math.cos(r(c)); const x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+const compass = deg => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(deg / 45) % 8];
+const fmtDist = m => m == null ? "" : m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km";
+const mapsLink = (lat, lng, walk = true) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}${walk ? "&travelmode=walking" : ""}`;
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : new Date(t).toLocaleDateString(); };
+
+// ---------- camera -> photo for the server + fingerprint + input for the AI ----------
+function pickPhoto() {
+  return new Promise((res, rej) => {
+    const inp = $("#cam"); inp.value = "";
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
+    inp.click();
+  });
+}
+function fileToImage(file) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("photo")); im.src = url; });
+}
+function prepare(im) {
+  const W = im.naturalWidth, H = im.naturalHeight;
+  // 1) small JPEG for the server (max 720 px)
+  const k = Math.min(1, 720 / Math.max(W, H)), c = document.createElement("canvas");
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  let q = 0.72, data = c.toDataURL("image/jpeg", q);
+  while (data.length > 250000 && q > 0.35) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+  // 2) centre square 224x224 for the phone AI (same as training)
+  const s = Math.min(W, H), m = document.createElement("canvas"); m.width = m.height = 224;
+  m.getContext("2d").drawImage(im, (W - s) / 2, (H - s) / 2, s, s, 0, 0, 224, 224);
+  // 3) fingerprint (difference hash) so the same photo can't be used twice
+  const h = document.createElement("canvas"); h.width = 9; h.height = 8; const hc = h.getContext("2d");
+  hc.drawImage(im, 0, 0, 9, 8); const px = hc.getImageData(0, 0, 9, 8).data; let bits = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const i = (y * 9 + x) * 4, j = i + 4; bits += (px[i] + px[i + 1] + px[i + 2]) > (px[j] + px[j + 1] + px[j + 2]) ? "1" : "0"; }
+  let hash = ""; for (let i = 0; i < 64; i += 4) hash += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  return { data, model: m, hash };
+}
+
+// ---------- the trained model, running on the phone ----------
+let modelP = null, labels = null;
+function loadTf() { return window.tf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "tf.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function getModel() {
+  if (!modelP) modelP = (async () => {
+    await loadTf();
+    const meta = await (await fetch("model/metadata.json")).json(); labels = meta.labels;
+    const m = await tf.loadLayersModel("model/model.json");
+    tf.tidy(() => m.predict(tf.zeros([1, 224, 224, 3])));   // warm up
+    return m;
+  })().catch(e => { modelP = null; throw e; });
+  return modelP;
+}
+async function phoneCheck(canvas) {
+  try {
+    const m = await getModel();
+    const p = tf.tidy(() => m.predict(tf.browser.fromPixels(canvas).toFloat().expandDims(0)).dataSync());
+    let best = 0; for (let i = 1; i < p.length; i++) if (p[i] > p[best]) best = i;
+    return { label: labels[best], conf: Math.round(p[best] * 100) / 100 };
+  } catch (e) { console.log("phone model", e); return { label: "", conf: 0 }; }
+}
+
+// =====================================================================
+// BEACHGOER
+// =====================================================================
+let U = { token: store.get("smb_u"), home: null, tab: "home", collect: null };
+try { U.collect = JSON.parse(store.get("smb_collect") || "null"); } catch {}
+async function userToken() {
+  if (U.token) return U.token;
+  const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
+}
+async function loadHome() {
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; }
+  catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
+}
+function userTabs() {
+  const t = [["home", "🏖️", "Home"], ["rewards", "🎁", "Rewards"], ["mine", "🗂️", "My reports"]];
+  $("#tabs").innerHTML = t.map(([k, i, n]) => `<button class="${U.tab === k ? "on" : ""}" onclick="userGo('${k}')"><span>${i}</span>${n}</button>`).join("");
+}
+function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
+
+function showHome() {
+  main.innerHTML = `
+  <div class="welcome"><h2>Keep Al Dhafra's<br>beaches safe</h2><p>حافظ على شواطئ الظفرة</p></div>
+  <div class="card hero">
+    <h2>See something on the beach?</h2>
+    <p>Take one photo. The AI decides what happens next.</p>
+    <button class="btn coral camera" onclick="startPhoto()">📷 Take a photo</button>
+    <div class="ways">
+      <div class="way"><b>🚨 Dangerous or big</b>Trapped animal, oil, drums, ghost nets → a beach guard is alerted.</div>
+      <div class="way"><b>♻️ Small and safe</b>A bottle or a can → put it in the nearest bin and earn points.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>How points work</h3>
+    <p>Clean 1–5 items: <b>5</b> · 6–20 items: <b>15</b> · a full bag: <b>30</b> · a report that saves an animal: <b>50</b>.</p>
+    <p>Spend points on discounts at partner shops in Al Dhafra.</p>
+  </div>
+  <p class="foot">No name or phone number needed. Guards never see who reported.<br><a href="#guard">I'm a beach guard</a></p>`;
+}
+
+let busy = false;
+async function startPhoto() {
+  if (busy) return;
+  let file; try { file = await pickPhoto(); } catch { return; }
+  busy = true;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking your photo…</h2>
+    <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>The vision AI judges how serious it is</div></div></div>`;
+  try {
+    const im = await fileToImage(file);
+    const p = prepare(im);
+    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(() => null)]);
+    $("#s1").className = "step ok"; $("#s2").className = loc ? "step ok" : "step"; $("#s3").className = "step on";
+    if (!loc) throw new Error("location");
+    const r = await api("analyze", { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ...loc }, await userToken());
+    showAnalysis(r, p.data, phone);
+  } catch (e) {
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+  } finally { busy = false; }
+}
+
+// STEP 1: show the AI's analysis. Nothing has been sent yet - the person decides.
+const SEV_COLOR = ["", "#167A6B", "#9A7A06", "#B4531A", "#C8362C", "#A3221A"];
+function sevMeter(n, word) {
+  return `<div class="sevlbl"><span>Severity</span><span style="color:${SEV_COLOR[n]}">${n}/5 · ${esc(word)}</span></div>
+    <div class="sev" role="img" aria-label="Severity ${n} of 5, ${esc(word)}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" + n : ""}"></i>`).join("")}</div>`;
+}
+let current = null;
+function showAnalysis(r, photo, phone) {
+  const c = r.card || {};
+  const phoneLine = phone && phone.label ? `<p class="muted">Phone AI first guess: ${esc(LABELS_HUMAN[phone.label] || phone.label)} (${Math.round(phone.conf * 100)}%)</p>` : "";
+  if (r.route === "fine") {
+    main.innerHTML = `<div class="card hero"><div class="big">✅</div><h2>Looks fine, thank you!</h2><p>The AI found nothing harmful, so nobody was disturbed.</p>${c.reasons && c.reasons.length ? `<ul class="reasons" style="text-align:left">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${phoneLine}<button class="btn" onclick="showHome()">Done</button></div>`;
+    return;
+  }
+  current = { id: r.analysisId, route: r.route, card: c, photo, bins: r.bins || [], points: r.points, minutes: r.minutes };
+  const chips = [c.animal && (c.animal + (c.alive === true ? " · alive" : c.alive === false ? " · not alive" : "")), c.items, c.size && "size: " + c.size,
+    c.area ? "about " + c.area + " m²" : "", c.nearWater && "near the water", c.peopleRisk && "risk to people", c.hazard && "danger: " + c.hazard].filter(Boolean);
+  const next = {
+    urgent: `🚨 <b>Urgent.</b> If you send it, the nearest beach guard on duty is alerted now with the photo and location.`,
+    high: `🟠 <b>Needs the beach team.</b> If you send it, a guard is told to handle it during their shift.`,
+    review: `🔎 <b>The AI isn't sure.</b> If you send it, a person from the beach team checks the photo first.`,
+    collect: `♻️ <b>Safe to pick up.</b> Carry it to the nearest bin, take a photo of it going in, and earn <b>${r.points} points</b>.`,
+  }[r.route];
+  const btn = {
+    urgent: `<button class="btn red" onclick="sendAnalysis()">🚨 Send alert to beach guard</button>`,
+    high: `<button class="btn coral" onclick="sendAnalysis()">Send to the beach team</button>`,
+    review: `<button class="btn" onclick="sendAnalysis()">Send for a check</button>`,
+    collect: `<button class="btn teal" onclick="sendAnalysis()">♻️ Start clean-up (+${r.points} points)</button>`,
+  }[r.route];
+  main.innerHTML = `<div class="card">
+    <h3 style="color:var(--body);font-size:14px;letter-spacing:.5px">AI ANALYSIS</h3>
+    <h2>${esc(c.title)}</h2>
+    ${sevMeter(c.severity || 1, c.severityWord || "")}
+    <img class="photo" src="${photo}" alt="Your photo">
+    ${c.reasons && c.reasons.length ? `<b style="font-size:15px">Why</b><ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${chips.length ? `<div class="chips">${chips.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+    <div class="next">${next}</div>
+    ${btn}
+    <button class="btn ghost" onclick="discardAnalysis()">Cancel</button>
+    ${phoneLine}
+  </div>`;
+}
+async function discardAnalysis() { const c = current; current = null; showHome(); if (c && c.id) api("discard", { id: c.id }, await userToken()).catch(() => {}); }
+async function sendAnalysis() {
+  const C = current; if (!C || busy) return;
+  busy = true;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${C.route === "collect" ? "Starting your clean-up…" : "Sending…"}</h2></div>`;
+  try {
+    const loc = await getLocation(8000).catch(() => ({}));
+    const r = await api("submit", { id: C.id, ...loc }, await userToken());
+    current = null;
+    if (r.route === "collect") {
+      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, start: Date.now(), minutes: r.minutes || 30, photo: C.photo };
+      store.set("smb_collect", JSON.stringify({ ...U.collect, photo: null }));
+      showCollect();
+    } else showSent(r, C);
+    loadHome();
+  } catch (e) {
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="showAnalysisAgain()">Back</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
+  } finally { busy = false; }
+}
+function showAnalysisAgain() { if (current) showAnalysis({ route: current.route, card: current.card, analysisId: current.id, bins: current.bins, points: current.points, minutes: current.minutes }, current.photo); else showHome(); }
+// STEP 2 result
+function showSent(r, C) {
+  const c = C.card;
+  if (r.route === "review") {
+    main.innerHTML = `<div class="card hero"><div class="big">🔎</div><h2>Thanks! A person will check it</h2><p>The beach team will look at your photo.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  main.innerHTML = `<div class="card"><span class="badge ${r.route === "urgent" ? "b-urgent" : "b-high"}">${r.route === "urgent" ? "URGENT" : "HIGH"} · SEVERITY ${c.severity}/5</span>
+    <h2 style="margin-top:10px">${r.guardAlerted ? (r.route === "urgent" ? "🚨 A beach guard is on the way" : "✅ A beach guard has it on their list") : "🚨 Sent to the beach team"}</h2>
+    <img class="photo" src="${C.photo}" alt="Your photo">
+    <div class="kv"><b>What</b><span>${esc(c.title)}</span>${c.animal ? `<b>Animal</b><span>${esc(c.animal)}${c.alive === true ? " (alive)" : ""}</span>` : ""}${c.summary ? `<b>AI</b><span>${esc(c.summary)}</span>` : ""}</div>
+    <p style="margin-top:12px"><b>Please stay at a safe distance${c.category === "trapped_animal" ? " and don't try to free the animal yourself" : ""}.</b> You'll get points when it's solved.</p>
+    <button class="btn" onclick="showHome()">OK</button></div>`;
+}
+
+// ----- collect & earn -----
+let watchId = null, tick = null, here = null, heading = null;
+function stopWatch() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; clearInterval(tick); tick = null; }
+function showCollect() {
+  const C = U.collect; if (!C) return showHome();
+  const bin = C.bins[0];
+  main.innerHTML = `
+  <div class="card">
+    <span class="badge b-ok">SAFE TO PICK UP</span>
+    <h2 style="margin-top:10px">♻️ ${C.count ? C.count + " item" + (C.count > 1 ? "s" : "") : "Small litter"} → ${C.points} points</h2>
+    ${C.items ? `<p>${esc(C.items)}</p>` : ""}
+    ${C.photo ? `<img class="photo" src="${C.photo}" alt="Trash you found">` : ""}
+    <div class="steps"><div class="step ok"><i>1</i>Photo of the trash ✓</div><div class="step on"><i>2</i>Pick it up and walk to the bin</div><div class="step"><i>3</i>Photo of the trash going into the bin</div></div>
+  </div>
+  <div class="card dark">
+    ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
+      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">to ${esc(bin.name || "the nearest bin")}</p></div></div>
+      <a class="btn coral" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 Walking directions</a>`
+    : `<h3>No bin saved near here yet</h3><p>Ask the beach team to add bins.</p>`}
+    <p class="timer" id="timer" style="margin-top:12px"></p>
+  </div>
+  <div class="card">
+    <button class="btn teal" id="binBtn" onclick="finishCollect()" disabled>📷 Photo of the trash in the bin</button>
+    <p class="muted" id="binHint">The button unlocks when you are at the bin.</p>
+    <button class="btn ghost" onclick="cancelCollect()">Cancel</button>
+  </div>`;
+  stopWatch();
+  const upd = () => {
+    const left = C.start + C.minutes * 60000 - Date.now();
+    const t = $("#timer"); if (!t) return stopWatch();
+    t.textContent = left > 0 ? `⏱ ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")} left to reach a bin` : "Time is up. Start a new clean-up.";
+    if (!here || !bin) return;
+    const d = distM(here.lat, here.lng, bin.lat, bin.lng), br = bearing(here.lat, here.lng, bin.lat, bin.lng);
+    $("#dist").textContent = fmtDist(d);
+    $("#dir").textContent = `${compass(br)} to ${bin.name || "the nearest bin"}`;
+    const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
+    const at = d <= 35 + Math.min(here.acc || 0, 40);
+    $("#binBtn").disabled = !at || left <= 0;
+    $("#binHint").textContent = at ? "You're at the bin! Take a photo of the trash going in." : "The button unlocks when you are at the bin.";
+  };
+  if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+  tick = setInterval(upd, 1000); upd();
+}
+async function finishCollect() {
+  const C = U.collect; if (!C || busy) return;
+  let file; try { file = await pickPhoto(); } catch { return; }
+  busy = true; stopWatch();
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking it's the same trash…</h2><p>The AI compares your two photos.</p></div>`;
+  try {
+    const p = prepare(await fileToImage(file));
+    const loc = await getLocation();
+    const r = await api("collect.finish", { cid: C.id, photo: p.data, hash: p.hash, ...loc }, await userToken());
+    if (r.result === "done") {
+      main.innerHTML = `<div class="card hero"><div class="big">🎉</div><h2>+${r.points} points!</h2><p>Thank you for cleaning Al Dhafra's beach.</p><div class="points-big">⭐ ${r.total}</div>
+        ${r.capped ? `<p class="muted">You reached today's points limit.</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 See rewards</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
+    } else if (r.result === "held") {
+      main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>Thanks! A person will check it</h2><p>Your points arrive after a quick check.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    } else {
+      main.innerHTML = `<div class="card hero"><div class="big">🤔</div><h2>No points this time</h2><p>${esc(r.reason || "We couldn't match the trash in the bin.")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    }
+    endCollect(false);
+    loadHome();
+  } catch (e) {
+    if (["late", "done", "nocollect"].includes(e.message)) endCollect(false);
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Not yet</h2><p>${esc(errText(e.message))}</p>${U.collect ? `<button class="btn coral" onclick="showCollect()">Back to the clean-up</button>` : ""}<button class="btn ghost" onclick="showHome()">Home</button></div>`;
+  } finally { busy = false; }
+}
+async function cancelCollect() { const C = U.collect; endCollect(true); if (C) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
+function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); }
+
+// ----- rewards -----
+async function showRewards() {
+  main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
+  await loadHome(); const H = U.home;
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showRewards()">Try again</button></div>`; return; }
+  main.innerHTML = `
+  <div class="card hero"><p>Your points</p><div class="points-big">⭐ ${H.points}</div><p>Earn points by cleaning up and reporting.</p></div>
+  <div class="card"><h3>🎁 Discounts</h3>
+    ${H.offers.length ? H.offers.map(o => `<div class="offer"><div class="o-main"><b>${esc(o.title)}</b><span>${esc(o.shop)} · ${o.cost} points</span></div>
+      <button class="btn small ${H.points >= o.cost ? "coral" : "ghost"}" ${H.points >= o.cost ? "" : "disabled"} onclick="redeem('${esc(o.id)}')">Get</button></div>`).join("") : `<p>Partner shops will appear here soon.</p>`}
+  </div>
+  ${H.codes.length ? `<div class="card"><h3>Your discount codes</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> at ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">Show this code at the shop · valid until ${new Date(c.until).toLocaleDateString()}</span></div>`).join("")}</div>` : ""}
+  ${H.history.length ? `<div class="card"><h3>History</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:right;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
+}
+async function redeem(id) {
+  if (!confirm("Use your points for this discount?")) return;
+  try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("Your code: " + r.code); showRewards(); }
+  catch (e) { toast(errText(e.message)); }
+}
+async function showMine() {
+  main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
+  await loadHome(); const H = U.home;
+  const st = { new: "Waiting for a guard", accepted: "Guard on the way", done: "Solved ✓", rejected: "Not a problem", review: "Being checked" };
+  main.innerHTML = `<div class="card"><h2>My reports</h2>${H && H.reports.length ? H.reports.map(r => `<div class="list-item"><span class="badge ${r.status === "done" ? "b-done" : "b-" + r.level}">${esc((st[r.status] || r.status).toUpperCase())}</span><h3 style="margin-top:6px">${esc(r.title)}</h3><span class="muted">${ago(r.time)}</span></div>`).join("") : `<p>No reports yet. Thank you for keeping the beach safe!</p>`}</div>`;
+}
+
+// =====================================================================
+// GUARD
+// =====================================================================
+let G = { token: store.get("smb_g"), gid: store.get("smb_gid"), name: store.get("smb_gname"), on: false, seen: new Set(), poll: null, watch: null, loc: null };
+function guardStart() {
+  $("#hdrSub").textContent = "BEACH GUARD"; $("#hdrPill").textContent = "🛟";
+  $("#tabs").classList.add("hidden"); document.body.style.paddingBottom = "20px";
+  G.token ? guardMain() : guardLogin();
+}
+function guardLogin(err = "") {
+  const inv = new URLSearchParams(location.hash.split("?")[1] || "").get("invite") || "";
+  main.innerHTML = `
+  <div class="card"><h2>🛟 Beach guard</h2><p>Guards are invited by the beach team. Use your invite code the first time, then your Guard ID and PIN.</p>${err ? `<p style="color:var(--red)"><b>${esc(err)}</b></p>` : ""}</div>
+  <div class="card"><h3>First time: join</h3>
+    <label>Invite code</label><input id="ginv" value="${esc(inv)}" autocapitalize="characters" placeholder="e.g. K7P2QX">
+    <label>Choose a PIN (4–8 numbers)</label><input id="gpin1" type="password" inputmode="numeric" maxlength="8">
+    <button class="btn coral" onclick="guardJoin()">Join</button></div>
+  <div class="card"><h3>Log in</h3>
+    <label>Guard ID</label><input id="gid" value="${esc(G.gid || "")}" autocapitalize="characters" placeholder="e.g. GK7P2">
+    <label>PIN</label><input id="gpin2" type="password" inputmode="numeric" maxlength="8">
+    <button class="btn" onclick="guardLog()">Log in</button></div>`;
+}
+function guardSave(r) { G.token = r.token; G.gid = r.gid; G.name = r.name; store.set("smb_g", r.token); store.set("smb_gid", r.gid); store.set("smb_gname", r.name); }
+async function guardJoin() { try { const r = await api("g.join", { invite: $("#ginv").value, pin: $("#gpin1").value }); guardSave(r); toast("Welcome " + r.name + "! Your Guard ID is " + r.gid, 6000); guardMain(); } catch (e) { guardLogin(errText(e.message)); } }
+async function guardLog() { try { guardSave(await api("g.login", { gid: $("#gid").value, pin: $("#gpin2").value })); guardMain(); } catch (e) { guardLogin(errText(e.message)); } }
+function guardLogout() { guardDuty(false, true); store.set("smb_g", null); G.token = null; guardLogin(); }
+
+function guardMain() {
+  main.innerHTML = `
+  <div class="card"><div class="row"><div style="flex:3"><h2>Hi ${esc(G.name || "")}</h2><p>Guard ID <b>${esc(G.gid || "")}</b> · <span id="gdone">0</span> solved today</p></div>
+    <button class="btn small ghost" style="flex:none" onclick="guardLogout()">Log out</button></div>
+    <div class="switch" id="duty" onclick="guardDuty(!G.on)"><div><b id="dutyTxt">Off duty</b><br><span class="muted" id="dutySub">Turn on to receive alerts</span></div><div class="knob"></div></div>
+    <p class="muted" style="margin-top:10px">Keep this screen open during your shift. Alerts ring and vibrate. Your location is shared only while on duty, to find the nearest guard.</p>
+  </div>
+  <div id="galerts"></div>`;
+  guardRefresh();
+}
+async function guardDuty(on, quiet) {
+  G.on = on;
+  const sw = $("#duty"); if (sw) { sw.classList.toggle("on", on); $("#dutyTxt").textContent = on ? "On duty" : "Off duty"; $("#dutySub").textContent = on ? "You will get alerts near you" : "Turn on to receive alerts"; }
+  clearInterval(G.poll); G.poll = null;
+  if (G.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(G.watch); G.watch = null;
+  if (on) {
+    unlockSound();
+    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
+    if (navigator.geolocation) G.watch = navigator.geolocation.watchPosition(p => { G.loc = { lat: p.coords.latitude, lng: p.coords.longitude }; }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
+    try { G.loc = await getLocation(8000); } catch {}
+    G.poll = setInterval(guardRefresh, 10000);
+  }
+  try { await api("g.duty", { on, ...(G.loc || {}) }, G.token); } catch (e) { if (!quiet) toast(errText(e.message)); if (e.message === "auth") return guardLogout(); }
+  if (!quiet) guardRefresh();
+}
+let audioCtx = null;
+function unlockSound() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} }
+function ring() {
+  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]); } catch {}
+  try { const t = audioCtx.currentTime; for (let i = 0; i < 3; i++) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = i % 2 ? 660 : 880; o.connect(g); g.connect(audioCtx.destination); g.gain.setValueAtTime(.25, t + i * .35); g.gain.exponentialRampToValueAtTime(.001, t + i * .35 + .3); o.start(t + i * .35); o.stop(t + i * .35 + .32); } } catch {}
+}
+async function guardRefresh() {
+  let r; try { r = await api("g.alerts", G.loc || {}, G.token); } catch (e) { if (e.message === "auth") return guardLogout(); return; }
+  if (r.onDuty && !G.on) { G.on = true; guardDuty(true, true); }
+  const sw = $("#duty"); if (sw) sw.classList.toggle("on", G.on);
+  if ($("#gdone")) $("#gdone").textContent = r.doneToday;
+  const fresh = r.mine.filter(a => a.status === "new" && !G.seen.has(a.id));
+  if (fresh.length && G.on) {
+    ring();
+    try { if ("Notification" in window && Notification.permission === "granted") new Notification("🚨 " + fresh[0].title, { body: fresh[0].summary || "New beach alert", tag: fresh[0].id }); } catch {}
+  }
+  r.mine.forEach(a => G.seen.add(a.id));
+  const card = (a, mine) => `<div class="card alert ${a.level} ${fresh.some(f => f.id === a.id) ? "new-flash" : ""}">
+    <div class="row"><span style="flex:none" class="badge ${a.level === "urgent" ? "b-urgent" : "b-high"}">${a.level === "urgent" ? "URGENT" : "HIGH"}${a.escalated ? " · ESCALATED" : ""}</span><span class="muted" style="text-align:right">${ago(a.time)}${a.dist != null ? " · " + fmtDist(a.dist) : ""}</span></div>
+    <h2 style="margin-top:8px">${esc(a.title)}</h2>
+    ${a.severity ? sevMeter(a.severity, ["", "None", "Minor", "Moderate", "Serious", "Critical"][a.severity]) : ""}
+    ${a.summary ? `<p>${esc(a.summary)}</p>` : ""}
+    ${a.reasons && a.reasons.length ? `<ul class="reasons">${a.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    <div class="kv">${a.animal ? `<b>Animal</b><span>${esc(a.animal)}</span>` : ""}${a.bring ? `<b>Bring</b><span>${esc(a.bring)}</span>` : ""}<b>Status</b><span>${a.status === "accepted" ? "You are on it" : "Waiting"}</span></div>
+    <div id="ph_${a.id}"></div>
+    <div class="row" style="margin-top:10px"><button class="btn small ghost" onclick="guardPhoto('${a.id}')">🖼 Photo</button><a class="btn small" href="${a.lat != null ? mapsLink(a.lat, a.lng, false) : "#"}" target="_blank" rel="noopener">🧭 Navigate</a></div>
+    ${a.status === "new" ? `<button class="btn coral" onclick="guardAccept('${a.id}')">I'm on it</button>` : mine ? `<button class="btn teal" onclick="guardDone('${a.id}')">✓ Done (after photo)</button>` : ""}
+  </div>`;
+  const box = $("#galerts"); if (!box) return;
+  box.innerHTML = (r.mine.length ? r.mine.map(a => card(a, true)).join("") : `<div class="card hero"><div class="big">🌊</div><h2>No alerts for you</h2><p>${G.on ? "We'll ring when something needs you." : "Turn on duty to receive alerts."}</p></div>`)
+    + (r.open.length ? `<div class="card"><h3>Other open alerts</h3><p class="muted">Big items and escalated alerts any guard can take.</p></div>` + r.open.map(a => card(a, false)).join("") : "");
+}
+async function guardPhoto(id) { const box = $("#ph_" + id); box.innerHTML = `<div class="spin"></div>`; try { const r = await api("g.photo", { id }, G.token); box.innerHTML = r.photo ? `<img class="photo" src="${r.photo}" alt="Reported photo">` : ""; } catch (e) { box.innerHTML = ""; toast(errText(e.message)); } }
+async function guardAccept(id) { try { await api("g.accept", { id }, G.token); toast("Thanks! The reporter knows help is coming."); guardRefresh(); } catch (e) { toast(errText(e.message)); guardRefresh(); } }
+async function guardDone(id) {
+  let photo = null;
+  try { const f = await pickPhoto(); photo = prepare(await fileToImage(f)).data; } catch { if (!confirm("Close without an after photo?")) return; }
+  const note = prompt("Short note (optional), e.g. 'turtle freed, swam away'") || "";
+  try { await api("g.done", { id, photo, note }, G.token); toast("Solved ✓ Thank you!"); guardRefresh(); } catch (e) { toast(errText(e.message)); }
+}
+
+// =====================================================================
+// ADMIN
+// =====================================================================
+let AD = { token: sessionStorage.getItem("smb_a"), tab: "overview", d: null, timer: null };
+function adminStart() { $("#hdrSub").textContent = "BEACH TEAM · ADMIN"; $("#hdrPill").textContent = "🗺️"; $("#tabs").classList.add("hidden"); document.body.style.paddingBottom = "20px"; AD.token ? adminLoad() : adminLogin(); }
+function adminLogin(err = "") {
+  main.innerHTML = `<div class="card"><h2>Beach team login</h2>${err ? `<p style="color:var(--red)"><b>${esc(err)}</b></p>` : ""}<label>Admin code</label><input id="acode" type="password"><button class="btn" onclick="adminDo()">Log in</button></div>`;
+}
+async function adminDo() { try { const r = await api("a.login", { code: $("#acode").value }); AD.token = r.token; sessionStorage.setItem("smb_a", r.token); adminLoad(); } catch (e) { adminLogin(errText(e.message)); } }
+async function adminLoad() {
+  try { AD.d = await api("a.dash", {}, AD.token); } catch (e) { if (e.message === "auth") { sessionStorage.removeItem("smb_a"); AD.token = null; return adminLogin(); } toast(errText(e.message)); return; }
+  adminShow();
+  clearInterval(AD.timer); AD.timer = setInterval(() => { if (["overview", "reports"].includes(AD.tab)) api("a.dash", {}, AD.token).then(d => { AD.d = d; adminShow(true); }).catch(() => {}); }, 20000);
+}
+function adminTab(t) { AD.tab = t; adminShow(); }
+function adminShow(soft) {
+  const d = AD.d, t = AD.tab;
+  const tabs = [["overview", "Overview"], ["reports", "Reports"], ["cleanups", "Clean-ups"], ["guards", "Guards"], ["bins", "Bins"], ["offers", "Discounts"], ["check", "Check code"]];
+  const st = { new: "Waiting", accepted: "Accepted", done: "Solved", rejected: "Rejected" };
+  let html = `<div class="subtabs">${tabs.map(([k, n]) => `<button class="${t === k ? "on" : ""}" onclick="adminTab('${k}')">${n}</button>`).join("")}</div>`;
+  if (t === "overview") {
+    const s = d.stats, review = d.reports.filter(r => r.level === "review" && r.status === "new").length, held = d.collects.filter(c => c.status === "held").length;
+    const esc8 = d.reports.filter(r => r.escalated && r.status === "new");
+    html += `${esc8.length ? `<div class="card" style="border-left:6px solid var(--red)"><h3>🚨 ${esc8.length} urgent alert(s) with no guard answering</h3><p>Call the beach team now.</p><button class="btn small red" onclick="adminTab('reports')">View</button></div>` : ""}
+    <div class="card"><h2>Today on the beach</h2><div class="tiles">
+      <div class="tile"><b>${s.reports}</b><span>reports</span></div><div class="tile"><b>${s.urgent}</b><span>urgent</span></div>
+      <div class="tile"><b>${s.solved}</b><span>solved</span></div><div class="tile"><b>${s.avgAcceptMin ?? "–"}</b><span>min to accept (avg)</span></div>
+      <div class="tile"><b>${s.avgSolveMin ?? "–"}</b><span>min to solve (avg)</span></div><div class="tile"><b>${s.itemsCleaned}</b><span>items cleaned by the public</span></div>
+    </div><p class="muted">These numbers are your proof for the judges.</p></div>
+    <div class="card"><h3>To check</h3><p>${review} unclear report(s) · ${held} clean-up(s) waiting</p><div class="row"><button class="btn small" onclick="adminTab('reports')">Reports</button><button class="btn small ghost" onclick="adminTab('cleanups')">Clean-ups</button></div></div>
+    <div class="card"><h3>Guards on duty</h3>${d.guards.filter(g => g.onDuty).map(g => `<div class="list-item"><span class="dot on"></span><b>${esc(g.name)}</b> · ${esc(g.team || "")}</div>`).join("") || "<p>Nobody on duty right now.</p>"}</div>`;
+  } else if (t === "reports") {
+    html += d.reports.length ? d.reports.map(r => `<div class="card alert ${r.level}"><div class="row"><span style="flex:none" class="badge ${r.status === "done" ? "b-done" : "b-" + r.level}">${esc(r.level.toUpperCase())} · ${esc(st[r.status] || r.status)}${r.escalated && r.status === "new" ? " · NO ANSWER" : ""}</span><span class="muted" style="text-align:right">${ago(r.time)}</span></div>
+      <h3 style="margin-top:8px">${esc(r.title)}</h3>${r.severity ? sevMeter(r.severity, ["", "None", "Minor", "Moderate", "Serious", "Critical"][r.severity]) : ""}${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
+      ${r.reasons && r.reasons.length ? `<ul class="reasons">${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <p class="muted">Decided by: ${r.src === "ai" ? "vision AI" : "phone AI"}${r.label ? ` · phone guess ${esc(r.label)} ${Math.round((r.conf || 0) * 100)}%` : ""}${r.guard ? ` · guard ${esc(r.guard)}` : ""}</p>
+      <div id="aph_${r.id}"></div>
+      <div class="row"><button class="btn small ghost" onclick="adminPhoto('${r.id}','r_${r.id}')">Photo</button>${r.status === "done" ? `<button class="btn small ghost" onclick="adminPhoto('${r.id}','r_${r.id}_after')">After</button>` : ""}${r.lat != null ? `<a class="btn small ghost" target="_blank" rel="noopener" href="${mapsLink(r.lat, r.lng, false)}">Map</a>` : ""}</div>
+      ${r.level === "review" && r.status === "new" ? `<div class="row" style="margin-top:8px"><button class="btn small red" onclick="adminReview('${r.id}','urgent')">Urgent</button><button class="btn small" onclick="adminReview('${r.id}','high')">Send to guard</button><button class="btn small ghost" onclick="adminReview('${r.id}','reject')">Not a problem</button></div>` : ""}
+    </div>`).join("") : `<div class="card"><p>No reports yet.</p></div>`;
+  } else if (t === "cleanups") {
+    html += d.collects.length ? `<div class="card">${d.collects.map(c => `<div class="list-item"><div class="row"><b style="flex:3">${esc(c.items || c.count + " items")}</b><span class="badge ${c.status === "done" ? "b-done" : c.status === "held" ? "b-high" : "b-review"}" style="flex:none">${esc(c.status.toUpperCase())}${c.points ? " +" + c.points : ""}</span></div>
+      <span class="muted">${ago(c.time)}${c.reason ? " · " + esc(c.reason) : ""}</span><div id="aph_${c.id}"></div>
+      <div class="row" style="margin-top:6px"><button class="btn small ghost" onclick="adminPhoto('${c.id}','c_${c.id}_before')">Before</button><button class="btn small ghost" onclick="adminPhoto('${c.id}','c_${c.id}_after',true)">After</button>
+      ${c.status === "held" ? `<button class="btn small teal" onclick="adminCollect('${c.id}',true)">Give points</button><button class="btn small ghost" onclick="adminCollect('${c.id}',false)">Reject</button>` : ""}</div></div>`).join("")}</div>` : `<div class="card"><p>No clean-ups yet.</p></div>`;
+  } else if (t === "guards") {
+    html += `<div class="card"><h3>Invite a guard</h3><label>Name</label><input id="gname"><label>Team</label><input id="gteam" placeholder="e.g. Mirfa lifeguards"><label>Beach / zone</label><input id="gzone" placeholder="e.g. Mirfa public beach">
+      <button class="btn coral" onclick="adminGuard()">Create invite</button><div id="ginvite"></div></div>
+      <div class="card"><h3>Guards</h3>${d.guards.map(g => `<div class="list-item"><div class="row"><span style="flex:3"><span class="dot ${g.onDuty ? "on" : ""}"></span><b>${esc(g.name)}</b> · ${esc(g.id)}<br><span class="muted">${esc(g.team || "")} ${g.zone ? "· " + esc(g.zone) : ""} ${g.joined ? "" : "· not joined yet"}${g.invite ? " · invite " + esc(g.invite) : ""}</span></span></div>
+      <div class="row" style="margin-top:6px"><button class="btn small ghost" onclick="adminReinvite('${g.id}')">New invite</button><button class="btn small ghost" onclick="adminRemove('${g.id}')">Remove</button></div></div>`).join("") || "<p>No guards yet.</p>"}</div>`;
+  } else if (t === "bins") {
+    html += `<div class="card"><h3>Add a bin</h3><p>Stand next to the bin and tap the button. Your phone's location is saved.</p><label>Name</label><input id="bname" placeholder="e.g. Bin by the lifeguard tower">
+      <button class="btn coral" onclick="adminBin()">📍 Add bin at my location</button></div>
+      <div class="card"><h3>${d.bins.length} bin(s)</h3>${d.bins.map(b => `<div class="list-item row"><span style="flex:3"><b>${esc(b.name)}</b><br><span class="muted">${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}</span></span><a class="btn small ghost" style="flex:none" target="_blank" rel="noopener" href="${mapsLink(b.lat, b.lng, false)}">Map</a><button class="btn small ghost" style="flex:none" onclick="adminBinDel('${b.id}')">✕</button></div>`).join("")}</div>`;
+  } else if (t === "offers") {
+    html += `<div class="card"><h3>Add a partner discount</h3><label>Shop</label><input id="oshop" placeholder="e.g. Liwa Dates Café"><label>Offer</label><input id="otitle" placeholder="e.g. 10% off"><label>Points needed</label><input id="ocost" type="number" value="100">
+      <button class="btn coral" onclick="adminOffer()">Add discount</button></div>
+      <div class="card"><h3>Discounts</h3>${d.offers.map(o => `<div class="list-item row"><span style="flex:3"><b>${esc(o.title)}</b> · ${esc(o.shop)}<br><span class="muted">${o.cost} points</span></span><button class="btn small ghost" style="flex:none" onclick="adminOfferDel('${o.id}')">✕</button></div>`).join("") || "<p>No discounts yet.</p>"}</div>`;
+  } else if (t === "check") {
+    html += `<div class="card"><h3>Check a discount code</h3><p>A shop reads you the 6-letter code from the customer's phone.</p><label>Code</label><input id="ccode" autocapitalize="characters" maxlength="6">
+      <div class="row"><button class="btn" onclick="adminCode(false)">Check</button><button class="btn teal" onclick="adminCode(true)">Check & use</button></div><div id="cres"></div></div>`;
+  }
+  if (soft && ["guards", "bins", "offers", "check"].includes(t)) return;
+  main.innerHTML = html;
+}
+async function adminPhoto(id, key, after) { const box = $("#aph_" + id); box.innerHTML = `<div class="spin"></div>`; try { const r = await api("a.photo", { key }, AD.token); box.innerHTML = r.photo ? `<img class="photo" src="${r.photo}" alt="${after ? "After photo" : "Photo"}">` : `<p class="muted">No photo.</p>`; } catch (e) { box.innerHTML = ""; toast(errText(e.message)); } }
+async function adminAct(action, data, msg) { try { const r = await api(action, data, AD.token); if (msg) toast(msg); await adminLoad(); return r; } catch (e) { toast(errText(e.message)); } }
+const adminReview = (id, decision) => adminAct("a.review", { id, decision }, "Done");
+const adminCollect = (id, ok) => adminAct("a.collectReview", { id, ok }, ok ? "Points given" : "Rejected");
+function inviteBox(r, name) {
+  const link = location.origin + location.pathname + "#guard?invite=" + r.invite;
+  let qr = ""; try { const q = qrcode(0, "M"); q.addData(link); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch {}
+  return `<div class="card dark" style="margin-top:14px;text-align:center"><h3>Invite for ${esc(name)}</h3><p>Ask the guard to scan this with their phone camera. Works once, for 24 hours.</p><div class="qr">${qr}</div><div class="code" style="color:var(--dark)">${esc(r.invite)}</div><p style="word-break:break-all;font-size:13px">${esc(link)}</p>
+    <a class="btn coral" href="https://wa.me/?text=${encodeURIComponent("Save My Beach guard invite: " + link)}" target="_blank" rel="noopener">Send on WhatsApp</a></div>`;
+}
+async function adminGuard() { const name = $("#gname").value.trim(); if (!name) return toast("Enter a name"); const r = await adminAct("a.guardAdd", { name, team: $("#gteam").value, zone: $("#gzone").value }); if (r) { AD.tab = "guards"; adminShow(); $("#ginvite").innerHTML = inviteBox(r, name); } }
+async function adminReinvite(gid) { const r = await adminAct("a.guardInvite", { gid }); if (r) { adminShow(); $("#ginvite").innerHTML = inviteBox(r, gid); window.scrollTo(0, 0); } }
+function adminRemove(gid) { if (confirm("Remove this guard? Their phone stops getting alerts immediately.")) adminAct("a.guardRemove", { gid }, "Guard removed"); }
+async function adminBin() { try { const l = await getLocation(); if (l.acc > 50 && !confirm(`GPS accuracy is ${Math.round(l.acc)} m. Save anyway?`)) return; adminAct("a.binAdd", { name: $("#bname").value, lat: l.lat, lng: l.lng }, "Bin saved"); } catch (e) { toast(errText(e.message)); } }
+const adminBinDel = id => confirm("Delete this bin?") && adminAct("a.binRemove", { id }, "Deleted");
+const adminOffer = () => adminAct("a.offerAdd", { shop: $("#oshop").value, title: $("#otitle").value, cost: Number($("#ocost").value) }, "Discount added");
+const adminOfferDel = id => confirm("Delete this discount?") && adminAct("a.offerRemove", { id }, "Deleted");
+async function adminCode(use) { try { const r = await api("a.redeemCheck", { code: $("#ccode").value, use }, AD.token); $("#cres").innerHTML = `<p style="margin-top:12px"><b>${r.used ? "⚠️ Already used" : "✅ Valid"}</b> · ${esc(r.shop)}${use && !r.used ? " · now marked as used" : ""}</p>`; } catch (e) { $("#cres").innerHTML = `<p style="margin-top:12px;color:var(--red)"><b>${esc(e.message === "nocode" ? "❌ Code not found" : errText(e.message))}</b></p>`; } }
+
+// =====================================================================
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+window.addEventListener("hashchange", () => location.reload());
+if (mode === "guard") guardStart();
+else if (mode === "admin") adminStart();
+else { userTabs(); U.collect ? showCollect() : showHome(); loadHome(); setTimeout(() => getModel().catch(() => {}), 1500); }
+</script>
+</body>
+</html>
