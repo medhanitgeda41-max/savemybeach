@@ -210,8 +210,8 @@ function showLocAsk() {
   d.querySelector("#locyes").onclick = () => {
     d.querySelector("#locyes").textContent = "Waiting for your phone…";
     getLocation(20000).then(() => d.remove()).catch(e => {
-      if (e.message === "locdenied") { d.querySelector(".locbox").innerHTML = locHelp(true); }
-      else { d.querySelector("#locyes").textContent = "Try again"; }
+      d.querySelector("#locyes").textContent = "Allow location";
+      d.querySelector("p").textContent = "Location wasn't allowed. Tap Allow location, then tap Allow on your phone's question.";
     });
   };
 }
@@ -321,13 +321,6 @@ function userTabs() {
 }
 function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
 
-function locHelp(inPopup) {
-  const ios = /iPhone|iPad/.test(navigator.userAgent);
-  return `<div class="card hero"><div class="big">📍</div><h2>Allow location</h2><p>Your location tells the nearest beach guard exactly where to go. It's used only when you send a photo.</p>
-    <div class="next" style="text-align:left">${ios ? "Open <b>Settings → Privacy & Security → Location Services</b>, turn it on, then choose <b>Safari Websites</b> (or Save My Beach) → <b>While Using</b>."
-      : "Tap the <b>🔒 icon</b> next to the address (or long-press the app icon → <b>App info</b>) → <b>Permissions → Location → Allow</b>."}</div>
-    <button class="btn coral" onclick="location.reload()">I allowed it – try again</button><button class="btn ghost" onclick="${inPopup ? "document.getElementById('locask').remove()" : "showHome()"}">${inPopup ? "Not now" : "Back"}</button></div>`;
-}
 function showHome() {
   main.innerHTML = `<div id="locbar" class="card hidden" style="border-left:6px solid var(--coral);cursor:pointer" onclick="showLocAsk()"><b>📍 Location not allowed yet</b><p>Tap here to allow it, so guards can find what you report.</p></div>
   <div class="welcome"><h2>Keep Al Dhafra's<br>beaches safe</h2><p>حافظ على شواطئ الظفرة</p></div>
@@ -371,7 +364,8 @@ async function startPhoto() {
     const r = await api("analyze", { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, takenAt, ...loc }, await userToken());
     showAnalysis(r, p.data, phone);
   } catch (e) {
-    main.innerHTML = e.message === "locdenied" ? locHelp() : `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+    if (e.message === "locdenied") { showHome(); showLocAsk(); return; }
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
   } finally { busy = false; }
 }
 
