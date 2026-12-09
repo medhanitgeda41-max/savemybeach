@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Save My Beach</title>
+<meta name="theme-color" content="#0E2A36">
+<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Save My Beach">
+<style>
+:root{--dark:#0E2A36;--deep:#16394A;--sea:#1C8A8A;--teal:#167A6B;--coral:#F08A4B;--coral-d:#B4531A;--sand:#F3E3C3;--light:#F7FBFA;--body:#3C5560;--soft:#D3E4E2;--red:#C8362C;--amber:#D98A1A;
+  --r:22px;--shadow:0 10px 30px rgba(14,42,54,.14);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#CFE8EA}
+html,body{margin:0;min-height:100%;color:var(--dark)}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+.bg{position:fixed;inset:0;z-index:-1;overflow:hidden}
+.bg svg{width:100%;height:100%;display:block}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;background:rgba(14,42,54,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff}
+header .logo{width:34px;height:34px;border-radius:10px;background:var(--coral);display:grid;place-items:center;font-size:19px}
+header h1{font-size:19px;margin:0;font-weight:750;letter-spacing:.2px;flex:1}
+header small{display:block;font-size:11.5px;font-weight:500;opacity:.75;letter-spacing:.3px}
+.pill{background:rgba(255,255,255,.14);border-radius:999px;padding:7px 12px;font-weight:700;font-size:14px;white-space:nowrap}
+main{max-width:560px;margin:0 auto;padding:16px}
+.card{background:rgba(255,255,255,.93);border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--shadow);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.card.dark{background:rgba(14,42,54,.92);color:#fff}
+.card h2{margin:0 0 6px;font-size:22px;line-height:1.2}
+.card h3{margin:0 0 4px;font-size:17px}
+.card p{margin:6px 0;color:var(--body);line-height:1.45;font-size:15.5px}
+.card.dark p{color:#BFD8D5}
+.hero{text-align:center;padding:26px 20px}
+.hero .big{font-size:56px;line-height:1;margin-bottom:8px}
+.hero h2{font-size:25px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:15px 18px;font-size:17px;font-weight:700;cursor:pointer;background:var(--dark);color:#fff;text-decoration:none;margin-top:10px;font-family:inherit}
+.btn.coral{background:var(--coral);color:#22140a}
+.btn.teal{background:var(--teal)}
+.btn.ghost{background:transparent;color:var(--dark);border:2px solid var(--soft)}
+.btn.small{padding:10px 14px;font-size:15px;border-radius:12px;width:auto;margin-top:0}
+.btn.red{background:var(--red)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.camera{padding:22px;font-size:20px;border-radius:20px;box-shadow:0 8px 22px rgba(240,138,75,.45)}
+.row{display:flex;gap:10px;align-items:center}
+.row > *{flex:1}
+.ways{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.way{border-radius:16px;padding:12px;font-size:13.5px;line-height:1.35;color:var(--body);background:var(--light);border:1.5px solid var(--soft)}
+.way b{display:block;color:var(--dark);font-size:14.5px;margin-bottom:3px}
+.badge{display:inline-block;border-radius:999px;padding:4px 10px;font-size:12.5px;font-weight:800;letter-spacing:.4px}
+.b-urgent{background:#FBE1DE;color:var(--red)} .b-high{background:#FCEBD2;color:#8A4F06} .b-review{background:#E6ECEF;color:#3C5560}
+.b-ok{background:#DDF2EC;color:var(--teal)} .b-done{background:#DDF2EC;color:var(--teal)}
+.photo{width:100%;border-radius:16px;display:block;max-height:300px;object-fit:cover;margin:10px 0}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;margin-top:8px}
+.kv b{color:var(--dark)} .kv span{color:var(--body)}
+.spin{width:46px;height:46px;border-radius:50%;border:5px solid var(--soft);border-top-color:var(--coral);animation:sp 1s linear infinite;margin:6px auto 14px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.steps{display:flex;flex-direction:column;gap:8px;margin-top:10px;text-align:left}
+.step{display:flex;gap:10px;align-items:center;font-size:15px;color:var(--body)}
+.step i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:13px;font-weight:800;color:var(--dark);flex:none}
+.step.on i{background:var(--coral)} .step.ok i{background:var(--teal);color:#fff}
+.bin{display:flex;align-items:center;gap:14px}
+.arrow{width:74px;height:74px;border-radius:50%;background:var(--dark);display:grid;place-items:center;flex:none}
+.arrow svg{transition:transform .4s}
+.dist{font-size:34px;font-weight:800;line-height:1}
+.timer{font-variant-numeric:tabular-nums}
+.points-big{font-size:54px;font-weight:850;line-height:1;color:var(--coral)}
+.offer{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E5EFEE}
+.offer:first-of-type{border-top:0}
+.offer .o-main{flex:1} .offer b{display:block} .offer span{font-size:14px;color:var(--body)}
+.code{font-family:ui-monospace,Menlo,monospace;font-size:26px;font-weight:800;letter-spacing:4px;background:var(--light);border:2px dashed var(--coral);border-radius:14px;padding:10px;text-align:center;margin:8px 0}
+.list-item{padding:12px 0;border-top:1px solid #E5EFEE}
+.list-item:first-child{border-top:0}
+.muted{color:var(--body);font-size:14px}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid #DCE8E7;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{flex:1;border:0;background:none;padding:8px 2px;font-size:12px;font-weight:700;color:#6B8590;display:flex;flex-direction:column;align-items:center;gap:3px;font-family:inherit;cursor:pointer}
+nav.tabs button span{font-size:22px;line-height:1}
+nav.tabs button.on{color:var(--dark)}
+input,select{width:100%;font-size:17px;padding:13px 14px;border:1.5px solid var(--soft);border-radius:14px;font-family:inherit;background:#fff;color:var(--dark);margin-top:6px}
+label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-top:12px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;background:var(--light);border:2px solid var(--soft);cursor:pointer}
+.switch.on{background:#DDF2EC;border-color:var(--teal)}
+.knob{width:58px;height:34px;border-radius:999px;background:#B8C9CC;position:relative;flex:none;transition:.2s}
+.knob::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on .knob{background:var(--teal)} .switch.on .knob::after{left:28px}
+.alert{border-left:6px solid var(--amber)}
+.alert.urgent{border-left-color:var(--red)}
+.alert.new-flash{animation:flash 1s ease-in-out 3}
+@keyframes flash{50%{box-shadow:0 0 0 6px rgba(200,54,44,.35)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--light);border-radius:16px;padding:12px}
+.tile b{display:block;font-size:26px} .tile span{font-size:13px;color:var(--body)}
+.subtabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.subtabs button{border:0;border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;background:rgba(255,255,255,.85);color:var(--dark);white-space:nowrap;font-family:inherit;cursor:pointer}
+.subtabs button.on{background:var(--dark);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:20;max-width:90%;box-shadow:var(--shadow);font-size:15px}
+.hidden{display:none!important}
+.qr{display:flex;justify-content:center;margin:10px 0} .qr svg{width:200px;height:200px;background:#fff;padding:8px;border-radius:12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#B8C9CC;margin-right:6px} .dot.on{background:#21B07A}
+.sev{display:flex;gap:5px;margin:10px 0 4px}.sev i{flex:1;height:12px;border-radius:6px;background:#E1EAEA}
+.sev i.on1{background:#7FB8A8}.sev i.on2{background:#E4C04A}.sev i.on3{background:#F0A04B}.sev i.on4{background:#E0603A}.sev i.on5{background:#C8362C}
+.sevlbl{display:flex;justify-content:space-between;font-weight:800;font-size:15px}
+.reasons{margin:8px 0 0;padding-left:20px;color:var(--body);font-size:15px;line-height:1.45}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.chips span{background:var(--light);border:1.5px solid var(--soft);border-radius:999px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--dark)}
+.next{background:var(--light);border-radius:14px;padding:12px 14px;margin-top:12px;font-size:15px;color:var(--body)}
+.foot{text-align:center;font-size:12.5px;color:#36515C;margin:18px 0 4px}
+.welcome{padding:26px 6px 150px;color:var(--dark)}
+.welcome h2{font-size:30px;line-height:1.12;margin:0 0 6px;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.welcome p{margin:0;font-size:16px;color:#21424F;font-weight:600}
+.foot a{color:inherit}
+.pts{width:100%;border-collapse:collapse;border:none;margin:6px 0 10px}
+.pts td{border:none;padding:7px 0;font-size:15px}
+.pts td:last-child{text-align:right;font-weight:700;color:var(--coral);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true">
+<!-- Al Dhafra coast: desert dunes meeting the Arabian Gulf (original illustration) -->
+<svg viewBox="0 0 400 860" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3DE"/><stop offset=".55" stop-color="#E4F1EC"/><stop offset="1" stop-color="#F8E9CF"/></linearGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1E9AA0"/><stop offset="1" stop-color="#5CC7C2"/></linearGradient>
+<linearGradient id="d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8B97E"/><stop offset="1" stop-color="#D99A5B"/></linearGradient>
+<linearGradient id="d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F1CF9A"/><stop offset="1" stop-color="#E4B57A"/></linearGradient>
+<linearGradient id="beach" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6E2BD"/><stop offset="1" stop-color="#EFD3A2"/></linearGradient>
+</defs>
+<rect width="400" height="860" fill="url(#sky)"/>
+<circle cx="310" cy="150" r="46" fill="#FFF3D6"/><circle cx="310" cy="150" r="70" fill="#FFF3D6" opacity=".35"/>
+<path d="M0 360 C60 300 120 310 170 340 C220 290 300 280 400 330 L400 470 L0 470Z" fill="url(#d1)" opacity=".75"/>
+<path d="M0 400 C80 350 150 370 220 395 C280 360 340 360 400 385 L400 480 L0 480Z" fill="url(#d2)"/>
+<g fill="#7A5A3A" opacity=".55"><path d="M58 392 l3 -26 l3 26z"/><path d="M61 368 c-10 -2 -16 4 -18 8 c6 -4 12 -5 18 -6z M61 368 c10 -3 17 2 19 6 c-6 -3 -12 -4 -19 -4z M61 367 c-4 -9 0 -15 4 -17 c-2 6 -2 11 -4 17z"/></g>
+<g fill="#7A5A3A" opacity=".5"><rect x="262" y="372" width="30" height="20"/><rect x="258" y="364" width="9" height="28"/><rect x="287" y="364" width="9" height="28"/><rect x="273" y="380" width="8" height="12" fill="#5E432A"/></g>
+<rect y="470" width="400" height="120" fill="url(#sea)"/>
+<g stroke="#E9FBF8" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"><path d="M30 500 q12 -6 24 0 t24 0"/><path d="M220 520 q12 -6 24 0 t24 0"/><path d="M120 548 q12 -6 24 0 t24 0"/><path d="M300 565 q12 -6 24 0 t24 0"/></g>
+<path d="M0 585 C70 565 140 600 210 585 C280 570 340 595 400 580 L400 860 L0 860Z" fill="url(#beach)"/>
+<path d="M0 585 C70 565 140 600 210 585 C280 570 340 595 400 580" stroke="#FFFFFF" stroke-width="5" fill="none" opacity=".7"/>
+<g fill="#E2C08C" opacity=".6"><ellipse cx="80" cy="700" rx="40" ry="5"/><ellipse cx="300" cy="760" rx="55" ry="6"/><ellipse cx="190" cy="660" rx="30" ry="4"/></g>
+</svg>
+</div>
+
+<header>
+  <div class="logo">🐢</div>
+  <h1>Save My Beach<small id="hdrSub">AL DHAFRA · أنقذ شاطئي</small></h1>
+  <div class="pill" id="hdrPill">⭐ 0</div>
+</header>
+
+<main id="main"></main>
+
+<nav class="tabs" id="tabs"></nav>
+<input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+
+<script>
+"use strict";
+// ======================= SETTINGS =======================
+const API_URL = "https://savemybeach.medhanitgeda41.workers.dev";   // <- your Cloudflare Worker address
+// =========================================================
+const LABELS_HUMAN = { trapped_animal: "animal in trouble", oil_tar: "oil or tar", plastic_waste: "plastic or litter", clean_beach: "clean beach", other: "nothing harmful" };
+const $ = s => document.querySelector(s);
+const main = $("#main");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
+function toast(t, ms = 2800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
+const ERR = { photo: "That photo could not be read. Please try again.", reused: "This photo was already used.", location: "We couldn't get your position yet. Please try again in a few seconds.", locdenied: "Location is turned off for this app, so we can't send help to the right place.",
+  limit: "You've sent a lot of photos today. Thank you! Try again tomorrow.", farbin: "You're not at a bin yet. Walk a little closer.", late: "Time is up (30 minutes). Start a new clean-up.",
+  done: "Already finished.", nocollect: "This clean-up was not found.", points: "Not enough points yet.", invite: "This invite code is wrong or expired.", login: "Wrong ID or PIN.",
+  pin: "PIN must be 4 to 8 numbers.", locked: "Too many tries. Wait 15 minutes.", auth: "Please log in again.", taken: "Another guard already took this.", notyours: "This alert belongs to another guard.",
+  origin: "This app address is not allowed by the server.", noanalysis: "This check was cancelled. Take the photo again.", old: "This check is too old. Take the photo again.", setup: "The server is not set up yet.", network: "No connection. Please try again.", big: "Photo too large." };
+const errText = e => ERR[e] || "Something went wrong (" + e + ").";
+
+async function api(action, data = {}, token) {
+  let r;
+  try {
+    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ...data }) });
+  } catch { throw new Error("network"); }
+  let j; try { j = await r.json(); } catch { throw new Error("server"); }
+  if (!j.ok) throw new Error(j.error || "server");
+  return j;
+}
+
+// ---------- location ----------
+// Location: the app asks for it as soon as it opens (the phone shows "Allow location?").
+// The last good position is kept, so a report still works if the GPS is slow for a moment.
+let lastLoc = null, locState = "unknown";
+function getLocation(timeout = 12000) {
+  return new Promise((res, rej) => {
+    if (!navigator.geolocation) return rej(new Error("location"));
+    navigator.geolocation.getCurrentPosition(p => { lastLoc = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy, t: Date.now() }; locState = "granted"; locBanner(); res(lastLoc); },
+      err => { if (err && err.code === 1) { locState = "denied"; locBanner(); } if (lastLoc && Date.now() - lastLoc.t < 10 * 60000) res(lastLoc); else rej(new Error(err && err.code === 1 ? "locdenied" : "location")); },
+      { enableHighAccuracy: true, timeout, maximumAge: 15000 });
+  });
+}
+async function askLocationAtStart() {
+  try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" }); locState = p.state; p.onchange = () => { locState = p.state; locBanner(); }; } } catch {}
+  locBanner();
+  if (locState !== "denied") getLocation(15000).catch(() => {});      // shows the phone's own "Allow location?" question
+}
+function locBanner() {
+  const b = document.getElementById("locbar"); if (!b) return;
+  b.classList.toggle("hidden", locState !== "denied");
+}
+function distM(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function bearing(a, b, c, d) { const r = x => x * Math.PI / 180; const y = Math.sin(r(d - b)) * Math.cos(r(c)); const x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
+const compass = deg => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(deg / 45) % 8];
+const fmtDist = m => m == null ? "" : m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km";
+const mapsLink = (lat, lng, walk = true) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}${walk ? "&travelmode=walking" : ""}`;
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : new Date(t).toLocaleDateString(); };
+
+// ---------- camera -> photo for the server + fingerprint + input for the AI ----------
+function pickPhoto() {
+  return new Promise((res, rej) => {
+    const inp = $("#cam"); inp.value = "";
+    inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
+    inp.click();
+  });
+}
+// when was the photo taken? (camera date inside the JPEG) - lets the AI agent spot old gallery photos
+async function photoTime(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 4) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949;
+        const u16 = x => v.getUint16(t + x, le), u32 = x => v.getUint32(t + x, le);
+        const ifd = (start, tag) => { const n = u16(start); for (let i = 0; i < n; i++) { const e = start + 2 + i * 12; if (u16(e) === tag) return e; } return null; };
+        const read = e => { if (e == null) return null; const off = u32(e + 8); let str = ""; for (let i = 0; i < 19; i++) str += String.fromCharCode(v.getUint8(t + off + i)); return str; };
+        const ex = ifd(u32(4), 0x8769);
+        const d = (ex != null && read(ifd(u32(ex + 8), 0x9003))) || read(ifd(u32(4), 0x0132));
+        const g = d && d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+        return g ? new Date(+g[1], g[2] - 1, +g[3], +g[4], +g[5], +g[6]).getTime() : null;
+      }
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch {}
+  return null;
+}
+function fileToImage(file) {
+  return new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("photo")); im.src = url; });
+}
+function prepare(im) {
+  const W = im.naturalWidth, H = im.naturalHeight;
+  // 1) small JPEG for the server (max 720 px)
+  const k = Math.min(1, 720 / Math.max(W, H)), c = document.createElement("canvas");
+  c.width = Math.round(W * k); c.height = Math.round(H * k);
+  c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+  let q = 0.72, data = c.toDataURL("image/jpeg", q);
+  while (data.length > 250000 && q > 0.35) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
+  // 2) centre square 224x224 for the phone AI (same as training)
+  const s = Math.min(W, H), m = document.createElement("canvas"); m.width = m.height = 224;
+  m.getContext("2d").drawImage(im, (W - s) / 2, (H - s) / 2, s, s, 0, 0, 224, 224);
+  // 3) fingerprint (difference hash) so the same photo can't be used twice
+  const h = document.createElement("canvas"); h.width = 9; h.height = 8; const hc = h.getContext("2d");
+  hc.drawImage(im, 0, 0, 9, 8); const px = hc.getImageData(0, 0, 9, 8).data; let bits = "";
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const i = (y * 9 + x) * 4, j = i + 4; bits += (px[i] + px[i + 1] + px[i + 2]) > (px[j] + px[j + 1] + px[j + 2]) ? "1" : "0"; }
+  let hash = ""; for (let i = 0; i < 64; i += 4) hash += parseInt(bits.slice(i, i + 4), 2).toString(16);
+  return { data, model: m, hash };
+}
+
+// ---------- the trained model, running on the phone ----------
+let modelP = null, labels = null;
+function loadTf() { return window.tf ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "tf.min.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
+function getModel() {
+  if (!modelP) modelP = (async () => {
+    await loadTf();
+    const meta = await (await fetch("model/metadata.json")).json(); labels = meta.labels;
+    const m = await tf.loadLayersModel("model/model.json");
+    tf.tidy(() => m.predict(tf.zeros([1, 224, 224, 3])));   // warm up
+    return m;
+  })().catch(e => { modelP = null; throw e; });
+  return modelP;
+}
+async function phoneCheck(canvas) {
+  try {
+    const m = await getModel();
+    const p = tf.tidy(() => m.predict(tf.browser.fromPixels(canvas).toFloat().expandDims(0)).dataSync());
+    let best = 0; for (let i = 1; i < p.length; i++) if (p[i] > p[best]) best = i;
+    return { label: labels[best], conf: Math.round(p[best] * 100) / 100 };
+  } catch (e) { console.log("phone model", e); return { label: "", conf: 0 }; }
+}
+
+// =====================================================================
+// BEACHGOER
+// =====================================================================
+let U = { token: store.get("smb_u"), home: null, tab: "home", collect: null };
+try { U.collect = JSON.parse(store.get("smb_collect") || "null"); } catch {}
+async function userToken() {
+  if (U.token) return U.token;
+  const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
+}
+async function loadHome() {
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; }
+  catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
+}
+function userTabs() {
+  const t = [["home", "🏖️", "Home"], ["rewards", "🎁", "Rewards"], ["mine", "🗂️", "My reports"]];
+  $("#tabs").innerHTML = t.map(([k, i, n]) => `<button class="${U.tab === k ? "on" : ""}" onclick="userGo('${k}')"><span>${i}</span>${n}</button>`).join("");
+}
+function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
+
+function locHelp() {
+  const ios = /iPhone|iPad/.test(navigator.userAgent);
+  return `<div class="card hero"><div class="big">📍</div><h2>Allow location</h2><p>Your location tells the nearest beach guard exactly where to go. It's used only when you send a photo.</p>
+    <div class="next" style="text-align:left">${ios ? "Open <b>Settings → Privacy & Security → Location Services</b>, turn it on, then choose <b>Safari Websites</b> (or Save My Beach) → <b>While Using</b>."
+      : "Tap the <b>🔒 icon</b> next to the address (or long-press the app icon → <b>App info</b>) → <b>Permissions → Location → Allow</b>."}</div>
+    <button class="btn coral" onclick="location.reload()">I allowed it – try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+}
+function showHome() {
+  main.innerHTML = `<div id="locbar" class="card hidden" style="border-left:6px solid var(--coral);cursor:pointer" onclick="main.innerHTML=locHelp()"><b>📍 Location is off for this app</b><p>Tap here to allow it, so guards can find what you report.</p></div>
+  <div class="welcome"><h2>Keep Al Dhafra's<br>beaches safe</h2><p>حافظ على شواطئ الظفرة</p></div>
+  <div class="card hero">
+    <h2>See something on the beach?</h2>
+    <p>Take one photo. The AI decides what happens next.</p>
+    <button class="btn coral camera" onclick="startPhoto()">📷 Take a photo</button>
+    <div class="ways">
+      <div class="way"><b>🚨 Dangerous or big</b>Trapped animal, oil, drums, ghost nets → a beach guard is alerted.</div>
+      <div class="way"><b>♻️ Small and safe</b>A bottle or a can → put it in the nearest bin and earn points.</div>
+    </div>
+  </div>
+  <div class="card">
+    <h3>How points work</h3>
+    <table class="pts">
+      <tr><td>🧴 Clean 1–5 items</td><td>5 pts</td></tr>
+      <tr><td>🛍️ Clean 6–20 items</td><td>15 pts</td></tr>
+      <tr><td>🗑️ A full bag</td><td>30 pts</td></tr>
+      <tr><td>🐢 A report that saves an animal</td><td>50 pts</td></tr>
+    </table>
+    <p>Spend points on discounts at partner shops in Al Dhafra.</p>
+  </div>
+  <p class="foot">No name or phone number needed. Beach guards never see who reported.</p>`;
+  locBanner();
+}
+
+let busy = false;
+async function startPhoto() {
+  if (busy) return;
+  let file; try { file = await pickPhoto(); } catch { return; }
+  busy = true;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking your photo…</h2>
+    <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>The vision AI judges how serious it is</div></div></div>`;
+  try {
+    const im = await fileToImage(file);
+    const p = prepare(im), takenAt = await photoTime(file);
+    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(e => (e.message === "locdenied" ? "denied" : null))]);
+    if (loc === "denied") throw new Error("locdenied");
+    $("#s1").className = "step ok"; $("#s2").className = loc ? "step ok" : "step"; $("#s3").className = "step on";
+    if (!loc) throw new Error("location");
+    const r = await api("analyze", { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, takenAt, ...loc }, await userToken());
+    showAnalysis(r, p.data, phone);
+  } catch (e) {
+    main.innerHTML = e.message === "locdenied" ? locHelp() : `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+  } finally { busy = false; }
+}
+
+// STEP 1: show the AI's analysis. Nothing has been sent yet - the person decides.
+const SEV_COLOR = ["", "#167A6B", "#9A7A06", "#B4531A", "#C8362C", "#A3221A"];
+function sevMeter(n, word) {
+  return `<div class="sevlbl"><span>Severity</span><span style="color:${SEV_COLOR[n]}">${n}/5 · ${esc(word)}</span></div>
+    <div class="sev" role="img" aria-label="Severity ${n} of 5, ${esc(word)}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" + n : ""}"></i>`).join("")}</div>`;
+}
+let current = null;
+function showAnalysis(r, photo, phone) {
+  const c = r.card || {};
+  const phoneLine = phone && phone.label ? `<p class="muted">Phone AI first guess: ${esc(LABELS_HUMAN[phone.label] || phone.label)} (${Math.round(phone.conf * 100)}%)</p>` : "";
+  if (r.route === "fine") {
+    main.innerHTML = `<div class="card hero"><div class="big">✅</div><h2>Looks fine, thank you!</h2><p>The AI found nothing harmful, so nobody was disturbed.</p>${c.reasons && c.reasons.length ? `<ul class="reasons" style="text-align:left">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${phoneLine}<button class="btn" onclick="showHome()">Done</button></div>`;
+    return;
+  }
+  current = { id: r.analysisId, route: r.route, card: c, photo, bins: r.bins || [], points: r.points, minutes: r.minutes };
+  const chips = [c.animal && (c.animal + (c.alive === true ? " · alive" : c.alive === false ? " · not alive" : "")), c.items, c.size && "size: " + c.size,
+    c.area ? "about " + c.area + " m²" : "", c.nearWater && "near the water", c.peopleRisk && "risk to people", c.hazard && "danger: " + c.hazard].filter(Boolean);
+  const next = {
+    urgent: `🚨 <b>Urgent.</b> If you send it, the nearest beach guard on duty is alerted now with the photo and location.`,
+    high: `🟠 <b>Needs the beach team.</b> If you send it, a guard is told to handle it during their shift.`,
+    review: `🔎 <b>The AI isn't sure.</b> If you send it, a person from the beach team checks the photo first.`,
+    collect: `♻️ <b>Safe to pick up.</b> Carry it to the nearest bin, take a photo of it going in, and earn <b>${r.points} points</b>.`,
+  }[r.route];
+  const btn = {
+    urgent: `<button class="btn red" onclick="sendAnalysis()">🚨 Send alert to beach guard</button>`,
+    high: `<button class="btn coral" onclick="sendAnalysis()">Send to the beach team</button>`,
+    review: `<button class="btn" onclick="sendAnalysis()">Send for a check</button>`,
+    collect: `<button class="btn teal" onclick="sendAnalysis()">♻️ Start clean-up (+${r.points} points)</button>`,
+  }[r.route];
+  main.innerHTML = `<div class="card">
+    <h3 style="color:var(--body);font-size:14px;letter-spacing:.5px">AI ANALYSIS</h3>
+    <h2>${esc(c.title)}</h2>
+    ${sevMeter(c.severity || 1, c.severityWord || "")}
+    <img class="photo" src="${photo}" alt="Your photo">
+    ${c.reasons && c.reasons.length ? `<b style="font-size:15px">Why</b><ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${chips.length ? `<div class="chips">${chips.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+    <div class="next">${next}</div>
+    ${btn}
+    <button class="btn ghost" onclick="discardAnalysis()">Cancel</button>
+    ${phoneLine}
+  </div>`;
+}
+async function discardAnalysis() { const c = current; current = null; showHome(); if (c && c.id) api("discard", { id: c.id }, await userToken()).catch(() => {}); }
+async function sendAnalysis() {
+  const C = current; if (!C || busy) return;
+  busy = true;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${C.route === "collect" ? "Starting your clean-up…" : "Sending…"}</h2></div>`;
+  try {
+    const loc = await getLocation(8000).catch(() => ({}));
+    const r = await api("submit", { id: C.id, ...loc }, await userToken());
+    current = null;
+    if (r.route === "collect") {
+      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, start: Date.now(), minutes: r.minutes || 30, photo: C.photo };
+      store.set("smb_collect", JSON.stringify({ ...U.collect, photo: null }));
+      showCollect();
+    } else showSent(r, C);
+    loadHome();
+  } catch (e) {
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="showAnalysisAgain()">Back</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
+  } finally { busy = false; }
+}
+function showAnalysisAgain() { if (current) showAnalysis({ route: current.route, card: current.card, analysisId: current.id, bins: current.bins, points: current.points, minutes: current.minutes }, current.photo); else showHome(); }
+// STEP 2 result
+function agentList(checks) {
+  return checks && checks.length ? `<div class="next" style="text-align:left"><b>AI agent checks</b>${checks.map(k => `<div style="margin-top:6px">${k.ok ? "✅" : "❌"} <b>${esc(k.name)}</b><br><span class="muted">${esc(k.detail)}</span></div>`).join("")}</div>` : "";
+}
+function showSent(r, C) {
+  const c = C.card;
+  if (r.route === "rejected") {
+    main.innerHTML = `<div class="card"><span class="badge b-review">NOT SENT</span><h2 style="margin-top:10px">🤖 The AI agent stopped this report</h2>
+      <p><b>${esc(r.reason || "It could not confirm the problem.")}</b></p>${agentList(r.checks)}
+      <p class="muted">If it's a real emergency, take a new photo now. The beach team can still review it.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  if (r.route === "merged") {
+    main.innerHTML = `<div class="card hero"><div class="big">🤝</div><h2>Already reported, thank you!</h2><p>Someone reported this nearby a short time ago. Your photo was added as a witness, so the guard knows it's confirmed.</p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  if (r.route === "review") {
+    main.innerHTML = `<div class="card hero"><div class="big">🔎</div><h2>Thanks! A person will check it</h2><p>The beach team will look at your photo.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  main.innerHTML = `<div class="card"><span class="badge ${r.route === "urgent" ? "b-urgent" : "b-high"}">${r.route === "urgent" ? "URGENT" : "HIGH"} · SEVERITY ${c.severity}/5</span>
+    <h2 style="margin-top:10px">${r.guardAlerted ? (r.route === "urgent" ? "🚨 A beach guard is on the way" : "✅ A beach guard has it on their list") : "🚨 Sent to the beach team"}</h2>
+    <img class="photo" src="${C.photo}" alt="Your photo">
+    <div class="kv"><b>What</b><span>${esc(c.title)}</span>${c.animal ? `<b>Animal</b><span>${esc(c.animal)}${c.alive === true ? " (alive)" : ""}</span>` : ""}${c.summary ? `<b>AI</b><span>${esc(c.summary)}</span>` : ""}</div>
+    <p style="margin-top:12px"><b>Please stay at a safe distance${c.category === "trapped_animal" ? " and don't try to free the animal yourself" : ""}.</b> You'll get points when it's solved.</p>
+    ${agentList(r.checks)}
+    <button class="btn" onclick="showHome()">OK</button></div>`;
+}
+
+// ----- collect & earn -----
+let watchId = null, tick = null, here = null, heading = null;
+function stopWatch() { if (watchId != null) navigator.geolocation.clearWatch(watchId); watchId = null; clearInterval(tick); tick = null; }
+function showCollect() {
+  const C = U.collect; if (!C) return showHome();
+  const bin = C.bins[0];
+  main.innerHTML = `
+  <div class="card">
+    <span class="badge b-ok">SAFE TO PICK UP</span>
+    <h2 style="margin-top:10px">♻️ ${C.count ? C.count + " item" + (C.count > 1 ? "s" : "") : "Small litter"} → ${C.points} points</h2>
+    ${C.items ? `<p>${esc(C.items)}</p>` : ""}
+    ${C.photo ? `<img class="photo" src="${C.photo}" alt="Trash you found">` : ""}
+    <div class="steps"><div class="step ok"><i>1</i>Photo of the trash ✓</div><div class="step on"><i>2</i>Pick it up and walk to the bin</div><div class="step"><i>3</i>Photo of the trash going into the bin</div></div>
+  </div>
+  <div class="card dark">
+    ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
+      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">to ${esc(bin.name || "the nearest bin")}</p></div></div>
+      <a class="btn coral" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 Walking directions</a>`
+    : `<h3>No bin saved near here yet</h3><p>Ask the beach team to add bins.</p>`}
+    <p class="timer" id="timer" style="margin-top:12px"></p>
+  </div>
+  <div class="card">
+    <button class="btn teal" id="binBtn" onclick="finishCollect()" disabled>📷 Photo of the trash in the bin</button>
+    <p class="muted" id="binHint">The button unlocks when you are at the bin.</p>
+    <button class="btn ghost" onclick="cancelCollect()">Cancel</button>
+  </div>`;
+  stopWatch();
+  const upd = () => {
+    const left = C.start + C.minutes * 60000 - Date.now();
+    const t = $("#timer"); if (!t) return stopWatch();
+    t.textContent = left > 0 ? `⏱ ${Math.floor(left / 60000)}:${String(Math.floor(left / 1000) % 60).padStart(2, "0")} left to reach a bin` : "Time is up. Start a new clean-up.";
+    if (!here || !bin) return;
+    const d = distM(here.lat, here.lng, bin.lat, bin.lng), br = bearing(here.lat, here.lng, bin.lat, bin.lng);
+    $("#dist").textContent = fmtDist(d);
+    $("#dir").textContent = `${compass(br)} to ${bin.name || "the nearest bin"}`;
+    const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
+    const at = d <= 35 + Math.min(here.acc || 0, 40);
+    $("#binBtn").disabled = !at || left <= 0;
+    $("#binHint").textContent = at ? "You're at the bin! Take a photo of the trash going in." : "The button unlocks when you are at the bin.";
+  };
+  if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
+  tick = setInterval(upd, 1000); upd();
+}
+async function finishCollect() {
+  const C = U.collect; if (!C || busy) return;
+  let file; try { file = await pickPhoto(); } catch { return; }
+  busy = true; stopWatch();
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking it's the same trash…</h2><p>The AI compares your two photos.</p></div>`;
+  try {
+    const p = prepare(await fileToImage(file));
+    const loc = await getLocation();
+    const r = await api("collect.finish", { cid: C.id, photo: p.data, hash: p.hash, ...loc }, await userToken());
+    if (r.result === "done") {
+      main.innerHTML = `<div class="card hero"><div class="big">🎉</div><h2>+${r.points} points!</h2><p>Thank you for cleaning Al Dhafra's beach.</p><div class="points-big">⭐ ${r.total}</div>
+        ${r.capped ? `<p class="muted">You reached today's points limit.</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 See rewards</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
+    } else if (r.result === "held") {
+      main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>Thanks! A person will check it</h2><p>Your points arrive after a quick check.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    } else {
+      main.innerHTML = `<div class="card hero"><div class="big">🤔</div><h2>No points this time</h2><p>${esc(r.reason || "We couldn't match the trash in the bin.")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    }
+    endCollect(false);
+    loadHome();
+  } catch (e) {
+    if (["late", "done", "nocollect"].includes(e.message)) endCollect(false);
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Not yet</h2><p>${esc(errText(e.message))}</p>${U.collect ? `<button class="btn coral" onclick="showCollect()">Back to the clean-up</button>` : ""}<button class="btn ghost" onclick="showHome()">Home</button></div>`;
+  } finally { busy = false; }
+}
+async function cancelCollect() { const C = U.collect; endCollect(true); if (C) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
+function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); }
+
+// ----- rewards -----
+async function showRewards() {
+  main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
+  await loadHome(); const H = U.home;
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showRewards()">Try again</button></div>`; return; }
+  main.innerHTML = `
+  <div class="card hero"><p>Your points</p><div class="points-big">⭐ ${H.points}</div><p>Earn points by cleaning up and reporting.</p></div>
+  <div class="card"><h3>🎁 Discounts</h3>
+    ${H.offers.length ? H.offers.map(o => `<div class="offer"><div class="o-main"><b>${esc(o.title)}</b><span>${esc(o.shop)} · ${o.cost} points</span></div>
+      <button class="btn small ${H.points >= o.cost ? "coral" : "ghost"}" ${H.points >= o.cost ? "" : "disabled"} onclick="redeem('${esc(o.id)}')">Get</button></div>`).join("") : `<p>Partner shops will appear here soon.</p>`}
+  </div>
+  ${H.codes.length ? `<div class="card"><h3>Your discount codes</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> at ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">Show this code at the shop · valid until ${new Date(c.until).toLocaleDateString()}</span></div>`).join("")}</div>` : ""}
+  ${H.history.length ? `<div class="card"><h3>History</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:right;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
+}
+async function redeem(id) {
+  if (!confirm("Use your points for this discount?")) return;
+  try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("Your code: " + r.code); showRewards(); }
+  catch (e) { toast(errText(e.message)); }
+}
+async function showMine() {
+  main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
+  await loadHome(); const H = U.home;
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">Try again</button></div>`; return; }
+  const st = { new: ["Waiting for a guard", "b-high"], accepted: ["Guard on the way", "b-high"], done: ["Solved ✓", "b-done"], rejected: ["Stopped by AI agent", "b-review"],
+               merged: ["Added as witness", "b-ok"], open: ["Clean-up started", "b-ok"], held: ["Being checked", "b-review"], expired: ["Time ran out", "b-review"], cancelled: ["Cancelled", "b-review"] };
+  const items = H.reports || [];
+  main.innerHTML = `<div class="card"><h2>My reports</h2>
+    ${items.length ? items.map(r => { const [t, cls] = st[r.status] || [r.status, "b-review"]; return `<div class="list-item">
+      <div class="row"><span style="flex:none" class="badge ${r.kind === "cleanup" ? "b-ok" : cls}">${r.kind === "cleanup" ? "♻️ CLEAN-UP" : "🚨 REPORT"} · ${esc(t.toUpperCase())}</span>${r.points ? `<b style="text-align:right;color:var(--teal)">+${r.points}</b>` : ""}</div>
+      <h3 style="margin-top:6px">${esc(r.title)}</h3>${r.severity ? `<span class="muted">Severity ${r.severity}/5 · </span>` : ""}<span class="muted">${ago(r.time)}</span>
+      ${r.reason ? `<p class="muted">Reason: ${esc(r.reason)}</p>` : ""}</div>`; }).join("") : `<p>Nothing sent yet. Take a photo on the Home tab.</p>`}
+  </div>
+  ${H.checks && H.checks.length ? `<div class="card"><h3>Recent photo checks</h3>${H.checks.map(c => `<div class="list-item row"><span style="flex:3">${esc(c.title)}<br><span class="muted">${ago(c.time)}</span></span><b style="flex:1;text-align:right">${c.severity}/5</b></div>`).join("")}</div>` : ""}`;
+}
+
+// =====================================================================
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(() => getModel().catch(() => {}), 1500);
+</script>
+</body>
+</html>
