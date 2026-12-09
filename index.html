@@ -148,7 +148,6 @@ label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-to
 <nav class="tabs" id="tabs"></nav>
 <input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
 
-<script src="qrcode.js"></script>
 <script>
 "use strict";
 // ======================= SETTINGS =======================
@@ -159,7 +158,6 @@ const $ = s => document.querySelector(s);
 const main = $("#main");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
-const mode = location.hash.startsWith("#guard") ? "guard" : location.hash.startsWith("#admin") ? "admin" : "user";
 function toast(t, ms = 2800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
 const ERR = { photo: "That photo could not be read. Please try again.", reused: "This photo was already used.", location: "Please allow location so we know where it is.",
   limit: "You've sent a lot of photos today. Thank you! Try again tomorrow.", farbin: "You're not at a bin yet. Walk a little closer.", late: "Time is up (30 minutes). Start a new clean-up.",
@@ -200,6 +198,30 @@ function pickPhoto() {
     inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
     inp.click();
   });
+}
+// when was the photo taken? (camera date inside the JPEG) - lets the AI agent spot old gallery photos
+async function photoTime(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return null;
+    let o = 2;
+    while (o < v.byteLength - 4) {
+      const m = v.getUint16(o), len = v.getUint16(o + 2);
+      if (m === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949;
+        const u16 = x => v.getUint16(t + x, le), u32 = x => v.getUint32(t + x, le);
+        const ifd = (start, tag) => { const n = u16(start); for (let i = 0; i < n; i++) { const e = start + 2 + i * 12; if (u16(e) === tag) return e; } return null; };
+        const read = e => { if (e == null) return null; const off = u32(e + 8); let str = ""; for (let i = 0; i < 19; i++) str += String.fromCharCode(v.getUint8(t + off + i)); return str; };
+        const ex = ifd(u32(4), 0x8769);
+        const d = (ex != null && read(ifd(u32(ex + 8), 0x9003))) || read(ifd(u32(4), 0x0132));
+        const g = d && d.match(/(\d{4}):(\d\d):(\d\d) (\d\d):(\d\d):(\d\d)/);
+        return g ? new Date(+g[1], g[2] - 1, +g[3], +g[4], +g[5], +g[6]).getTime() : null;
+      }
+      if ((m & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch {}
+  return null;
 }
 function fileToImage(file) {
   return new Promise((res, rej) => { const url = URL.createObjectURL(file); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error("photo")); im.src = url; });
@@ -281,7 +303,7 @@ function showHome() {
     <p>Clean 1–5 items: <b>5</b> · 6–20 items: <b>15</b> · a full bag: <b>30</b> · a report that saves an animal: <b>50</b>.</p>
     <p>Spend points on discounts at partner shops in Al Dhafra.</p>
   </div>
-  <p class="foot">No name or phone number needed. Guards never see who reported.<br><a href="#guard">I'm a beach guard</a></p>`;
+  <p class="foot">No name or phone number needed. Beach guards never see who reported.</p>`;
 }
 
 let busy = false;
@@ -293,11 +315,11 @@ async function startPhoto() {
     <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>The vision AI judges how serious it is</div></div></div>`;
   try {
     const im = await fileToImage(file);
-    const p = prepare(im);
+    const p = prepare(im), takenAt = await photoTime(file);
     const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(() => null)]);
     $("#s1").className = "step ok"; $("#s2").className = loc ? "step ok" : "step"; $("#s3").className = "step on";
     if (!loc) throw new Error("location");
-    const r = await api("analyze", { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ...loc }, await userToken());
+    const r = await api("analyze", { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, takenAt, ...loc }, await userToken());
     showAnalysis(r, p.data, phone);
   } catch (e) {
     main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
@@ -367,8 +389,21 @@ async function sendAnalysis() {
 }
 function showAnalysisAgain() { if (current) showAnalysis({ route: current.route, card: current.card, analysisId: current.id, bins: current.bins, points: current.points, minutes: current.minutes }, current.photo); else showHome(); }
 // STEP 2 result
+function agentList(checks) {
+  return checks && checks.length ? `<div class="next" style="text-align:left"><b>AI agent checks</b>${checks.map(k => `<div style="margin-top:6px">${k.ok ? "✅" : "❌"} <b>${esc(k.name)}</b><br><span class="muted">${esc(k.detail)}</span></div>`).join("")}</div>` : "";
+}
 function showSent(r, C) {
   const c = C.card;
+  if (r.route === "rejected") {
+    main.innerHTML = `<div class="card"><span class="badge b-review">NOT SENT</span><h2 style="margin-top:10px">🤖 The AI agent stopped this report</h2>
+      <p><b>${esc(r.reason || "It could not confirm the problem.")}</b></p>${agentList(r.checks)}
+      <p class="muted">If it's a real emergency, take a new photo now. The beach team can still review it.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
+  if (r.route === "merged") {
+    main.innerHTML = `<div class="card hero"><div class="big">🤝</div><h2>Already reported, thank you!</h2><p>Someone reported this nearby a short time ago. Your photo was added as a witness, so the guard knows it's confirmed.</p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
+    return;
+  }
   if (r.route === "review") {
     main.innerHTML = `<div class="card hero"><div class="big">🔎</div><h2>Thanks! A person will check it</h2><p>The beach team will look at your photo.</p><button class="btn" onclick="showHome()">OK</button></div>`;
     return;
@@ -378,6 +413,7 @@ function showSent(r, C) {
     <img class="photo" src="${C.photo}" alt="Your photo">
     <div class="kv"><b>What</b><span>${esc(c.title)}</span>${c.animal ? `<b>Animal</b><span>${esc(c.animal)}${c.alive === true ? " (alive)" : ""}</span>` : ""}${c.summary ? `<b>AI</b><span>${esc(c.summary)}</span>` : ""}</div>
     <p style="margin-top:12px"><b>Please stay at a safe distance${c.category === "trapped_animal" ? " and don't try to free the animal yourself" : ""}.</b> You'll get points when it's solved.</p>
+    ${agentList(r.checks)}
     <button class="btn" onclick="showHome()">OK</button></div>`;
 }
 
@@ -473,193 +509,22 @@ async function redeem(id) {
 async function showMine() {
   main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
   await loadHome(); const H = U.home;
-  const st = { new: "Waiting for a guard", accepted: "Guard on the way", done: "Solved ✓", rejected: "Not a problem", review: "Being checked" };
-  main.innerHTML = `<div class="card"><h2>My reports</h2>${H && H.reports.length ? H.reports.map(r => `<div class="list-item"><span class="badge ${r.status === "done" ? "b-done" : "b-" + r.level}">${esc((st[r.status] || r.status).toUpperCase())}</span><h3 style="margin-top:6px">${esc(r.title)}</h3><span class="muted">${ago(r.time)}</span></div>`).join("") : `<p>No reports yet. Thank you for keeping the beach safe!</p>`}</div>`;
-}
-
-// =====================================================================
-// GUARD
-// =====================================================================
-let G = { token: store.get("smb_g"), gid: store.get("smb_gid"), name: store.get("smb_gname"), on: false, seen: new Set(), poll: null, watch: null, loc: null };
-function guardStart() {
-  $("#hdrSub").textContent = "BEACH GUARD"; $("#hdrPill").textContent = "🛟";
-  $("#tabs").classList.add("hidden"); document.body.style.paddingBottom = "20px";
-  G.token ? guardMain() : guardLogin();
-}
-function guardLogin(err = "") {
-  const inv = new URLSearchParams(location.hash.split("?")[1] || "").get("invite") || "";
-  main.innerHTML = `
-  <div class="card"><h2>🛟 Beach guard</h2><p>Guards are invited by the beach team. Use your invite code the first time, then your Guard ID and PIN.</p>${err ? `<p style="color:var(--red)"><b>${esc(err)}</b></p>` : ""}</div>
-  <div class="card"><h3>First time: join</h3>
-    <label>Invite code</label><input id="ginv" value="${esc(inv)}" autocapitalize="characters" placeholder="e.g. K7P2QX">
-    <label>Choose a PIN (4–8 numbers)</label><input id="gpin1" type="password" inputmode="numeric" maxlength="8">
-    <button class="btn coral" onclick="guardJoin()">Join</button></div>
-  <div class="card"><h3>Log in</h3>
-    <label>Guard ID</label><input id="gid" value="${esc(G.gid || "")}" autocapitalize="characters" placeholder="e.g. GK7P2">
-    <label>PIN</label><input id="gpin2" type="password" inputmode="numeric" maxlength="8">
-    <button class="btn" onclick="guardLog()">Log in</button></div>`;
-}
-function guardSave(r) { G.token = r.token; G.gid = r.gid; G.name = r.name; store.set("smb_g", r.token); store.set("smb_gid", r.gid); store.set("smb_gname", r.name); }
-async function guardJoin() { try { const r = await api("g.join", { invite: $("#ginv").value, pin: $("#gpin1").value }); guardSave(r); toast("Welcome " + r.name + "! Your Guard ID is " + r.gid, 6000); guardMain(); } catch (e) { guardLogin(errText(e.message)); } }
-async function guardLog() { try { guardSave(await api("g.login", { gid: $("#gid").value, pin: $("#gpin2").value })); guardMain(); } catch (e) { guardLogin(errText(e.message)); } }
-function guardLogout() { guardDuty(false, true); store.set("smb_g", null); G.token = null; guardLogin(); }
-
-function guardMain() {
-  main.innerHTML = `
-  <div class="card"><div class="row"><div style="flex:3"><h2>Hi ${esc(G.name || "")}</h2><p>Guard ID <b>${esc(G.gid || "")}</b> · <span id="gdone">0</span> solved today</p></div>
-    <button class="btn small ghost" style="flex:none" onclick="guardLogout()">Log out</button></div>
-    <div class="switch" id="duty" onclick="guardDuty(!G.on)"><div><b id="dutyTxt">Off duty</b><br><span class="muted" id="dutySub">Turn on to receive alerts</span></div><div class="knob"></div></div>
-    <p class="muted" style="margin-top:10px">Keep this screen open during your shift. Alerts ring and vibrate. Your location is shared only while on duty, to find the nearest guard.</p>
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">Try again</button></div>`; return; }
+  const st = { new: ["Waiting for a guard", "b-high"], accepted: ["Guard on the way", "b-high"], done: ["Solved ✓", "b-done"], rejected: ["Stopped by AI agent", "b-review"],
+               merged: ["Added as witness", "b-ok"], open: ["Clean-up started", "b-ok"], held: ["Being checked", "b-review"], expired: ["Time ran out", "b-review"], cancelled: ["Cancelled", "b-review"] };
+  const items = H.reports || [];
+  main.innerHTML = `<div class="card"><h2>My reports</h2>
+    ${items.length ? items.map(r => { const [t, cls] = st[r.status] || [r.status, "b-review"]; return `<div class="list-item">
+      <div class="row"><span style="flex:none" class="badge ${r.kind === "cleanup" ? "b-ok" : cls}">${r.kind === "cleanup" ? "♻️ CLEAN-UP" : "🚨 REPORT"} · ${esc(t.toUpperCase())}</span>${r.points ? `<b style="text-align:right;color:var(--teal)">+${r.points}</b>` : ""}</div>
+      <h3 style="margin-top:6px">${esc(r.title)}</h3>${r.severity ? `<span class="muted">Severity ${r.severity}/5 · </span>` : ""}<span class="muted">${ago(r.time)}</span>
+      ${r.reason ? `<p class="muted">Reason: ${esc(r.reason)}</p>` : ""}</div>`; }).join("") : `<p>Nothing sent yet. Take a photo on the Home tab.</p>`}
   </div>
-  <div id="galerts"></div>`;
-  guardRefresh();
+  ${H.checks && H.checks.length ? `<div class="card"><h3>Recent photo checks</h3>${H.checks.map(c => `<div class="list-item row"><span style="flex:3">${esc(c.title)}<br><span class="muted">${ago(c.time)}</span></span><b style="flex:1;text-align:right">${c.severity}/5</b></div>`).join("")}</div>` : ""}`;
 }
-async function guardDuty(on, quiet) {
-  G.on = on;
-  const sw = $("#duty"); if (sw) { sw.classList.toggle("on", on); $("#dutyTxt").textContent = on ? "On duty" : "Off duty"; $("#dutySub").textContent = on ? "You will get alerts near you" : "Turn on to receive alerts"; }
-  clearInterval(G.poll); G.poll = null;
-  if (G.watch != null && navigator.geolocation) navigator.geolocation.clearWatch(G.watch); G.watch = null;
-  if (on) {
-    unlockSound();
-    if ("Notification" in window && Notification.permission === "default") Notification.requestPermission().catch(() => {});
-    if (navigator.geolocation) G.watch = navigator.geolocation.watchPosition(p => { G.loc = { lat: p.coords.latitude, lng: p.coords.longitude }; }, () => {}, { enableHighAccuracy: true, maximumAge: 10000 });
-    try { G.loc = await getLocation(8000); } catch {}
-    G.poll = setInterval(guardRefresh, 10000);
-  }
-  try { await api("g.duty", { on, ...(G.loc || {}) }, G.token); } catch (e) { if (!quiet) toast(errText(e.message)); if (e.message === "auth") return guardLogout(); }
-  if (!quiet) guardRefresh();
-}
-let audioCtx = null;
-function unlockSound() { try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); audioCtx.resume(); } catch {} }
-function ring() {
-  try { if (navigator.vibrate) navigator.vibrate([400, 150, 400, 150, 600]); } catch {}
-  try { const t = audioCtx.currentTime; for (let i = 0; i < 3; i++) { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = i % 2 ? 660 : 880; o.connect(g); g.connect(audioCtx.destination); g.gain.setValueAtTime(.25, t + i * .35); g.gain.exponentialRampToValueAtTime(.001, t + i * .35 + .3); o.start(t + i * .35); o.stop(t + i * .35 + .32); } } catch {}
-}
-async function guardRefresh() {
-  let r; try { r = await api("g.alerts", G.loc || {}, G.token); } catch (e) { if (e.message === "auth") return guardLogout(); return; }
-  if (r.onDuty && !G.on) { G.on = true; guardDuty(true, true); }
-  const sw = $("#duty"); if (sw) sw.classList.toggle("on", G.on);
-  if ($("#gdone")) $("#gdone").textContent = r.doneToday;
-  const fresh = r.mine.filter(a => a.status === "new" && !G.seen.has(a.id));
-  if (fresh.length && G.on) {
-    ring();
-    try { if ("Notification" in window && Notification.permission === "granted") new Notification("🚨 " + fresh[0].title, { body: fresh[0].summary || "New beach alert", tag: fresh[0].id }); } catch {}
-  }
-  r.mine.forEach(a => G.seen.add(a.id));
-  const card = (a, mine) => `<div class="card alert ${a.level} ${fresh.some(f => f.id === a.id) ? "new-flash" : ""}">
-    <div class="row"><span style="flex:none" class="badge ${a.level === "urgent" ? "b-urgent" : "b-high"}">${a.level === "urgent" ? "URGENT" : "HIGH"}${a.escalated ? " · ESCALATED" : ""}</span><span class="muted" style="text-align:right">${ago(a.time)}${a.dist != null ? " · " + fmtDist(a.dist) : ""}</span></div>
-    <h2 style="margin-top:8px">${esc(a.title)}</h2>
-    ${a.severity ? sevMeter(a.severity, ["", "None", "Minor", "Moderate", "Serious", "Critical"][a.severity]) : ""}
-    ${a.summary ? `<p>${esc(a.summary)}</p>` : ""}
-    ${a.reasons && a.reasons.length ? `<ul class="reasons">${a.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-    <div class="kv">${a.animal ? `<b>Animal</b><span>${esc(a.animal)}</span>` : ""}${a.bring ? `<b>Bring</b><span>${esc(a.bring)}</span>` : ""}<b>Status</b><span>${a.status === "accepted" ? "You are on it" : "Waiting"}</span></div>
-    <div id="ph_${a.id}"></div>
-    <div class="row" style="margin-top:10px"><button class="btn small ghost" onclick="guardPhoto('${a.id}')">🖼 Photo</button><a class="btn small" href="${a.lat != null ? mapsLink(a.lat, a.lng, false) : "#"}" target="_blank" rel="noopener">🧭 Navigate</a></div>
-    ${a.status === "new" ? `<button class="btn coral" onclick="guardAccept('${a.id}')">I'm on it</button>` : mine ? `<button class="btn teal" onclick="guardDone('${a.id}')">✓ Done (after photo)</button>` : ""}
-  </div>`;
-  const box = $("#galerts"); if (!box) return;
-  box.innerHTML = (r.mine.length ? r.mine.map(a => card(a, true)).join("") : `<div class="card hero"><div class="big">🌊</div><h2>No alerts for you</h2><p>${G.on ? "We'll ring when something needs you." : "Turn on duty to receive alerts."}</p></div>`)
-    + (r.open.length ? `<div class="card"><h3>Other open alerts</h3><p class="muted">Big items and escalated alerts any guard can take.</p></div>` + r.open.map(a => card(a, false)).join("") : "");
-}
-async function guardPhoto(id) { const box = $("#ph_" + id); box.innerHTML = `<div class="spin"></div>`; try { const r = await api("g.photo", { id }, G.token); box.innerHTML = r.photo ? `<img class="photo" src="${r.photo}" alt="Reported photo">` : ""; } catch (e) { box.innerHTML = ""; toast(errText(e.message)); } }
-async function guardAccept(id) { try { await api("g.accept", { id }, G.token); toast("Thanks! The reporter knows help is coming."); guardRefresh(); } catch (e) { toast(errText(e.message)); guardRefresh(); } }
-async function guardDone(id) {
-  let photo = null;
-  try { const f = await pickPhoto(); photo = prepare(await fileToImage(f)).data; } catch { if (!confirm("Close without an after photo?")) return; }
-  const note = prompt("Short note (optional), e.g. 'turtle freed, swam away'") || "";
-  try { await api("g.done", { id, photo, note }, G.token); toast("Solved ✓ Thank you!"); guardRefresh(); } catch (e) { toast(errText(e.message)); }
-}
-
-// =====================================================================
-// ADMIN
-// =====================================================================
-let AD = { token: sessionStorage.getItem("smb_a"), tab: "overview", d: null, timer: null };
-function adminStart() { $("#hdrSub").textContent = "BEACH TEAM · ADMIN"; $("#hdrPill").textContent = "🗺️"; $("#tabs").classList.add("hidden"); document.body.style.paddingBottom = "20px"; AD.token ? adminLoad() : adminLogin(); }
-function adminLogin(err = "") {
-  main.innerHTML = `<div class="card"><h2>Beach team login</h2>${err ? `<p style="color:var(--red)"><b>${esc(err)}</b></p>` : ""}<label>Admin code</label><input id="acode" type="password"><button class="btn" onclick="adminDo()">Log in</button></div>`;
-}
-async function adminDo() { try { const r = await api("a.login", { code: $("#acode").value }); AD.token = r.token; sessionStorage.setItem("smb_a", r.token); adminLoad(); } catch (e) { adminLogin(errText(e.message)); } }
-async function adminLoad() {
-  try { AD.d = await api("a.dash", {}, AD.token); } catch (e) { if (e.message === "auth") { sessionStorage.removeItem("smb_a"); AD.token = null; return adminLogin(); } toast(errText(e.message)); return; }
-  adminShow();
-  clearInterval(AD.timer); AD.timer = setInterval(() => { if (["overview", "reports"].includes(AD.tab)) api("a.dash", {}, AD.token).then(d => { AD.d = d; adminShow(true); }).catch(() => {}); }, 20000);
-}
-function adminTab(t) { AD.tab = t; adminShow(); }
-function adminShow(soft) {
-  const d = AD.d, t = AD.tab;
-  const tabs = [["overview", "Overview"], ["reports", "Reports"], ["cleanups", "Clean-ups"], ["guards", "Guards"], ["bins", "Bins"], ["offers", "Discounts"], ["check", "Check code"]];
-  const st = { new: "Waiting", accepted: "Accepted", done: "Solved", rejected: "Rejected" };
-  let html = `<div class="subtabs">${tabs.map(([k, n]) => `<button class="${t === k ? "on" : ""}" onclick="adminTab('${k}')">${n}</button>`).join("")}</div>`;
-  if (t === "overview") {
-    const s = d.stats, review = d.reports.filter(r => r.level === "review" && r.status === "new").length, held = d.collects.filter(c => c.status === "held").length;
-    const esc8 = d.reports.filter(r => r.escalated && r.status === "new");
-    html += `${esc8.length ? `<div class="card" style="border-left:6px solid var(--red)"><h3>🚨 ${esc8.length} urgent alert(s) with no guard answering</h3><p>Call the beach team now.</p><button class="btn small red" onclick="adminTab('reports')">View</button></div>` : ""}
-    <div class="card"><h2>Today on the beach</h2><div class="tiles">
-      <div class="tile"><b>${s.reports}</b><span>reports</span></div><div class="tile"><b>${s.urgent}</b><span>urgent</span></div>
-      <div class="tile"><b>${s.solved}</b><span>solved</span></div><div class="tile"><b>${s.avgAcceptMin ?? "–"}</b><span>min to accept (avg)</span></div>
-      <div class="tile"><b>${s.avgSolveMin ?? "–"}</b><span>min to solve (avg)</span></div><div class="tile"><b>${s.itemsCleaned}</b><span>items cleaned by the public</span></div>
-    </div><p class="muted">These numbers are your proof for the judges.</p></div>
-    <div class="card"><h3>To check</h3><p>${review} unclear report(s) · ${held} clean-up(s) waiting</p><div class="row"><button class="btn small" onclick="adminTab('reports')">Reports</button><button class="btn small ghost" onclick="adminTab('cleanups')">Clean-ups</button></div></div>
-    <div class="card"><h3>Guards on duty</h3>${d.guards.filter(g => g.onDuty).map(g => `<div class="list-item"><span class="dot on"></span><b>${esc(g.name)}</b> · ${esc(g.team || "")}</div>`).join("") || "<p>Nobody on duty right now.</p>"}</div>`;
-  } else if (t === "reports") {
-    html += d.reports.length ? d.reports.map(r => `<div class="card alert ${r.level}"><div class="row"><span style="flex:none" class="badge ${r.status === "done" ? "b-done" : "b-" + r.level}">${esc(r.level.toUpperCase())} · ${esc(st[r.status] || r.status)}${r.escalated && r.status === "new" ? " · NO ANSWER" : ""}</span><span class="muted" style="text-align:right">${ago(r.time)}</span></div>
-      <h3 style="margin-top:8px">${esc(r.title)}</h3>${r.severity ? sevMeter(r.severity, ["", "None", "Minor", "Moderate", "Serious", "Critical"][r.severity]) : ""}${r.summary ? `<p>${esc(r.summary)}</p>` : ""}
-      ${r.reasons && r.reasons.length ? `<ul class="reasons">${r.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
-      <p class="muted">Decided by: ${r.src === "ai" ? "vision AI" : "phone AI"}${r.label ? ` · phone guess ${esc(r.label)} ${Math.round((r.conf || 0) * 100)}%` : ""}${r.guard ? ` · guard ${esc(r.guard)}` : ""}</p>
-      <div id="aph_${r.id}"></div>
-      <div class="row"><button class="btn small ghost" onclick="adminPhoto('${r.id}','r_${r.id}')">Photo</button>${r.status === "done" ? `<button class="btn small ghost" onclick="adminPhoto('${r.id}','r_${r.id}_after')">After</button>` : ""}${r.lat != null ? `<a class="btn small ghost" target="_blank" rel="noopener" href="${mapsLink(r.lat, r.lng, false)}">Map</a>` : ""}</div>
-      ${r.level === "review" && r.status === "new" ? `<div class="row" style="margin-top:8px"><button class="btn small red" onclick="adminReview('${r.id}','urgent')">Urgent</button><button class="btn small" onclick="adminReview('${r.id}','high')">Send to guard</button><button class="btn small ghost" onclick="adminReview('${r.id}','reject')">Not a problem</button></div>` : ""}
-    </div>`).join("") : `<div class="card"><p>No reports yet.</p></div>`;
-  } else if (t === "cleanups") {
-    html += d.collects.length ? `<div class="card">${d.collects.map(c => `<div class="list-item"><div class="row"><b style="flex:3">${esc(c.items || c.count + " items")}</b><span class="badge ${c.status === "done" ? "b-done" : c.status === "held" ? "b-high" : "b-review"}" style="flex:none">${esc(c.status.toUpperCase())}${c.points ? " +" + c.points : ""}</span></div>
-      <span class="muted">${ago(c.time)}${c.reason ? " · " + esc(c.reason) : ""}</span><div id="aph_${c.id}"></div>
-      <div class="row" style="margin-top:6px"><button class="btn small ghost" onclick="adminPhoto('${c.id}','c_${c.id}_before')">Before</button><button class="btn small ghost" onclick="adminPhoto('${c.id}','c_${c.id}_after',true)">After</button>
-      ${c.status === "held" ? `<button class="btn small teal" onclick="adminCollect('${c.id}',true)">Give points</button><button class="btn small ghost" onclick="adminCollect('${c.id}',false)">Reject</button>` : ""}</div></div>`).join("")}</div>` : `<div class="card"><p>No clean-ups yet.</p></div>`;
-  } else if (t === "guards") {
-    html += `<div class="card"><h3>Invite a guard</h3><label>Name</label><input id="gname"><label>Team</label><input id="gteam" placeholder="e.g. Mirfa lifeguards"><label>Beach / zone</label><input id="gzone" placeholder="e.g. Mirfa public beach">
-      <button class="btn coral" onclick="adminGuard()">Create invite</button><div id="ginvite"></div></div>
-      <div class="card"><h3>Guards</h3>${d.guards.map(g => `<div class="list-item"><div class="row"><span style="flex:3"><span class="dot ${g.onDuty ? "on" : ""}"></span><b>${esc(g.name)}</b> · ${esc(g.id)}<br><span class="muted">${esc(g.team || "")} ${g.zone ? "· " + esc(g.zone) : ""} ${g.joined ? "" : "· not joined yet"}${g.invite ? " · invite " + esc(g.invite) : ""}</span></span></div>
-      <div class="row" style="margin-top:6px"><button class="btn small ghost" onclick="adminReinvite('${g.id}')">New invite</button><button class="btn small ghost" onclick="adminRemove('${g.id}')">Remove</button></div></div>`).join("") || "<p>No guards yet.</p>"}</div>`;
-  } else if (t === "bins") {
-    html += `<div class="card"><h3>Add a bin</h3><p>Stand next to the bin and tap the button. Your phone's location is saved.</p><label>Name</label><input id="bname" placeholder="e.g. Bin by the lifeguard tower">
-      <button class="btn coral" onclick="adminBin()">📍 Add bin at my location</button></div>
-      <div class="card"><h3>${d.bins.length} bin(s)</h3>${d.bins.map(b => `<div class="list-item row"><span style="flex:3"><b>${esc(b.name)}</b><br><span class="muted">${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}</span></span><a class="btn small ghost" style="flex:none" target="_blank" rel="noopener" href="${mapsLink(b.lat, b.lng, false)}">Map</a><button class="btn small ghost" style="flex:none" onclick="adminBinDel('${b.id}')">✕</button></div>`).join("")}</div>`;
-  } else if (t === "offers") {
-    html += `<div class="card"><h3>Add a partner discount</h3><label>Shop</label><input id="oshop" placeholder="e.g. Liwa Dates Café"><label>Offer</label><input id="otitle" placeholder="e.g. 10% off"><label>Points needed</label><input id="ocost" type="number" value="100">
-      <button class="btn coral" onclick="adminOffer()">Add discount</button></div>
-      <div class="card"><h3>Discounts</h3>${d.offers.map(o => `<div class="list-item row"><span style="flex:3"><b>${esc(o.title)}</b> · ${esc(o.shop)}<br><span class="muted">${o.cost} points</span></span><button class="btn small ghost" style="flex:none" onclick="adminOfferDel('${o.id}')">✕</button></div>`).join("") || "<p>No discounts yet.</p>"}</div>`;
-  } else if (t === "check") {
-    html += `<div class="card"><h3>Check a discount code</h3><p>A shop reads you the 6-letter code from the customer's phone.</p><label>Code</label><input id="ccode" autocapitalize="characters" maxlength="6">
-      <div class="row"><button class="btn" onclick="adminCode(false)">Check</button><button class="btn teal" onclick="adminCode(true)">Check & use</button></div><div id="cres"></div></div>`;
-  }
-  if (soft && ["guards", "bins", "offers", "check"].includes(t)) return;
-  main.innerHTML = html;
-}
-async function adminPhoto(id, key, after) { const box = $("#aph_" + id); box.innerHTML = `<div class="spin"></div>`; try { const r = await api("a.photo", { key }, AD.token); box.innerHTML = r.photo ? `<img class="photo" src="${r.photo}" alt="${after ? "After photo" : "Photo"}">` : `<p class="muted">No photo.</p>`; } catch (e) { box.innerHTML = ""; toast(errText(e.message)); } }
-async function adminAct(action, data, msg) { try { const r = await api(action, data, AD.token); if (msg) toast(msg); await adminLoad(); return r; } catch (e) { toast(errText(e.message)); } }
-const adminReview = (id, decision) => adminAct("a.review", { id, decision }, "Done");
-const adminCollect = (id, ok) => adminAct("a.collectReview", { id, ok }, ok ? "Points given" : "Rejected");
-function inviteBox(r, name) {
-  const link = location.origin + location.pathname + "#guard?invite=" + r.invite;
-  let qr = ""; try { const q = qrcode(0, "M"); q.addData(link); q.make(); qr = q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } catch {}
-  return `<div class="card dark" style="margin-top:14px;text-align:center"><h3>Invite for ${esc(name)}</h3><p>Ask the guard to scan this with their phone camera. Works once, for 24 hours.</p><div class="qr">${qr}</div><div class="code" style="color:var(--dark)">${esc(r.invite)}</div><p style="word-break:break-all;font-size:13px">${esc(link)}</p>
-    <a class="btn coral" href="https://wa.me/?text=${encodeURIComponent("Save My Beach guard invite: " + link)}" target="_blank" rel="noopener">Send on WhatsApp</a></div>`;
-}
-async function adminGuard() { const name = $("#gname").value.trim(); if (!name) return toast("Enter a name"); const r = await adminAct("a.guardAdd", { name, team: $("#gteam").value, zone: $("#gzone").value }); if (r) { AD.tab = "guards"; adminShow(); $("#ginvite").innerHTML = inviteBox(r, name); } }
-async function adminReinvite(gid) { const r = await adminAct("a.guardInvite", { gid }); if (r) { adminShow(); $("#ginvite").innerHTML = inviteBox(r, gid); window.scrollTo(0, 0); } }
-function adminRemove(gid) { if (confirm("Remove this guard? Their phone stops getting alerts immediately.")) adminAct("a.guardRemove", { gid }, "Guard removed"); }
-async function adminBin() { try { const l = await getLocation(); if (l.acc > 50 && !confirm(`GPS accuracy is ${Math.round(l.acc)} m. Save anyway?`)) return; adminAct("a.binAdd", { name: $("#bname").value, lat: l.lat, lng: l.lng }, "Bin saved"); } catch (e) { toast(errText(e.message)); } }
-const adminBinDel = id => confirm("Delete this bin?") && adminAct("a.binRemove", { id }, "Deleted");
-const adminOffer = () => adminAct("a.offerAdd", { shop: $("#oshop").value, title: $("#otitle").value, cost: Number($("#ocost").value) }, "Discount added");
-const adminOfferDel = id => confirm("Delete this discount?") && adminAct("a.offerRemove", { id }, "Deleted");
-async function adminCode(use) { try { const r = await api("a.redeemCheck", { code: $("#ccode").value, use }, AD.token); $("#cres").innerHTML = `<p style="margin-top:12px"><b>${r.used ? "⚠️ Already used" : "✅ Valid"}</b> · ${esc(r.shop)}${use && !r.used ? " · now marked as used" : ""}</p>`; } catch (e) { $("#cres").innerHTML = `<p style="margin-top:12px;color:var(--red)"><b>${esc(e.message === "nocode" ? "❌ Code not found" : errText(e.message))}</b></p>`; } }
 
 // =====================================================================
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-window.addEventListener("hashchange", () => location.reload());
-if (mode === "guard") guardStart();
-else if (mode === "admin") adminStart();
-else { userTabs(); U.collect ? showCollect() : showHome(); loadHome(); setTimeout(() => getModel().catch(() => {}), 1500); }
+userTabs(); U.collect ? showCollect() : showHome(); loadHome(); setTimeout(() => getModel().catch(() => {}), 1500);
 </script>
 </body>
 </html>
