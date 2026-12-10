@@ -194,7 +194,32 @@ function getLocation(timeout = 12000) {
       { enableHighAccuracy: true, timeout, maximumAge: 15000 });
   });
 }
+// ---------- open in the real browser (Safari / Chrome) ----------
+// Apps like Instagram, Snapchat, TikTok, Facebook or Telegram open links in their own small browser,
+// which often can't ask for location. Then we jump to Safari (iPhone) or Chrome (Android).
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IN_APP = location.hostname !== "appassets.androidplatform.net" && (/FBAN|FBAV|FB_IAB|Instagram|Snapchat|musical_ly|TikTok|Bytedance|Line\/|Telegram|WhatsApp|LinkedInApp|Twitter/i.test(UA)
+  || (IS_IOS && !/Safari\//.test(UA) && !navigator.standalone)          // iPhone app browser without Safari
+  || (/Android/.test(UA) && /; wv\)/.test(UA)));                        // Android app browser (not our own Android app)
+function openInRealBrowser() {
+  const here = location.href;
+  if (IS_IOS) location.href = "x-safari-" + here;                       // opens Safari (iPhone, iOS 17+)
+  else location.href = "intent://" + here.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(here) + ";end";
+}
+function showOpenBrowser() {
+  if (document.getElementById("locask")) return;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox"><div class="big">🧭</div><h2>Open in ${IS_IOS ? "Safari" : "Chrome"}</h2>
+    <p>This app works best in ${IS_IOS ? "Safari" : "Chrome"}, so it can ask for your location.</p>
+    <button class="btn coral" onclick="openInRealBrowser()">Open in ${IS_IOS ? "Safari" : "Chrome"}</button>
+    <p class="muted">If nothing happens, tap <b>⋯</b> at the top and choose <b>Open in ${IS_IOS ? "Safari" : "browser"}</b>.</p>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">Stay here</button></div>`;
+  document.body.appendChild(d);
+}
 async function askLocationAtStart() {
+  if (IN_APP && !sessionStorage.getItem("smb_jump")) { try { sessionStorage.setItem("smb_jump", "1"); } catch {} openInRealBrowser(); setTimeout(showOpenBrowser, 1500); return; }
+  if (IN_APP) { showOpenBrowser(); return; }
   // only "granted" or "denied" from the browser are trusted; "prompt" just means "not decided yet"
   try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" });
     if (p.state === "denied") locState = "denied";
@@ -357,7 +382,7 @@ async function startPhoto() {
   let file; try { file = await pickPhoto(); } catch { return; }
   busy = true;
   main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking your photo…</h2>
-    <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>The vision AI judges how serious it is</div></div></div>`;
+    <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>Deciding how serious it is</div></div></div>`;
   try {
     const im = await fileToImage(file);
     const p = prepare(im), takenAt = await photoTime(file);
@@ -382,7 +407,7 @@ function sevMeter(n, word) {
 let current = null;
 function showAnalysis(r, photo, phone) {
   const c = r.card || {};
-  const phoneLine = phone && phone.label ? `<p class="muted">Phone AI first guess: ${esc(LABELS_HUMAN[phone.label] || phone.label)} (${Math.round(phone.conf * 100)}%)</p>` : "";
+  const phoneLine = phone && phone.label ? `<p class="muted">Trained model: ${esc(LABELS_HUMAN[phone.label] || phone.label)} (${Math.round(phone.conf * 100)}%)</p>` : "";
   if (r.route === "fine") {
     main.innerHTML = `<div class="card hero"><div class="big">✅</div><h2>Looks fine, thank you!</h2><p>The AI found nothing harmful, so nobody was disturbed.</p>${c.reasons && c.reasons.length ? `<ul class="reasons" style="text-align:left">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${phoneLine}<button class="btn" onclick="showHome()">Done</button></div>`;
     return;
@@ -511,11 +536,11 @@ async function finishCollect() {
   const C = U.collect; if (!C || busy) return;
   let file; try { file = await pickPhoto(); } catch { return; }
   busy = true; stopWatch();
-  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking it's the same trash…</h2><p>The AI compares your two photos.</p></div>`;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking it's the same trash…</h2><p>Our trained model checks your bin photo.</p></div>`;
   try {
     const p = prepare(await fileToImage(file));
-    const loc = await getLocation();
-    const r = await api("collect.finish", { cid: C.id, photo: p.data, hash: p.hash, ...loc }, await userToken());
+    const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation()]);     // trained model looks at the bin photo
+    const r = await api("collect.finish", { cid: C.id, photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ...loc }, await userToken());
     if (r.result === "done") {
       main.innerHTML = `<div class="card hero"><div class="big">🎉</div><h2>+${r.points} points!</h2><p>Thank you for cleaning Al Dhafra's beach.</p><div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">You reached today's points limit.</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 See rewards</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
