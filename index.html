@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Save My Beach</title>
 <meta name="theme-color" content="#0E2A36">
-<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches.">
+<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches. · أبلغ عن الحيوانات العالقة والزيت ونظّف الشاطئ واكسب المكافآت.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -122,6 +122,56 @@ label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-to
 .aisw button:disabled{opacity:.4}
 details.more summary{cursor:pointer;list-style:none;color:var(--body)} details.more summary::-webkit-details-marker{display:none}
 details.more summary::after{content:" ▾"} details.more[open] summary::after{content:" ▴"}
+/* ---- v27: icons, Arabic (RTL), points ring, guard strip ---- */
+html[dir=rtl] body{font-family:"Segoe UI",Tahoma,"Geeza Pro","Noto Naskh Arabic",-apple-system,Arial,sans-serif}
+.lang{background:rgba(255,255,255,.14);color:#fff;border:0;border-radius:999px;width:38px;height:34px;font-weight:800;font-size:15px;font-family:inherit;cursor:pointer}
+header .pill{cursor:pointer}
+.gstrip{display:flex;align-items:center;gap:10px;background:linear-gradient(120deg,#0E2A36,#1C5A62);color:#fff;border-radius:16px;padding:10px 14px;margin-bottom:12px;text-decoration:none;font-weight:700;font-size:14.5px;box-shadow:var(--shadow)}
+.gstrip .gi{font-size:22px} .gstrip span{flex:1} .gstrip b{background:var(--coral);color:#22140a;border-radius:999px;padding:6px 12px;font-size:13px}
+.openbar{display:flex;gap:8px;margin-bottom:12px} .openbar .btn{margin:0;padding:12px;font-size:15px}
+.hero .lead{font-size:15px;color:var(--body);margin:2px 0 0}
+.btn.gal{background:rgba(255,255,255,.7);color:var(--dark);border:2px dashed #B9D3D0;padding:11px;font-size:15px;margin-top:10px}
+.icons2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.ic2{border-radius:18px;padding:12px 8px;text-align:center;background:var(--light);border:1.5px solid var(--soft)}
+.ic2 .em{font-size:26px;letter-spacing:2px;line-height:1.2}
+.ic2 .ar{font-size:13px;font-weight:800;color:var(--dark);margin-top:6px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap}
+.ic2.danger{border-color:#F2C2BC;background:#FFF5F3} .ic2.small{border-color:#BFE3D8;background:#F2FBF8}
+.pcard{display:flex;align-items:center;gap:16px;cursor:pointer}
+.ring{position:relative;width:104px;height:104px;flex:none}
+.ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+html[dir=rtl] .ring svg{transform:rotate(-90deg) scaleY(-1)}
+.ring .in{position:absolute;inset:0;display:grid;place-items:center;text-align:center;line-height:1}
+.ring .in b{font-size:30px;font-weight:850;color:var(--dark)} .ring .in small{display:block;font-size:12px;color:var(--body);font-weight:700;margin-top:3px}
+.pinfo{flex:1;min-width:0}
+.medal{display:inline-flex;align-items:center;gap:6px;background:#F4EBDD;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px}
+.goal{display:flex;align-items:center;gap:10px;margin-top:10px}
+.goal .gic{width:42px;height:42px;border-radius:14px;background:#FDE7D6;display:grid;place-items:center;font-size:22px;flex:none}
+.goal b{display:block;font-size:15px;line-height:1.25} .goal small{color:var(--body);font-size:13px}
+.bar{height:9px;border-radius:5px;background:#E1EAEA;overflow:hidden;margin-top:8px} .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--coral),#F6B26B);border-radius:5px}
+.lvls{display:flex;justify-content:space-between;gap:6px;margin-top:12px}
+.lvls div{flex:1;text-align:center;border-radius:14px;padding:8px 2px;background:var(--light);font-size:12px;font-weight:700;color:var(--body);opacity:.55}
+.lvls div.on{opacity:1;background:#FFF1E4;color:var(--dark);box-shadow:inset 0 0 0 2px var(--coral)} .lvls div.got{opacity:1}
+.lvls div span{display:block;font-size:24px}
+.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.quick a,.quick button{background:rgba(255,255,255,.93);border-radius:18px;padding:12px 6px;text-align:center;text-decoration:none;color:var(--dark);font-weight:700;font-size:12.5px;box-shadow:var(--shadow);border:0;font-family:inherit;cursor:pointer}
+.quick span{display:block;font-size:26px;margin-bottom:4px}
+.tips{display:grid;gap:8px;margin-top:10px}
+.tip{display:flex;gap:10px;align-items:flex-start;background:var(--light);border-radius:14px;padding:10px 12px;font-size:14.5px;color:var(--body);line-height:1.35}
+.tip i{font-style:normal;font-size:22px;line-height:1;flex:none}
+.flow{display:flex;align-items:center;justify-content:space-between;gap:4px;margin:12px 0 4px;text-align:center}
+.flow div{flex:1;font-size:12px;font-weight:700;color:var(--body)} .flow div span{display:block;font-size:28px;margin-bottom:2px}
+.flow div.ok{color:var(--teal)} .flow div.on{color:var(--dark)} .flow em{font-style:normal;color:#9DB3B8;font-size:18px}
+details.info{margin-top:10px;background:var(--light);border-radius:14px;padding:10px 14px}
+details.info summary{cursor:pointer;font-weight:700;color:var(--body);font-size:14px;list-style:none} details.info summary::-webkit-details-marker{display:none}
+.vrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E5EFEE} .vrow:first-of-type{border-top:0}
+.vrow .vic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--light);flex:none}
+.vrow .vm{flex:1;min-width:0} .vrow .vm b{display:block;font-size:15px} .vrow .vm span{font-size:13px;color:var(--body)}
+.earn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.earn div{background:var(--light);border-radius:14px;padding:10px 4px;text-align:center;font-size:12.5px;color:var(--body);font-weight:700}
+.earn div span{display:block;font-size:22px} .earn div b{display:block;color:var(--coral);font-size:16px}
+html[dir=rtl] .pts td:last-child{text-align:left}
+html[dir=rtl] .reasons{padding-left:0;padding-right:20px}
+html[dir=rtl] .steps{text-align:right}
 </style>
 </head>
 <body>
@@ -151,8 +201,9 @@ details.more summary::after{content:" ▾"} details.more[open] summary::after{co
 
 <header>
   <div class="logo">🐢</div>
-  <h1>Save My Beach<small id="hdrSub">AL DHAFRA · أنقذ شاطئي</small></h1>
-  <div class="pill" id="hdrPill">⭐ 0</div>
+  <h1><span id="hdrName">Save My Beach</span><small id="hdrSub">AL DHAFRA · الظفرة</small></h1>
+  <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="Language">ع</button>
+  <div class="pill" id="hdrPill" onclick="userGo('rewards')">⭐ 0</div>
 </header>
 
 <main id="main"></main>
@@ -166,46 +217,103 @@ details.more summary::after{content:" ▾"} details.more[open] summary::after{co
 // ======================= SETTINGS =======================
 const API_URL = "https://savemybeach.medhanitgeda41.workers.dev";   // <- your Cloudflare Worker address
 // =========================================================
-const LABELS_HUMAN = { trapped_animal: "animal in trouble", oil_tar: "oil or tar", plastic_waste: "plastic or litter", clean_beach: "clean beach", other: "something else on the beach", not_beach: "not a beach", hazardous_waste: "dangerous waste", heavy_litter: "a lot of litter" };
 const $ = s => document.querySelector(s);
 const main = $("#main");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} } };
 function toast(t, ms = 2800) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), ms); }
-const ERR = { photo: "That photo could not be read. Please try again.", reused: "This photo was already used.", location: "We couldn't get your position yet. Please try again in a few seconds.", locdenied: "Location is turned off for this app, so we can't send help to the right place.",
-  limit: "You've sent a lot of photos today. Thank you! Try again tomorrow.", gpsweak: "Your GPS is not accurate enough. Move to open sky and try again.",
-  oldphoto: "Please take a new photo now at the bin, not one from your gallery.", binlimit: "You've used this bin many times today. Try another bin or come back tomorrow.", farbin: "You're not at a bin yet. Walk a little closer.", late: "Time is up: drop-offs count only on the same day as the pickup. Start a new clean-up.",
-  done: "Already finished.", nocollect: "This clean-up was not found.", points: "Not enough points yet.", level: "This voucher unlocks at a higher level. Keep cleaning!", invite: "This invite code is wrong or expired.", login: "Wrong ID or PIN.",
-  pin: "PIN must be 4 to 8 numbers.", locked: "Too many tries. Wait 15 minutes.", auth: "Please log in again.", taken: "Another guard already took this.", notyours: "This alert belongs to another guard.",
-  demo: "This was a demo photo from the gallery. To clean up and earn points, take a new photo with the camera.", demooffline: "Gallery demo photos need internet. Connect and try again.",
-  notsure: "Only clear, high alerts can be sent to a beach guard. Please take a clearer photo.", origin: "This app address is not allowed by the server.", noanalysis: "This check was cancelled. Take the photo again.", old: "This check is too old. Take the photo again.", setup: "The server is not set up yet.", network: "No connection. Please try again.", big: "Photo too large." };
-const errText = e => ERR[e] || "Something went wrong (" + e + ").";
 
-// which AI checks the photos (the person picks it on Home):
-// "smart" = our trained model first, Groq AI only when it isn't sure (default) · "trained" = only our model · "groq" = always Groq
-const aiChoice = () => "groq";       // online: the Groq vision AI checks every photo; offline: our trained model on the phone
-function setAi(v) { store.set("smb_ai2", v); aiSwitch(); toast({ smart: "Smart: our model first, Groq AI if unsure", trained: "Using only our trained model", groq: "Using only the Groq AI" }[v]); }
-function aiSwitch() {
-  const b = document.getElementById("aisw"); if (!b) return;
-  const groqOk = !U.home || U.home.groqReady !== false, v = aiChoice();
-  b.innerHTML = `<button class="${v === "smart" ? "on" : ""}" onclick="setAi('smart')">✨ Smart</button>
-    <button class="${v === "trained" ? "on" : ""}" onclick="setAi('trained')">🧠 Our model</button>
-    <button class="${v === "groq" ? "on" : ""}" ${groqOk ? "" : "disabled"} onclick="setAi('groq')">⚡ Groq AI${groqOk ? "" : " (off)"}</button>`;
-  const h = document.getElementById("aihint"); if (h) h.textContent = { smart: "Our trained model checks first. If it isn't sure, the Groq AI takes a closer look.", trained: "Only our trained model, running on your phone.", groq: "The Groq vision AI checks every photo in detail." }[v];
+// ---------- language: English / العربية ----------
+let LANG = store.get("smb_lang") || (/^ar/i.test(navigator.language || "") ? "ar" : "en");
+const L = (en, ar) => LANG === "ar" ? ar : en;
+function applyLang() {
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
+  $("#langBtn").textContent = LANG === "ar" ? "EN" : "ع";
+  $("#hdrName").textContent = L("Save My Beach", "أنقذ شاطئي");
+  $("#hdrSub").textContent = L("AL DHAFRA", "منطقة الظفرة");
+  document.title = L("Save My Beach", "أنقذ شاطئي");
 }
+function toggleLang() {
+  LANG = LANG === "ar" ? "en" : "ar"; store.set("smb_lang", LANG); applyLang(); userTabs();
+  if (current) showAnalysisAgain(); else if (U.collect && U.tab === "home") showCollect(); else userGo(U.tab);
+}
+
+const LABELS_HUMAN = { trapped_animal: ["animal in trouble", "حيوان في خطر"], oil_tar: ["oil or tar", "زيت أو قطران"], plastic_waste: ["plastic or litter", "بلاستيك أو نفايات"], clean_beach: ["clean beach", "شاطئ نظيف"],
+  other: ["something else on the beach", "شيء آخر على الشاطئ"], not_beach: ["not a beach", "ليس شاطئاً"], hazardous_waste: ["dangerous waste", "نفايات خطرة"], heavy_litter: ["a lot of litter", "نفايات كثيرة"] };
+const labelTxt = k => { const x = LABELS_HUMAN[k]; return x ? L(x[0], x[1]) : k; };
+const CAT_TITLE = { trapped_animal: ["Animal in trouble", "حيوان في خطر"], oil_tar: ["Oil or tar", "زيت أو قطران"], large_debris: ["A lot of waste or dangerous waste", "نفايات كثيرة أو خطرة"],
+  small_litter: ["Small litter", "نفايات صغيرة"], fine: ["Looks fine", "يبدو نظيفاً"], unclear: ["Not sure what this is", "غير واضح"], notbeach: ["Not a beach photo", "ليست صورة شاطئ"] };
+const CAT_ICON = { trapped_animal: "🐢", oil_tar: "🛢️", large_debris: "🗑️", small_litter: "🥤", fine: "✅", unclear: "🔎", notbeach: "🏙️" };
+const catTitle = (cat, fallback) => LANG === "ar" ? (CAT_TITLE[cat] || [, fallback || ""])[1] : (fallback || (CAT_TITLE[cat] || [""])[0]);
+const SEV_WORD = [["", ""], ["None", "لا يوجد"], ["Minor", "بسيط"], ["Moderate", "متوسط"], ["Serious", "خطير"], ["Critical", "حرج"]];
+const sevWord = n => L(...(SEV_WORD[n] || SEV_WORD[1]));
+
+const ERR = {
+  photo: ["That photo could not be read. Try again.", "تعذّرت قراءة الصورة. حاول مرة أخرى."],
+  reused: ["This photo was already used.", "هذه الصورة استُخدمت من قبل."],
+  location: ["Finding your position… try again in a few seconds.", "جارٍ تحديد موقعك… حاول بعد ثوانٍ."],
+  locdenied: ["Location is off, so we can't send help to the right place.", "الموقع غير مفعّل، لذلك لا نستطيع إرسال المساعدة للمكان الصحيح."],
+  limit: ["Lots of photos today. Thank you! Try tomorrow.", "صور كثيرة اليوم. شكراً لك! حاول غداً."],
+  gpsweak: ["GPS is weak. Move to open sky.", "إشارة الموقع ضعيفة. انتقل إلى مكان مكشوف."],
+  oldphoto: ["Take a new photo at the bin, not one from the gallery.", "التقط صورة جديدة عند الحاوية، وليس من المعرض."],
+  binlimit: ["You used this bin many times today. Try another bin.", "استخدمت هذه الحاوية كثيراً اليوم. جرّب حاوية أخرى."],
+  farbin: ["Not at a bin yet. Walk a little closer.", "لست عند الحاوية بعد. اقترب قليلاً."],
+  late: ["Time is up for today. Start a new clean-up.", "انتهى الوقت لهذا اليوم. ابدأ تنظيفاً جديداً."],
+  done: ["Already finished.", "تم بالفعل."], nocollect: ["Clean-up not found.", "لم يتم العثور على التنظيف."],
+  points: ["Not enough points yet.", "النقاط غير كافية بعد."], level: ["Unlocks at a higher level. Keep cleaning!", "يُفتح في مستوى أعلى. واصل التنظيف!"],
+  auth: ["Please open the app again.", "افتح التطبيق مرة أخرى."],
+  demo: ["Demo photo: take a new camera photo to clean up and earn points.", "صورة تجريبية: التقط صورة جديدة بالكاميرا للتنظيف وكسب النقاط."],
+  demooffline: ["Gallery demo photos need internet.", "صور المعرض التجريبية تحتاج إلى إنترنت."],
+  notsure: ["Only clear, high alerts go to a guard. Take a clearer photo.", "فقط التنبيهات الواضحة والخطيرة تُرسل للحارس. التقط صورة أوضح."],
+  origin: ["This app address is not allowed by the server.", "عنوان التطبيق غير مسموح به في الخادم."], noanalysis: ["This check was cancelled. Take the photo again.", "أُلغي هذا الفحص. التقط الصورة مرة أخرى."],
+  old: ["This check is too old. Take the photo again.", "هذا الفحص قديم. التقط الصورة مرة أخرى."], setup: ["The server is not set up yet.", "الخادم غير جاهز بعد."],
+  network: ["No connection. Try again.", "لا يوجد اتصال. حاول مرة أخرى."], big: ["Photo too large.", "الصورة كبيرة جداً."], server: ["Server problem. Try again.", "مشكلة في الخادم. حاول مرة أخرى."] };
+const errText = e => ERR[e] ? L(ERR[e][0], ERR[e][1]) : L("Something went wrong", "حدث خطأ") + " (" + e + ")";
+
+const aiChoice = () => "groq";       // online: the Groq vision AI checks every photo; offline: our trained model on the phone
 async function api(action, data = {}, token) {
   let r;
   try {
-    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ai: aiChoice(), ...data }) });
+    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ai: aiChoice(), lang: LANG, ...data }) });
   } catch { throw new Error("network"); }
   let j; try { j = await r.json(); } catch { throw new Error("server"); }
   if (!j.ok) throw new Error(j.error || "server");
   return j;
 }
 
+// ---------- browsers: Safari, Chrome and others all work ----------
+// Any normal browser (Safari, Chrome, Edge, Firefox, Samsung…) can share the location.
+// Only the small browsers inside apps (Instagram, TikTok, Snapchat, Facebook…) sometimes can't:
+// then we offer "Open in Safari" (iPhone) or "Open in Chrome".
+const UA = navigator.userAgent;
+const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const IS_SAFARI = IS_IOS && /Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|YaBrowser|Brave/.test(UA);
+const IS_CHROME_IOS = /CriOS/.test(UA);
+const IN_APP = location.hostname !== "appassets.androidplatform.net" && (/FBAN|FBAV|FB_IAB|Instagram|Snapchat|musical_ly|TikTok|Bytedance|Line\/|Telegram|WhatsApp|LinkedInApp|Twitter/i.test(UA)
+  || (IS_IOS && !navigator.standalone && !/Safari\//.test(UA) && !/CriOS|FxiOS|EdgiOS/.test(UA))   // iPhone app browser (no "Safari" in its name)
+  || (/Android/.test(UA) && /; wv\)/.test(UA)));                        // Android app browser (not our own Android app)
+const SHOW_SAFARI = IS_IOS && !IS_SAFARI && !navigator.standalone;       // Apple user not in Safari -> "Open in Safari" button
+function openSafari() { location.href = "x-safari-" + location.href; }   // iPhone (iOS 17+)
+function openChrome() {
+  const here = location.href;
+  if (IS_IOS) location.href = here.replace(/^https:/, "googlechromes:").replace(/^http:/, "googlechrome:");
+  else location.href = "intent://" + here.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(here) + ";end";
+}
+const openButtons = (big) => `${IS_IOS ? `<button class="btn ${big ? "coral" : "ghost"}" onclick="openSafari()">🧭 ${L("Open in Safari", "افتح في Safari")}</button>` : ""}
+  ${!IS_CHROME_IOS ? `<button class="btn ${big && !IS_IOS ? "coral" : "ghost"}" onclick="openChrome()">🌐 ${L("Open in Chrome", "افتح في Chrome")}</button>` : ""}`;
+function showOpenBrowser(why) {
+  if (document.getElementById("locask")) return;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>${L("Open in your browser", "افتح في المتصفح")}</h2>
+    <p>${why || L("This app's built-in browser can't share your location. Open Save My Beach in Safari or Chrome.", "متصفح هذا التطبيق لا يشارك موقعك. افتح أنقذ شاطئي في Safari أو Chrome.")}</p>
+    ${openButtons(true)}
+    <button class="btn ghost" onclick="copyLink(this)">🔗 ${L("Copy link", "نسخ الرابط")}</button>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Not now", "ليس الآن")}</button></div>`;
+  document.body.appendChild(d);
+}
+async function copyLink(btn) { try { await navigator.clipboard.writeText(location.href); btn.textContent = "✓ " + L("Link copied", "تم نسخ الرابط"); } catch { btn.textContent = location.href; } }
+
 // ---------- location ----------
-// Location: the app asks for it as soon as it opens (the phone shows "Allow location?").
-// The last good position is kept, so a report still works if the GPS is slow for a moment.
 let lastLoc = null, locState = "unknown";
 function getLocation(timeout = 12000) {
   return new Promise((res, rej) => {
@@ -215,78 +323,44 @@ function getLocation(timeout = 12000) {
       { enableHighAccuracy: true, timeout, maximumAge: 15000 });
   });
 }
-// ---------- open in the real browser (Safari / Chrome) ----------
-// Apps like Instagram, Snapchat, TikTok, Facebook or Telegram open links in their own small browser,
-// which often can't ask for location. Then we jump to Safari (iPhone) or Chrome (Android).
-const UA = navigator.userAgent;
-const IS_IOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-const IN_APP = location.hostname !== "appassets.androidplatform.net" && (/FBAN|FBAV|FB_IAB|Instagram|Snapchat|musical_ly|TikTok|Bytedance|Line\/|Telegram|WhatsApp|LinkedInApp|Twitter/i.test(UA)
-  || (IS_IOS && !navigator.standalone && (!/Safari\//.test(UA) || /CriOS|FxiOS|EdgiOS|OPiOS|GSA\/|DuckDuckGo|YaBrowser|Brave/.test(UA)))   // iPhone: any browser that is not Safari
-  || (/Android/.test(UA) && /; wv\)/.test(UA)));                        // Android app browser (not our own Android app)
-function openInRealBrowser() {
-  const here = location.href;
-  if (IS_IOS) location.href = "x-safari-" + here;                       // opens Safari (iPhone, iOS 17+)
-  else location.href = "intent://" + here.replace(/^https?:\/\//, "") + "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" + encodeURIComponent(here) + ";end";
-}
-function showOpenBrowser(why) {
-  if (document.getElementById("locask")) return;
-  const name = IS_IOS ? "Safari" : "Chrome";
-  const app = /Instagram/i.test(UA) ? "Instagram" : /FBAN|FBAV|FB_IAB/.test(UA) ? "Facebook" : /Snapchat/i.test(UA) ? "Snapchat" : /TikTok|musical_ly|Bytedance/i.test(UA) ? "TikTok"
-    : /WhatsApp/i.test(UA) ? "WhatsApp" : /Telegram/i.test(UA) ? "Telegram" : /CriOS/.test(UA) ? "Chrome" : /FxiOS/.test(UA) ? "Firefox" : /EdgiOS/.test(UA) ? "Edge" : /GSA\//.test(UA) ? "the Google app" : "this app";
-  const steps = IS_IOS
-    ? (/CriOS|FxiOS|EdgiOS|GSA\//.test(UA)
-        ? [`Tap the <b>Share</b> button <b>⬆️</b> (or <b>⋯</b>)`, `Choose <b>Open in Safari</b>, or copy the link and paste it in Safari`, `Tap <b>Allow</b> when Safari asks for your location`]
-        : [`Tap <b>⋯</b> or the <b>compass 🧭</b> at the top or bottom of ${app}`, `Choose <b>Open in Safari</b> (or <b>Open in browser</b>)`, `Tap <b>Allow</b> when Safari asks for your location`])
-    : [`Tap <b>⋮</b> at the top right of ${app}`, `Choose <b>Open in Chrome</b> (or <b>Open in browser</b>)`, `Tap <b>Allow</b> when Chrome asks for your location`];
-  const d = document.createElement("div"); d.id = "locask";
-  d.innerHTML = `<div class="locbox"><div class="big">🧭</div><h2>Open in ${name} to share your location</h2>
-    <p>${why || `You opened Save My Beach inside ${app}, which can't ask for your location. The beach guard needs it to find the problem.`}</p>
-    <button class="btn coral" onclick="openInRealBrowser()">Open in ${name}</button>
-    <div class="steps" style="margin-top:14px"><b style="font-size:14px;color:var(--body)">If the button doesn't work:</b>
-      ${steps.map((t, i) => `<div class="step"><i>${i + 1}</i><span>${t}</span></div>`).join("")}</div>
-    <button class="btn ghost" onclick="copyLink(this)">🔗 Copy link</button>
-    <button class="btn ghost" onclick="document.getElementById('locask').remove()">Not now</button></div>`;
-  document.body.appendChild(d);
-}
-async function copyLink(btn) { try { await navigator.clipboard.writeText(location.href); btn.textContent = "✓ Link copied. Paste it in " + (IS_IOS ? "Safari" : "Chrome"); } catch { btn.textContent = location.href; } }
 async function askLocationAtStart() {
-  if (IN_APP && !sessionStorage.getItem("smb_jump")) { try { sessionStorage.setItem("smb_jump", "1"); } catch {} openInRealBrowser(); setTimeout(showOpenBrowser, 1500); return; }
-  if (IN_APP) { showOpenBrowser(); return; }
-  if (!navigator.geolocation) { showOpenBrowser("This browser can't share your location. Please open Save My Beach in " + (IS_IOS ? "Safari." : "Chrome.")); return; }
-  // only "granted" or "denied" from the browser are trusted; "prompt" just means "not decided yet"
+  // every browser first tries to get the location itself (Safari, Chrome, Edge, Firefox, app browsers…)
+  if (!navigator.geolocation) { showOpenBrowser(L("This browser can't share your location.", "هذا المتصفح لا يشارك الموقع.")); return; }
   try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" });
     if (p.state === "denied") locState = "denied";
     p.onchange = () => { if (p.state === "granted") { locState = "granted"; closeLocAsk(); } else if (p.state === "denied") locState = "denied"; locBanner(); }; } } catch {}
-  // ask the phone straight away when the app opens -> the phone shows "Allow location?"
-  getLocation(30000).then(closeLocAsk).catch(e => { if (e.message === "locdenied") showLocAsk(); });
+  getLocation(30000).then(closeLocAsk).catch(e => { if (e.message === "locdenied") (IN_APP ? showOpenBrowser() : showLocAsk()); else if (IN_APP) showOpenBrowser(); });
 }
 function closeLocAsk() { const d = document.getElementById("locask"); if (d) d.remove(); locBanner(); }
 function showLocAsk() {
   if (document.getElementById("locask") || locState === "granted") return;
   const d = document.createElement("div"); d.id = "locask";
-  d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>Allow location</h2>
-    <p>Save My Beach needs your location so the nearest beach guard knows exactly where to go. It's only used when you send a photo.</p>
-    <button class="btn coral" id="locyes">Allow location</button><button class="btn ghost" id="locno">Not now</button></div>`;
+  d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>${L("Allow location", "اسمح بالموقع")}</h2>
+    <p>${L("So the beach guard knows where to go.", "حتى يعرف حارس الشاطئ أين يذهب.")}</p>
+    <button class="btn coral" id="locyes">📍 ${L("Allow location", "اسمح بالموقع")}</button>
+    <p class="muted" id="lochelp" style="font-size:13px"></p>
+    ${IN_APP || SHOW_SAFARI ? openButtons(false) : ""}
+    <button class="btn ghost" id="locno">${L("Not now", "ليس الآن")}</button></div>`;
   document.body.appendChild(d);
   d.querySelector("#locno").onclick = () => d.remove();
   d.querySelector("#locyes").onclick = () => {
-    d.querySelector("#locyes").textContent = "Waiting for your phone…";
+    d.querySelector("#locyes").textContent = "⏳";
     getLocation(30000).then(closeLocAsk).catch(e => {
-      d.querySelector("#locyes").textContent = "Allow location";
-      d.querySelector("p").textContent = e.message === "locdenied" ? "Location wasn't allowed. Tap Allow location, then tap Allow on your phone's question." : "Still finding your position. Please try again outside or near a window.";
+      d.querySelector("#locyes").textContent = "📍 " + L("Try again", "حاول مرة أخرى");
+      d.querySelector("#lochelp").innerHTML = e.message === "locdenied"
+        ? L("Blocked for this site. Tap 🔒 or <b>aA</b> next to the web address → <b>Location → Allow</b>, then try again.", "الموقع محظور لهذا الموقع. اضغط 🔒 أو <b>aA</b> بجانب العنوان ← <b>الموقع ← سماح</b> ثم حاول مجدداً.")
+        : L("Still finding you. Try outside.", "ما زلنا نحدد موقعك. جرّب في الخارج.");
     });
   };
 }
-function locBanner() {
-  const b = document.getElementById("locbar"); if (!b) return;
-  b.classList.toggle("hidden", locState !== "denied");      // shown only when the phone really said no
-}
+function locBanner() { const b = document.getElementById("locbar"); if (b) b.classList.toggle("hidden", locState !== "denied"); }
 function distM(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 function bearing(a, b, c, d) { const r = x => x * Math.PI / 180; const y = Math.sin(r(d - b)) * Math.cos(r(c)); const x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
-const compass = deg => ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][Math.round(deg / 45) % 8];
-const fmtDist = m => m == null ? "" : m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(1) + " km";
+const COMPASS = [["north", "شمال"], ["north-east", "شمال شرق"], ["east", "شرق"], ["south-east", "جنوب شرق"], ["south", "جنوب"], ["south-west", "جنوب غرب"], ["west", "غرب"], ["north-west", "شمال غرب"]];
+const compass = deg => L(...COMPASS[Math.round(deg / 45) % 8]);
+const fmtDist = m => m == null ? "" : m < 1000 ? Math.round(m) + L(" m", " م") : (m / 1000).toFixed(1) + L(" km", " كم");
 const mapsLink = (lat, lng, walk = true) => `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}${walk ? "&travelmode=walking" : ""}`;
-const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : new Date(t).toLocaleDateString(); };
+const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? L("just now", "الآن") : s < 3600 ? L(Math.round(s / 60) + " min ago", "قبل " + Math.round(s / 60) + " د") : s < 86400 ? L(Math.round(s / 3600) + " h ago", "قبل " + Math.round(s / 3600) + " س") : new Date(t).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB"); };
 
 // ---------- camera -> photo for the server + fingerprint + input for the AI ----------
 function pickPhoto(gallery) {
@@ -325,16 +399,13 @@ function fileToImage(file) {
 }
 function prepare(im) {
   const W = im.naturalWidth, H = im.naturalHeight;
-  // 1) small JPEG for the server (max 720 px)
   const k = Math.min(1, 720 / Math.max(W, H)), c = document.createElement("canvas");
   c.width = Math.round(W * k); c.height = Math.round(H * k);
   c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
   let q = 0.72, data = c.toDataURL("image/jpeg", q);
   while (data.length > 250000 && q > 0.35) { q -= 0.1; data = c.toDataURL("image/jpeg", q); }
-  // 2) centre square 224x224 for the phone AI (same as training)
   const s = Math.min(W, H), m = document.createElement("canvas"); m.width = m.height = 224;
   m.getContext("2d").drawImage(im, (W - s) / 2, (H - s) / 2, s, s, 0, 0, 224, 224);
-  // 3) fingerprint (difference hash) so the same photo can't be used twice
   const h = document.createElement("canvas"); h.width = 9; h.height = 8; const hc = h.getContext("2d");
   hc.drawImage(im, 0, 0, 9, 8); const px = hc.getImageData(0, 0, 9, 8).data; let bits = "";
   for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { const i = (y * 9 + x) * 4, j = i + 4; bits += (px[i] + px[i + 1] + px[i + 2]) > (px[j] + px[j + 1] + px[j + 2]) ? "1" : "0"; }
@@ -350,12 +421,11 @@ function getModel() {
     await loadTf();
     const meta = await (await fetch("model/metadata.json")).json(); labels = meta.labels; modelMeta = meta;
     const m = await tf.loadLayersModel("model/model.json");
-    tf.tidy(() => m.predict(tf.zeros([1, 224, 224, 3])));   // warm up
+    tf.tidy(() => m.predict(tf.zeros([1, 224, 224, 3])));
     return m;
   })().catch(e => { modelP = null; throw e; });
   return modelP;
 }
-// "fingerprint" of what is in the photo (inside layer of our trained model) - lets the phone compare two photos
 let featM = null;
 async function phoneFeatures(canvas) {
   try {
@@ -364,31 +434,28 @@ async function phoneFeatures(canvas) {
     return tf.tidy(() => { let f = featM.predict(tf.browser.fromPixels(canvas).toFloat().expandDims(0)); if (f.shape.length === 4) f = f.mean([1, 2]); return Array.from(f.dataSync(), v => Math.round(v * 1000) / 1000); });
   } catch (e) { console.log("features", e); return null; }
 }
-// ---------- offline guide: is the photo usable, and is it a beach at all? ----------
-// 1) photo quality (too dark, too bright, blank/covered lens, blurry) - simple image maths, no internet
 function photoQuality(canvas) {
   const W = 96, c = document.createElement("canvas"); c.width = c.height = W;
   const g = c.getContext("2d"); g.drawImage(canvas, 0, 0, W, W);
-  const d = g.getImageData(0, 0, W, W).data, L = new Float32Array(W * W);
-  let sum = 0; for (let i = 0; i < W * W; i++) { L[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += L[i]; }
-  const mean = sum / (W * W); let v = 0; for (let i = 0; i < W * W; i++) v += (L[i] - mean) ** 2; const std = Math.sqrt(v / (W * W));
+  const d = g.getImageData(0, 0, W, W).data, Lm = new Float32Array(W * W);
+  let sum = 0; for (let i = 0; i < W * W; i++) { Lm[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2]; sum += Lm[i]; }
+  const mean = sum / (W * W); let v = 0; for (let i = 0; i < W * W; i++) v += (Lm[i] - mean) ** 2; const std = Math.sqrt(v / (W * W));
   let lap = 0, n = 0;
-  for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, q = 4 * L[i] - L[i - 1] - L[i + 1] - L[i - W] - L[i + W]; lap += q * q; n++; }
+  for (let y = 1; y < W - 1; y++) for (let x = 1; x < W - 1; x++) { const i = y * W + x, q = 4 * Lm[i] - Lm[i - 1] - Lm[i + 1] - Lm[i - W] - Lm[i + W]; lap += q * q; n++; }
   lap /= n;
-  if (mean < 30) return { ok: false, why: "The photo is too dark. Take it in daylight or turn on the flash." };
-  if (mean > 240) return { ok: false, why: "The photo is too bright. Don't point the camera at the sun." };
-  if (std < 6 && lap < 40) return { ok: false, why: "The photo is almost blank. Is your finger on the lens?" };
-  if (lap < 30) return { ok: false, why: "The photo is blurry. Hold the phone still and tap to focus." };   // real beach photos: 82+
+  if (mean < 30) return { ok: false, icon: "🌑", why: L("Too dark. Use daylight or flash.", "مظلمة جداً. استخدم ضوء النهار أو الفلاش.") };
+  if (mean > 240) return { ok: false, icon: "☀️", why: L("Too bright. Don't point at the sun.", "ساطعة جداً. لا توجّه الكاميرا نحو الشمس.") };
+  if (std < 6 && lap < 40) return { ok: false, icon: "☝️", why: L("Almost blank. Finger on the lens?", "الصورة فارغة تقريباً. هل إصبعك على العدسة؟") };
+  if (lap < 30) return { ok: false, icon: "🌫️", why: L("Blurry. Hold the phone still.", "ضبابية. ثبّت الهاتف.") };
   return { ok: true };
 }
-// 2) does it look like ANY beach photo our model was trained on? (distance to the centre of each class)
 function beachScore(emb) {
   const C = modelMeta && modelMeta.centroids; if (!emb || !C) return null;
   let n = 0; for (const v of emb) n += v * v; n = Math.sqrt(n) || 1;
   let best = -1; for (const c of C) { let d = 0; for (let i = 0; i < c.length; i++) d += emb[i] * c[i]; best = Math.max(best, d / n); }
   return Math.round(best * 1000) / 1000;
 }
-function similarity(a, b) {                     // cosine similarity 0..1 (1 = same content)
+function similarity(a, b) {
   if (!a || !b || a.length !== b.length) return null;
   let d = 0, x = 0, y = 0; for (let i = 0; i < a.length; i++) { d += a[i] * b[i]; x += a[i] * a[i]; y += b[i] * b[i]; }
   return x && y ? Math.round(d / Math.sqrt(x * y) * 100) / 100 : null;
@@ -412,147 +479,152 @@ async function userToken() {
   const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
 }
 async function loadHome() {
-  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; aiSwitch(); homeRewards(); }
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; homeRewards(); }
   catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
 }
 function userTabs() {
-  const t = [["home", "🏖️", "Home"], ["rewards", "🎁", "Rewards"], ["mine", "🗂️", "My reports"]];
+  const t = [["home", "🏖️", L("Home", "الرئيسية")], ["rewards", "🎁", L("Rewards", "المكافآت")], ["mine", "🗂️", L("My reports", "بلاغاتي")]];
   $("#tabs").innerHTML = t.map(([k, i, n]) => `<button class="${U.tab === k ? "on" : ""}" onclick="userGo('${k}')"><span>${i}</span>${n}</button>`).join("");
 }
 function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
 
+const EAD_PHONE = "800555";
+const ALDHAFRA_BEACHES = [
+  { name: ["Al Mirfa Beach", "شاطئ المرفأ"], lat: 24.1016, lng: 53.4839 },
+  { name: ["Al Dhannah Beach", "شاطئ الظنة"], lat: 24.1677, lng: 52.6386 },
+  { name: ["Al Sila' Waterfront", "واجهة السلع البحرية"], lat: 24.0782, lng: 51.7856 },
+  { name: ["Delma Island Beach", "شاطئ جزيرة دلما"], lat: 24.4885, lng: 52.2951 },
+];
 function showHome() {
-  main.innerHTML = `<div id="locbar" class="card hidden" style="border-left:6px solid var(--coral);cursor:pointer" onclick="showLocAsk()"><b>📍 Location not allowed yet</b><p>Tap here to allow it, so guards can find what you report.</p></div>
-  ${IN_APP ? `<button class="btn coral" style="margin:0 0 12px" onclick="openInRealBrowser()">🧭 Open in ${IS_IOS ? "Safari" : "Chrome"}</button>` : ""}
-  ${!navigator.onLine ? `<div class="card" style="border-left:6px solid var(--amber)"><b>📴 You're offline</b><p>The app still checks photos with our model on your phone, tells you how to stay safe, and saves alerts to send later.</p></div>` : ""}
-  ${queue.get().length ? `<div class="card" style="border-left:6px solid var(--coral)"><b>📨 ${queue.get().length} saved report${queue.get().length > 1 ? "s" : ""} / clean-up${queue.get().length > 1 ? "s" : ""} waiting to be sent</b><p>${navigator.onLine ? "Sending now…" : "They go out automatically when you're back online."}</p></div>` : ""}
-  <div class="welcome"><h2>Keep Al Dhafra's<br>beaches safe</h2><p>حافظ على شواطئ الظفرة</p></div>
+  const q = queue.get().length;
+  main.innerHTML = `<div class="gstrip"><a href="guard.html" style="text-decoration:none"><b>🛟 ${L("Guard", "الحارس")}</b></a><span style="text-align:end;font-size:13px;font-weight:600">🎮 ${L("Demo code", "رمز التجربة")}: <span style="color:#F6C26B;font-weight:800;letter-spacing:1px">2026</span></span></div>
+  ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : ""}
+  <div id="locbar" class="card hidden" style="border-inline-start:6px solid var(--coral);cursor:pointer" onclick="showLocAsk()"><b>📍 ${L("Tap to allow location", "اضغط للسماح بالموقع")}</b></div>
+  ${!navigator.onLine ? `<div class="card" style="border-inline-start:6px solid var(--amber)"><b>📴 ${L("Offline: photos are still checked on your phone", "بدون إنترنت: يتم فحص الصور على هاتفك")}</b></div>` : ""}
+  ${q ? `<div class="card" style="border-inline-start:6px solid var(--coral)"><b>📨 ${q} ${L("saved, sending when online", "محفوظ، يُرسل عند الاتصال")}</b></div>` : ""}
+  <div class="welcome"><h2>${L("Keep Al Dhafra's<br>beaches safe", "حافظ على<br>شواطئ الظفرة")}</h2><p>🐢 🌊 ♻️</p></div>
   <div class="card hero">
-    <h2>See something on the beach?</h2>
-    <p>Take one photo. The AI decides what happens next.</p>
-    <button class="btn coral camera" onclick="startPhoto()">📷 Take a photo</button>
-    <button class="btn ghost" onclick="startPhoto(true)" style="margin-top:8px">🖼️ Check a photo from the gallery (demo)</button>
-    <p class="muted" style="margin:4px 0 0;font-size:12px">Demo photos are checked by the AI and marked DEMO for the guard. They don't earn points.</p>
-    <div class="ways">
-      <div class="way"><b>🚨 Dangerous or big</b>Trapped animal, oil, drums, ghost nets → a beach guard is alerted.</div>
-      <div class="way"><b>♻️ Small and safe</b>A bottle or a can → put it in the nearest bin and earn points.</div>
+    <h2>${L("See something?", "رأيت شيئاً؟")}</h2>
+    <p class="lead">${L("One photo. The AI does the rest.", "صورة واحدة. والذكاء الاصطناعي يتولى الباقي.")}</p>
+    <button class="btn coral camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
+    <button class="btn gal" onclick="startPhoto(true)">🖼️ ${L("From gallery (demo)", "من المعرض (تجريبي)")}</button>
+    <div class="icons2">
+      <div class="ic2 danger"><div class="em">🐢🛢️🕸️</div><div class="ar">🚨 → 🛟 ${L("Guard", "الحارس")}</div></div>
+      <div class="ic2 small"><div class="em">🥤🥫🛍️</div><div class="ar">✋ → 🗑️ → ⭐</div></div>
     </div>
   </div>
-  <div class="card" id="homeRewards" onclick="userGo('rewards')" style="cursor:pointer"></div>
-  <details class="card more"><summary><b>More</b> · beaches, emergency number, settings</summary>
-    <h3 style="margin-top:12px">🏖️ Al Dhafra beaches</h3>
-    <table class="pts">${ALDHAFRA_BEACHES.map(b => `<tr><td>${b.name}<br><span class="muted">${b.area}</span></td><td><a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" target="_blank" rel="noopener" style="color:var(--teal)">Map ↗</a></td></tr>`).join("")}</table>
-    <p class="muted">Wildlife or environment emergency anywhere in Abu Dhabi: <a href="tel:${EAD_PHONE}" style="color:var(--teal);font-weight:700">800 555</a> (EAD, free)</p>
-    <p class="muted" style="margin-top:12px">🤖 Online, every photo is checked by a vision AI. Offline, our own AI on your phone checks it, and everything is sent when you're back online.</p>
+  <div class="card" id="homeRewards" onclick="userGo('rewards')"></div>
+  <div class="quick">
+    <button onclick="document.getElementById('beaches').open=true;document.getElementById('beaches').scrollIntoView({behavior:'smooth'})"><span>🏖️</span>${L("Beaches", "الشواطئ")}</button>
+    <a href="tel:${EAD_PHONE}"><span>📞</span>EAD 800 555</a>
+    <a href="tel:999"><span>🚑</span>999</a>
+  </div>
+  <details class="card more" id="beaches"><summary><b>🏖️ ${L("Al Dhafra beaches", "شواطئ الظفرة")}</b></summary>
+    <table class="pts">${ALDHAFRA_BEACHES.map(b => `<tr><td>${esc(L(b.name[0], b.name[1]))}</td><td><a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" target="_blank" rel="noopener" style="color:var(--teal)">🗺️ ${L("Map", "الخريطة")}</a></td></tr>`).join("")}</table>
   </details>
-  <p class="foot">No name or phone number needed. Beach guards never see who reported.</p>`;
-  locBanner(); aiSwitch(); homeRewards();
+  <p class="foot">🔒 ${L("No name needed. Guards never see who reported.", "لا حاجة لاسمك. الحراس لا يرون من أرسل البلاغ.")}</p>`;
+  locBanner(); homeRewards();
 }
-// small rewards card on Home: points, level, next voucher (tap -> Rewards)
+// points card on Home: ring + medal + next voucher
+const CATS = { all: ["✨", "All", "الكل"], food: ["🍔", "Food", "طعام"], drinks: ["🥤", "Drinks", "مشروبات"], beach_gear: ["🏖️", "Beach", "الشاطئ"], rentals: ["⛱️", "Rentals", "إيجار"], clothes: ["👕", "Clothes", "ملابس"], shoes: ["👟", "Shoes", "أحذية"], watches: ["⌚", "Watches", "ساعات"], other: ["🎁", "Other", "أخرى"] };
+const catIcon = c => (CATS[c || "other"] || CATS.other)[0];
+const LEVEL_ICON = { bronze: "🥉", silver: "🥈", gold: "🥇", platinum: "💎" };
+const LEVEL_AR = { bronze: "برونزي", silver: "فضي", gold: "ذهبي", platinum: "بلاتيني" };
+const lvName = l => l ? L(l.name, LEVEL_AR[l.id] || l.name) : "";
+function ring(pct, big, small, size = 104) {
+  const r = 44, c = 2 * Math.PI * r, p = Math.max(0, Math.min(100, pct));
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 104 104" style="width:${size}px;height:${size}px"><circle cx="52" cy="52" r="${r}" fill="none" stroke="#EAF1F0" stroke-width="11"/>
+    <circle cx="52" cy="52" r="${r}" fill="none" stroke="url(#rg)" stroke-width="11" stroke-linecap="round" stroke-dasharray="${(c * p / 100).toFixed(1)} ${c.toFixed(1)}"/>
+    <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F08A4B"/><stop offset="1" stop-color="#F6C26B"/></linearGradient></defs></svg>
+    <div class="in"><div><b>${big}</b><small>${small}</small></div></div></div>`;
+}
 function homeRewards() {
   const el = document.getElementById("homeRewards"); if (!el) return;
-  const H = U.home; if (!H) { el.innerHTML = `<h3>⭐ Rewards</h3><p>Clean up the beach, earn points, get vouchers for food, clothes, shoes and more at Al Dhafra shops.</p>`; return; }
+  const H = U.home;
+  if (!H) { el.innerHTML = `<div class="pcard">${ring(0, "⭐", L("points", "نقاط"))}<div class="pinfo"><span class="medal">🎁 ${L("Rewards", "المكافآت")}</span><div class="goal"><div class="gic">🍔</div><div><b>${L("Clean up, get discounts", "نظّف واحصل على خصومات")}</b><small>👕 👟 ⌚ 🏖️</small></div></div></div></div>`; return; }
   const levels = H.levels || [], earned = H.earned || H.points || 0, lv = H.level || levels[0] || { id: "bronze", name: "Bronze", min: 0 };
-  const next = levels.find(l => l.min > earned), icon = { bronze: "🥉", silver: "🥈", gold: "🥇", platinum: "💎" };
+  const next = levels.find(l => l.min > earned);
   const goal = (H.offers || []).filter(o => o.cost > H.points).sort((x, y) => x.cost - y.cost)[0];
-  const pct = goal ? Math.min(100, Math.round(H.points / goal.cost * 100)) : 100;
-  el.innerHTML = `<div class="row"><h3 style="flex:1">⭐ ${H.points} points</h3><span class="badge b-ok" style="flex:none">${icon[lv.id] || ""} ${esc(lv.name)}</span></div>
-    ${goal ? `<p>🎯 <b>${esc(goal.title)}</b> at ${esc(goal.shop)}: ${goal.cost - H.points} points to go</p>
-      <div style="height:10px;border-radius:5px;background:#E1EAEA;overflow:hidden"><div style="height:100%;width:${pct}%;background:var(--coral)"></div></div>`
-      : `<p>${(H.offers || []).length ? "🎉 You can get a voucher now!" : "Vouchers from Al Dhafra shops are coming soon."}</p>`}
-    <p class="muted" style="margin-top:8px">${next ? `${next.min - earned} more points to ${icon[next.id] || ""} ${esc(next.name)} · ` : ""}Tap to see all rewards →</p>`;
+  const ready = (H.offers || []).some(o => o.cost <= H.points);
+  const pct = goal ? Math.round(H.points / goal.cost * 100) : ready ? 100 : 0;
+  el.innerHTML = `<div class="pcard">${ring(pct, H.points, "⭐ " + L("points", "نقطة"))}
+    <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || "🥉"} ${esc(lvName(lv))}</span>
+      ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${goal.cost - H.points} ⭐ ${L("to go", "متبقية")}</small></div></div>`
+        : `<div class="goal"><div class="gic">${ready ? "🎉" : "🎁"}</div><div><b>${ready ? L("A voucher is ready!", "قسيمة جاهزة!") : L("Vouchers coming soon", "القسائم قريباً")}</b></div></div>`}
+      ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div><small class="muted" style="font-size:12px">${LEVEL_ICON[next.id] || ""} ${next.min - earned} ⭐</small>` : ""}
+    </div></div>`;
 }
 
-const ALDHAFRA_BEACHES = [
-  { name: "Al Mirfa Beach", area: "Al Mirfa", lat: 24.1016, lng: 53.4839 },
-  { name: "Al Dhannah Beach", area: "Ruwais · Al Dhannah City", lat: 24.1677, lng: 52.6386 },
-  { name: "Al Sila' Waterfront", area: "Al Sila'", lat: 24.0782, lng: 51.7856 },
-  { name: "Delma Island Beach", area: "Delma Island", lat: 24.4885, lng: 52.2951 },
-];
-function showRetake(why, photo) {
-  main.innerHTML = `<div class="card hero"><div class="big">📷</div><h2>Let's take that again</h2><p><b>${esc(why)}</b></p>
-    ${photo ? `<img class="photo" src="${photo}" alt="Your photo" style="max-height:200px">` : ""}
-    <div class="next" style="text-align:left"><b>Tips for a good photo</b><ul class="reasons"><li>Stand 1–3 metres away so the whole thing is in the photo.</li><li>Include some sand or sea, so it's clear it's on the beach.</li><li>Daylight, phone held still.</li></ul></div>
-    <button class="btn coral" onclick="startPhoto()">📷 Take a new photo</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+function showRetake(q, photo) {
+  main.innerHTML = `<div class="card hero"><div class="big">${q.icon || "📷"}</div><h2>${L("Let's try again", "لنحاول مرة أخرى")}</h2><p><b>${esc(q.why)}</b></p>
+    ${photo ? `<img class="photo" src="${photo}" alt="" style="max-height:200px">` : ""}
+    <div class="tips" style="text-align:start"><div class="tip"><i>📏</i>${L("1–3 m away", "من 1 إلى 3 أمتار")}</div><div class="tip"><i>🏖️</i>${L("Show sand or sea", "أظهر الرمل أو البحر")}</div><div class="tip"><i>☀️</i>${L("Daylight, hold still", "ضوء النهار، وثبّت الهاتف")}</div></div>
+    <button class="btn coral" onclick="startPhoto()">📷 ${L("New photo", "صورة جديدة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button></div>`;
 }
-let busy = false;
-let demoPhoto = false;                                       // true = photo chosen from the gallery for a demo
+let busy = false, demoPhoto = false;
 async function startPhoto(gallery) {
   if (busy) return;
   let file; try { file = await pickPhoto(!!gallery); } catch { return; }
   demoPhoto = !!gallery;
   busy = true;
-  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking your photo…</h2>
-    <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>Deciding how serious it is</div></div></div>`;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${L("Checking…", "جارٍ الفحص…")}</h2>
+    <div class="flow"><div class="on" id="s1"><span>🤖</span>${L("AI", "الذكاء")}</div><em>›</em><div id="s2"><span>📍</span>${L("Location", "الموقع")}</div><em>›</em><div id="s3"><span>⚖️</span>${L("Danger", "الخطورة")}</div></div></div>`;
   try {
     const im = await fileToImage(file);
     const p = prepare(im), takenAt = await photoTime(file);
     const [phone, loc] = await Promise.all([phoneCheck(p.model), getLocation().catch(e => (e.message === "locdenied" ? "denied" : null))]);
     phone.emb = await phoneFeatures(p.model);
-    const q = photoQuality(p.model);                                               // offline guide: usable photo?
-    if (!q.ok) { busy = false; return showRetake(q.why, p.data); }
+    const q = photoQuality(p.model);
+    if (!q.ok) { busy = false; return showRetake(q, p.data); }
     const bs = beachScore(phone.emb);
-    phone.beach = bs; phone.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold;   // not a beach / trying to confuse the app
+    phone.beach = bs; phone.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold;
     if (loc === "denied") throw new Error("locdenied");
-    $("#s1").className = "step ok"; $("#s2").className = loc ? "step ok" : "step"; $("#s3").className = "step on";
+    $("#s1").className = "ok"; $("#s2").className = loc ? "ok" : ""; $("#s3").className = "on";
     const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now(), ...(demoPhoto ? { demo: true } : {}) };
-    if (!navigator.onLine) { if (demoPhoto) throw new Error("demooffline"); return showOffline(item, phone); }                    // no internet: our model decides on the phone
+    if (!navigator.onLine) { if (demoPhoto) throw new Error("demooffline"); return showOffline(item, phone); }
     if (!loc) throw new Error("location");
     let r;
     try { r = await api("analyze", item, await userToken()); }
     catch (e) { if (e.message === "network") return showOffline(item, phone); throw e; }
     showAnalysis(r, p.data, phone);
   } catch (e) {
-    if (e.message === "locdenied") { showHome(); showLocAsk(); return; }
-    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">Try again</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+    if (e.message === "locdenied") { showHome(); IN_APP ? showOpenBrowser() : showLocAsk(); return; }
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not sent", "لم يُرسل")}</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="startPhoto()">${L("Try again", "حاول مرة أخرى")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button></div>`;
   } finally { busy = false; }
 }
 
 // =====================================================================
-// SAFETY ADVICE - how to handle what is in the photo (works online and offline)
+// SAFETY ADVICE (works online and offline)
 // =====================================================================
-const EAD_PHONE = "800555";        // Abu Dhabi Government Contact Centre - EAD wildlife & environment emergencies
 const SAFETY = {
-  trapped_animal: ["Stay at least 5 metres away and keep people and pets back.", "Don't pull the animal, cut nets or push it into the sea yourself.", "Don't feed it or pour water on its head.", `Call EAD on ${EAD_PHONE} (free) if no guard comes.`],
-  oil_tar: ["Don't touch oil or tar with bare hands. It can burn and stain skin.", "Keep children and pets away from it.", "Don't try to clean it up or bury it. A guard brings the right equipment.", "If it touches your skin, wipe it off and wash with soap and water."],
-  large_debris: ["A lot of litter in one place is a job for the beach team. Don't try to clean it all alone.", "Don't lift heavy, sharp or rusty items.", "Keep away from ropes and nets near the water: they can tangle feet.", "Never open drums, cans or bottles with unknown liquid.", "Mark the spot in your mind and let a guard handle it."],
-  small_litter: ["Use gloves or put a plastic bag over your hand.", "Only pick up items you can lift easily: bottles, cans, wrappers.", "Leave broken glass, needles and anything sharp. Report them instead.", "Wash or sanitise your hands afterwards."],
-  unclear: ["If you don't know what it is, don't touch it.", "Take a closer, clearer photo in daylight."],
-  fine: ["Nothing to handle. Thank you for checking!"], notbeach: [],
+  trapped_animal: [["📏", "Stay 5 m away. Keep people and pets back.", "ابقَ على بعد 5 أمتار وأبعد الناس والحيوانات الأليفة."], ["✋", "Don't pull it or cut nets yourself.", "لا تسحبه ولا تقطع الشباك بنفسك."], ["🚫", "Don't feed it or pour water on its head.", "لا تطعمه ولا تسكب الماء على رأسه."], ["📞", `Call EAD ${EAD_PHONE} if no guard comes.`, `اتصل بهيئة البيئة ${EAD_PHONE} إذا لم يأتِ حارس.`]],
+  oil_tar: [["🧤", "Don't touch it with bare hands.", "لا تلمسه بيديك."], ["👶", "Keep children and pets away.", "أبعد الأطفال والحيوانات الأليفة."], ["🚫", "Don't clean or bury it.", "لا تنظّفه ولا تدفنه."], ["🧼", "On skin? Wipe, then soap and water.", "على الجلد؟ امسحه ثم اغسله بالماء والصابون."]],
+  large_debris: [["🛟", "A job for the beach team.", "هذه مهمة فريق الشاطئ."], ["🏋️", "Don't lift heavy, sharp or rusty items.", "لا ترفع الأشياء الثقيلة أو الحادة أو الصدئة."], ["🕸️", "Keep away from ropes and nets.", "ابتعد عن الحبال والشباك."], ["🛢️", "Never open drums or unknown bottles.", "لا تفتح البراميل أو العبوات المجهولة."]],
+  small_litter: [["🧤", "Gloves or a bag over your hand.", "قفازات أو كيس على يدك."], ["🍾", "Only light items: bottles, cans, wrappers.", "الأشياء الخفيفة فقط: زجاجات، علب، أغلفة."], ["⚠️", "Leave glass and needles. Report them.", "اترك الزجاج والإبر وأبلغ عنها."], ["🧼", "Wash your hands after.", "اغسل يديك بعد ذلك."]],
+  unclear: [["✋", "Not sure what it is? Don't touch it.", "لست متأكداً؟ لا تلمسه."], ["📷", "Take a closer photo in daylight.", "التقط صورة أقرب في ضوء النهار."]],
+  fine: [], notbeach: [],
 };
-// recommended way to pick things up safely
-const PICKUP = [
-  ["🧤", "Gloves, or a plastic bag turned inside out over your hand."],
-  ["🍾", "Bottles and cans: hold them by the bottom, pour out any liquid on the sand first."],
-  ["🚬", "Small bits (caps, cigarette butts, wrappers): pinch them into your bag, don't sweep them with your bare hand."],
-  ["🛍️", "Put everything in one bag so nothing blows away on the way to the bin."],
-  ["⚠️", "Never pick up glass, needles, nets, rope tangles or anything heavy: report it instead."],
-];
-const pickupBox = () => `<div class="next" style="text-align:left;border-left:5px solid var(--coral)"><b>✋ How to pick it up</b>${PICKUP.map(([i, t]) => `<div style="margin-top:6px">${i} ${esc(t)}</div>`).join("")}</div>`;
-function safetyBox(cat) {
-  const t = SAFETY[cat] || []; if (!t.length) return "";
-  return `<div class="next" style="text-align:left;border-left:5px solid var(--teal)"><b>🧤 How to stay safe</b><ul class="reasons" style="margin-top:6px">${t.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
-}
-const callBtns = cat => `<a class="btn ghost" href="tel:${EAD_PHONE}">📞 Call EAD ${EAD_PHONE.replace(/(\d{3})(\d{3})/, "$1 $2")} (free)</a>${cat === "oil_tar" || cat === "large_debris" ? "" : ""}<a class="btn ghost" href="tel:999">🚑 Emergency 999 (people in danger)</a>`;
+const PICKUP = [["🧤", "Gloves, or a bag inside out over your hand", "قفازات، أو كيس مقلوب على يدك"], ["🍾", "Hold bottles by the bottom, pour out liquid", "أمسك الزجاجة من أسفلها وأفرغ السائل"], ["🛍️", "Everything in one bag", "كل شيء في كيس واحد"], ["⚠️", "No glass, needles, nets or heavy items", "لا زجاج ولا إبر ولا شباك ولا أشياء ثقيلة"]];
+const tipsBox = (list, title) => list && list.length ? `<div style="margin-top:12px"><b style="font-size:15px">${title}</b><div class="tips">${list.map(([i, en, ar]) => `<div class="tip"><i>${i}</i><span>${esc(L(en, ar))}</span></div>`).join("")}</div></div>` : "";
+const pickupBox = () => tipsBox(PICKUP, "✋ " + L("How to pick it up", "كيف تلتقطه"));
+const safetyBox = cat => tipsBox(SAFETY[cat], "🧤 " + L("Stay safe", "ابقَ آمناً"));
+const callBtns = () => `<div class="row"><a class="btn ghost" href="tel:${EAD_PHONE}">📞 EAD</a><a class="btn ghost" href="tel:999">🚑 999</a></div>`;
 
 // =====================================================================
-// OFFLINE - the trained model on the phone decides; alerts are saved and sent when internet is back
+// OFFLINE - our trained model on the phone decides; alerts are saved and sent later
 // =====================================================================
 const LOCAL_CAT = { trapped_animal: "trapped_animal", oil_tar: "oil_tar", plastic_waste: "small_litter", clean_beach: "fine", other: "unclear", not_beach: "notbeach", hazardous_waste: "large_debris", heavy_litter: "large_debris" };
-const LOCAL_TITLE = { trapped_animal: "Animal in trouble", oil_tar: "Oil or tar on the beach", large_debris: "A lot of litter or dangerous waste", small_litter: "Small litter", fine: "Looks fine", unclear: "Not sure what this is", notbeach: "This isn't a beach photo" };
 function localDecide(phone) {
   let cat = phone.ood ? "notbeach" : phone.label && phone.conf >= 0.6 ? (LOCAL_CAT[phone.label] || "unclear") : "unclear";
   const sev = { trapped_animal: phone.conf >= 0.85 ? 5 : 4, oil_tar: phone.conf >= 0.85 ? 5 : 4, large_debris: 4, small_litter: 2, fine: 1, unclear: 2, notbeach: 1 }[cat];
   const route = cat === "notbeach" ? "notbeach" : cat === "fine" ? "fine" : cat === "small_litter" ? "collect" : cat === "unclear" ? "review" : "urgent";
-  // big amount / big things -> the beach team; a few small items -> the person cleans up
   return { cat, sev, route };
 }
-// nearby bins (official Al Dhafra bins + tagged ones) are saved on the phone for offline use
 const binCache = { get() { try { return JSON.parse(store.get("smb_bins") || "null"); } catch { return null; } }, set(v) { store.set("smb_bins", JSON.stringify(v)); } };
 async function refreshBins(loc) {
   const c = binCache.get();
   if (!loc || !navigator.onLine) return;
-  if (c && Date.now() - c.at < 6 * 3600e3 && distM(c.lat, c.lng, loc.lat, loc.lng) < 5000) return;   // fresh enough
+  if (c && Date.now() - c.at < 6 * 3600e3 && distM(c.lat, c.lng, loc.lat, loc.lng) < 5000) return;
   try { const r = await api("u.bins", { lat: loc.lat, lng: loc.lng }, await userToken()); binCache.set({ bins: r.bins, at: Date.now(), lat: loc.lat, lng: loc.lng }); } catch {}
 }
 function nearestBins(loc, n = 3) {
@@ -560,37 +632,36 @@ function nearestBins(loc, n = 3) {
   return c.bins.map(b => ({ ...b, dist: Math.round(distM(loc.lat, loc.lng, b.lat, b.lng)) })).sort((a, b) => a.dist - b.dist).slice(0, n);
 }
 const queue = { get() { try { return JSON.parse(store.get("smb_queue") || "[]"); } catch { return []; } }, set(q) { store.set("smb_queue", JSON.stringify(q.slice(-5))); } };
+// the trained model's own result: hidden until the person taps "Details"
+const modelDetails = phone => phone && phone.label ? `<details class="info"><summary>ⓘ ${L("Details", "التفاصيل")}</summary><p class="muted" style="margin:8px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p></details>` : "";
 let offItem = null;
 function showOffline(item, phone) {
   const d = localDecide(phone); offItem = { ...item, emb: phone.emb || null };
-  const pct = Math.round((phone.conf || 0) * 100), word = ["", "None", "Minor", "Moderate", "Serious", "Critical"][d.sev];
-  const head = `<div class="card"><span class="badge b-review">📴 NO INTERNET · OUR TRAINED MODEL</span><h2 style="margin-top:10px">${esc(LOCAL_TITLE[d.cat])}</h2>
-    ${d.route !== "notbeach" && d.route !== "fine" ? sevMeter(d.sev, word) : ""}<img class="photo" src="${item.photo}" alt="Your photo">
-    <p class="muted">${phone.label ? `Our model is ${pct}% sure: ${esc(LABELS_HUMAN[phone.label] || phone.label)}` : "Our model could not read this photo."}</p>`;
+  const head = `<div class="card"><span class="badge b-review">📴 ${L("OFFLINE CHECK", "فحص بدون إنترنت")}</span><h2 style="margin-top:10px">${CAT_ICON[d.cat] || ""} ${esc(catTitle(d.cat))}</h2>
+    ${d.route !== "notbeach" && d.route !== "fine" ? sevMeter(d.sev) : ""}<img class="photo" src="${item.photo}" alt="">`;
+  const tail = modelDetails(phone) + `</div>`;
   if (d.route === "urgent") {
-    main.innerHTML = head + safetyBox(d.cat) + `<div class="next">🚨 <b>This needs a beach guard.</b> We'll send it automatically as soon as your phone is online again.</div>
-      ${item.lat == null ? `<p class="muted"><b>No GPS position yet.</b> Stay where you are and tap Save again, or call.</p>` : ""}
-      <button class="btn red" onclick="queueOffline()" ${item.lat == null ? "disabled" : ""}>📨 Save & send when online</button>${callBtns(d.cat)}<button class="btn ghost" onclick="showHome()">Cancel</button></div>`;
+    main.innerHTML = head + `<div class="next">🚨 <b>${L("Needs a beach guard.", "يحتاج إلى حارس شاطئ.")}</b> ${L("Sent automatically when you're online.", "يُرسل تلقائياً عند الاتصال.")}</div>${safetyBox(d.cat)}
+      ${item.lat == null ? `<p class="muted">📍 ${L("No GPS yet. Stay here and try again.", "لا يوجد موقع بعد. ابقَ هنا وحاول مجدداً.")}</p>` : ""}
+      <button class="btn red" onclick="queueOffline()" ${item.lat == null ? "disabled" : ""}>📨 ${L("Save & send later", "احفظ وأرسل لاحقاً")}</button>${callBtns()}<button class="btn ghost" onclick="showHome()">${L("Cancel", "إلغاء")}</button>` + tail;
   } else if (d.route === "collect") {
     const nb = nearestBins(item.lat != null ? item : lastLoc, 1)[0];
     if (nb && item.lat != null) {
-      main.innerHTML = head + pickupBox() + `<div class="next">♻️ <b>Safe to pick up.</b> Take it to the nearest bin and photograph it going in. We'll save both photos and add your points when you're back online.</div>
-        <button class="btn teal" onclick="startOfflineCollect()">♻️ Start clean-up (offline)</button><button class="btn ghost" onclick="showHome()">Cancel</button></div>`;
+      main.innerHTML = head + `<div class="next">♻️ <b>${L("Safe to pick up.", "آمن للالتقاط.")}</b> ${L("Points are added when you're online.", "تُضاف النقاط عند الاتصال.")}</div>${pickupBox()}
+        <button class="btn teal" onclick="startOfflineCollect()">♻️ ${L("Start clean-up", "ابدأ التنظيف")}</button><button class="btn ghost" onclick="showHome()">${L("Cancel", "إلغاء")}</button>` + tail;
       return;
     }
-    main.innerHTML = head + pickupBox() + `<div class="next">♻️ <b>Safe to pick up.</b> Put it in the nearest bin. To earn points, open the app once with internet near the beach so the bins are saved on your phone.</div>
-      ${nb ? `<div class="card dark" style="margin-top:12px"><h3>🗑️ Nearest bin: ${fmtDist(nb.dist)}</h3><p>${esc(nb.name)} · ${compass(bearing(item.lat, item.lng, nb.lat, nb.lng))}</p>
-        <a class="btn coral" href="${mapsLink(nb.lat, nb.lng)}" target="_blank" rel="noopener">🧭 Directions (Google Maps)</a></div>` : `<p class="muted">Open the app once with internet near the beach to save the bins on your phone.</p>`}
-      <button class="btn" onclick="showHome()">OK</button></div>`;
+    main.innerHTML = head + `<div class="next">♻️ <b>${L("Safe to pick up.", "آمن للالتقاط.")}</b> ${L("Put it in the nearest bin.", "ضعه في أقرب حاوية.")}</div>${pickupBox()}
+      ${nb ? `<a class="btn coral" href="${mapsLink(nb.lat, nb.lng)}" target="_blank" rel="noopener">🧭 ${L("Nearest bin", "أقرب حاوية")} · ${fmtDist(nb.dist)}</a>` : ""}
+      <button class="btn" onclick="showHome()">OK</button>` + tail;
   } else if (d.route === "notbeach") {
-    main.innerHTML = head + `<p>${phone.ood ? "Our model says this doesn't look like a beach photo. Photos of rooms, streets, screens or old pictures can't be reported." : "Please take a photo of the problem on the beach."}</p>
-      <div class="next" style="text-align:left">Stand on the beach and include some sand or sea in the photo.</div>
-      <button class="btn coral" onclick="startPhoto()">📷 Take a new photo</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+    main.innerHTML = head + `<div class="next">🏖️ ${L("Take the photo on the beach, with sand or sea in it.", "التقط الصورة على الشاطئ مع ظهور الرمل أو البحر.")}</div>
+      <button class="btn coral" onclick="startPhoto()">📷 ${L("New photo", "صورة جديدة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button>` + tail;
   } else if (d.route === "fine") {
-    main.innerHTML = head + `<p>Nothing harmful found. Thank you!</p><button class="btn" onclick="showHome()">Done</button></div>`;
+    main.innerHTML = head + `<p>✅ ${L("Nothing harmful. Thank you!", "لا يوجد شيء ضار. شكراً لك!")}</p><button class="btn" onclick="showHome()">${L("Done", "تم")}</button>` + tail;
   } else {
-    main.innerHTML = head + safetyBox("unclear") + `<div class="next">🔎 Our model isn't sure. If it could be an animal in trouble or a danger, call EAD.</div>
-      <button class="btn coral" onclick="startPhoto()">📷 Take a clearer photo</button>${callBtns("unclear")}<button class="btn ghost" onclick="showHome()">Back</button></div>`;
+    main.innerHTML = head + `<div class="next">🔎 ${L("Not sure. If it could be dangerous, call EAD.", "غير متأكد. إذا كان خطيراً اتصل بهيئة البيئة.")}</div>${safetyBox("unclear")}
+      <button class="btn coral" onclick="startPhoto()">📷 ${L("Clearer photo", "صورة أوضح")}</button>${callBtns()}<button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button>` + tail;
   }
 }
 function startOfflineCollect() {
@@ -601,33 +672,33 @@ function startOfflineCollect() {
 }
 function queueOffline() {
   if (!offItem) return; const q = queue.get(); q.push(offItem); queue.set(q); offItem = null;
-  main.innerHTML = `<div class="card hero"><div class="big">📨</div><h2>Saved on your phone</h2><p>It will be sent to the nearest beach guard as soon as you have internet. Keep the app open or open it again later.</p>
-    ${safetyBox(LOCAL_CAT[(q.at(-1) || {}).label] || "unclear")}<a class="btn ghost" href="tel:${EAD_PHONE}">📞 Call EAD ${EAD_PHONE.replace(/(\d{3})(\d{3})/, "$1 $2")} (free)</a><button class="btn" onclick="showHome()">OK</button></div>`;
+  main.innerHTML = `<div class="card hero"><div class="big">📨</div><h2>${L("Saved on your phone", "تم الحفظ على هاتفك")}</h2><p>${L("It goes to the nearest guard when you're online.", "سيُرسل لأقرب حارس عند الاتصال.")}</p>
+    ${safetyBox(LOCAL_CAT[(q.at(-1) || {}).label] || "unclear")}${callBtns()}<button class="btn" onclick="showHome()">OK</button></div>`;
 }
-async function syncCleanup(it) {                    // a clean-up done (partly) offline
+async function syncCleanup(it) {
   let cid = it.cid;
   if (it.type === "cleanup") {
     const a = await api("analyze", { ...it.pickup, emb: undefined, queued: true }, await userToken());
-    if (a.route !== "collect") { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast("A saved clean-up was checked online: no points this time", 4000); return; }
+    if (a.route !== "collect") { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast(L("Saved clean-up checked: no points this time", "تم فحص التنظيف المحفوظ: لا نقاط هذه المرة"), 4000); return; }
     const s0 = await api("submit", { id: a.analysisId, queued: true, pickupAt: it.pickup.takenAt || it.pickup.time, lat: it.pickup.lat, lng: it.pickup.lng, acc: it.pickup.acc }, await userToken());
     cid = s0.collectId;
   }
   try {
     const r = await api("collect.finish", { cid, ...it.drop, queued: true, dropAt: it.drop.takenAt || it.drop.time }, await userToken());
-    toast(r.result === "done" ? `✓ Saved clean-up checked: +${r.points} points` : r.result === "held" ? "Saved clean-up: a person will check it" : "Saved clean-up: " + (r.reason || "no points"), 4500);
-    if (r.unlocked && r.unlocked.length) setTimeout(() => toast(`🎁 You unlocked: ${r.unlocked[0].title} at ${r.unlocked[0].shop}`, 6000), 4600);
-  } catch (e) { if (e.message === "network") throw e; toast("Saved clean-up: " + errText(e.message), 4500); }
+    toast(r.result === "done" ? `✓ +${r.points} ⭐` : r.result === "held" ? L("Saved clean-up: a person will check it", "التنظيف المحفوظ: سيتحقق منه شخص") : L("Saved clean-up: no points", "التنظيف المحفوظ: لا نقاط"), 4500);
+    if (r.unlocked && r.unlocked.length) setTimeout(() => toast(`🎁 ${r.unlocked[0].title} · ${r.unlocked[0].shop}`, 6000), 4600);
+  } catch (e) { if (e.message === "network") throw e; toast(errText(e.message), 4500); }
 }
 let flushing = false;
-async function flushQueue() {                       // internet is back -> send the saved alerts
+async function flushQueue() {
   const q = queue.get(); if (!q.length || flushing || !navigator.onLine) return;
   flushing = true; const left = [];
   for (const it of q) {
     try {
       if (it.type === "cleanup" || it.type === "drop") { await syncCleanup(it); continue; }
       const a = await api("analyze", { ...it, queued: true }, await userToken());
-      if (["urgent", "high"].includes(a.route)) { const s = await api("submit", { id: a.analysisId, lat: it.lat, lng: it.lng, acc: it.acc }, await userToken()); toast(s.route === "rejected" ? "A saved report was stopped by the AI agent" : "✓ Your saved alert was sent to a beach guard", 4000); }
-      else { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast("A saved photo was checked online: no guard needed", 4000); }
+      if (["urgent", "high"].includes(a.route)) { const s = await api("submit", { id: a.analysisId, lat: it.lat, lng: it.lng, acc: it.acc }, await userToken()); toast(s.route === "rejected" ? L("A saved report was stopped by the AI", "أوقف الذكاء الاصطناعي بلاغاً محفوظاً") : "✓ " + L("Saved alert sent to a beach guard", "أُرسل التنبيه المحفوظ إلى الحارس"), 4000); }
+      else { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast(L("A saved photo was checked: no guard needed", "تم فحص صورة محفوظة: لا حاجة لحارس"), 4000); }
     } catch (e) { if (e.message === "network") left.push(it); }
     loadHome();
   }
@@ -638,58 +709,65 @@ addEventListener("offline", () => { if (U.tab === "home" && !U.collect && !curre
 
 // STEP 1: show the AI's analysis. Nothing has been sent yet - the person decides.
 const SEV_COLOR = ["", "#167A6B", "#9A7A06", "#B4531A", "#C8362C", "#A3221A"];
-function sevMeter(n, word) {
-  return `<div class="sevlbl"><span>Severity</span><span style="color:${SEV_COLOR[n]}">${n}/5 · ${esc(word)}</span></div>
-    <div class="sev" role="img" aria-label="Severity ${n} of 5, ${esc(word)}">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" + n : ""}"></i>`).join("")}</div>`;
+function sevMeter(n) {
+  return `<div class="sevlbl"><span>⚠️ ${L("Danger", "الخطورة")}</span><span style="color:${SEV_COLOR[n]}">${n}/5 · ${esc(sevWord(n))}</span></div>
+    <div class="sev" role="img" aria-label="${n}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" + n : ""}"></i>`).join("")}</div>`;
 }
 let current = null;
+function analysisDetails(c, phone) {        // why + which AI + our model: only when the person asks
+  const reasons = c && c.reasons && c.reasons.length ? `<ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+  const who = c && c.ai ? `<p class="muted" style="margin:8px 0 0">🤖 ${c.ai === "groq" ? L("Checked by the vision AI", "فحص بالذكاء الاصطناعي للصور") : L("Checked by our trained model", "فحص بنموذجنا المدرّب")}</p>` : "";
+  const mine = phone && phone.label ? `<p class="muted" style="margin:4px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p>` : "";
+  return reasons || who || mine ? `<details class="info"><summary>ⓘ ${L("Details", "التفاصيل")}</summary>${reasons}${who}${mine}</details>` : "";
+}
 function showAnalysis(r, photo, phone) {
   const c = r.card || {};
-  const phoneLine = phone && phone.label ? `<p class="muted">Trained model: ${esc(LABELS_HUMAN[phone.label] || phone.label)} (${Math.round(phone.conf * 100)}%)</p>` : "";
-  if (r.route === "notbeach") {          // step 1: only beach photos can be reported
-    main.innerHTML = `<div class="card hero"><div class="big">🏖️</div><h2>This isn't a beach photo</h2><p>Please take a photo of the problem on the beach, like an animal, oil or litter on the sand or in the water.</p>${c.reasons && c.reasons.length ? `<ul class="reasons" style="text-align:left">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${phoneLine}<button class="btn coral" onclick="startPhoto()">📷 Take a new photo</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
+  if (r.route === "notbeach") {
+    main.innerHTML = `<div class="card hero"><div class="big">🏙️</div><h2>${L("Not a beach photo", "ليست صورة شاطئ")}</h2><p>🏖️ ${L("Take it on the beach, with sand or sea in it.", "التقطها على الشاطئ مع ظهور الرمل أو البحر.")}</p>
+      <button class="btn coral" onclick="startPhoto()">📷 ${L("New photo", "صورة جديدة")}</button><button class="btn ghost" onclick="showHome()">${L("Back", "رجوع")}</button>${analysisDetails(c, phone)}</div>`;
     return;
   }
   if (r.route === "fine") {
-    main.innerHTML = `<div class="card hero"><div class="big">✅</div><h2>Looks fine, thank you!</h2><p>The AI found nothing harmful, so nobody was disturbed.</p>${c.reasons && c.reasons.length ? `<ul class="reasons" style="text-align:left">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${phoneLine}<button class="btn" onclick="showHome()">Done</button></div>`;
+    main.innerHTML = `<div class="card hero"><div class="big">✅</div><h2>${L("Looks fine, thank you!", "يبدو نظيفاً، شكراً لك!")}</h2><button class="btn" onclick="showHome()">${L("Done", "تم")}</button>${analysisDetails(c, phone)}</div>`;
     return;
   }
-  current = { id: r.analysisId, route: r.route, card: c, photo, bins: r.bins || [], points: r.points, minutes: r.minutes, emb: phone && phone.emb };
-  const chips = [c.animal && (c.animal + (c.alive === true ? " · alive" : c.alive === false ? " · not alive" : "")), c.items, c.size && "size: " + c.size,
-    c.area ? "about " + c.area + " m²" : "", c.nearWater && "near the water", c.peopleRisk && "risk to people", c.hazard && "danger: " + c.hazard].filter(Boolean);
+  current = { id: r.analysisId, route: r.route, card: c, photo, bins: r.bins || [], points: r.points, minutes: r.minutes, emb: phone && phone.emb, phone, demo: r.demo };
+  const chips = LANG === "ar" ? [c.nearWater && "🌊 قرب الماء", c.peopleRisk && "👥 خطر على الناس", c.area ? "📐 " + c.area + " م²" : "", c.count ? "🔢 " + c.count : ""].filter(Boolean)
+    : [c.animal && "🐾 " + c.animal + (c.alive === true ? " · alive" : ""), c.items && "📦 " + c.items, c.area ? "📐 about " + c.area + " m²" : "", c.nearWater && "🌊 near water", c.peopleRisk && "👥 risk to people", c.hazard && "⚠️ " + c.hazard].filter(Boolean);
   const next = {
-    urgent: `🚨 <b>Don't pick this up.</b> It's not safe for you. Report it and the beach guard gets the photo, the AI analysis and your location right away.`,
-    high: `🟠 <b>Too big or risky to pick up yourself.</b> Report it to the beach guard with the photo and location.`,
-    review: `🔎 <b>The AI isn't sure what this is,</b> so it can't be sent to a beach guard. Only clear, high alerts go to a guard. Try a closer, clearer photo.`,
-    collect: `♻️ <b>Safe to pick up.</b> Carry it to the nearest bin${r.demo ? "" : `, take a photo of it going in, and earn <b>${r.points} points</b>`}.`,
+    urgent: `🚨 <b>${L("Don't touch. Report it.", "لا تلمسه. أبلغ عنه.")}</b>`,
+    high: `🟠 <b>${L("Too big or risky. Report it.", "كبير أو خطير. أبلغ عنه.")}</b>`,
+    review: `🔎 <b>${L("The AI isn't sure. Try a clearer photo.", "الذكاء الاصطناعي غير متأكد. جرّب صورة أوضح.")}</b>`,
+    collect: `♻️ <b>${L("Safe to pick up", "آمن للالتقاط")}</b>${r.demo ? "" : ` → 🗑️ → <b>+${r.points} ⭐</b>`}`,
   }[r.route];
   const btn = {
-    urgent: `<button class="btn red" onclick="sendAnalysis()">🚨 Report to the closest beach guard</button>`,
-    high: `<button class="btn coral" onclick="sendAnalysis()">🚨 Report to the closest beach guard</button>`,
-    review: `<button class="btn coral" onclick="discardAnalysis();startPhoto()">📷 Take a clearer photo</button>`,
-    collect: r.demo ? `<p class="muted">🖼️ Demo photo: to clean up and earn points, take a new photo with the camera.</p><button class="btn teal" onclick="discardAnalysis();startPhoto()">📷 Take a real photo</button>` : `${!c.count ? `<label>How much trash will you collect? (more trash = more points)</label><select id="ucount"><option value="2">1–2 items · 5 pts</option><option value="5">3–5 items · 10 pts</option><option value="10">6–10 items · 20 pts</option><option value="20">11–20 items · 35 pts</option></select>` : ""}
-      <button class="btn teal" onclick="sendAnalysis()">♻️ Start clean-up${c.count ? ` (+${r.points} points)` : ""}</button>`,
+    urgent: `<button class="btn red" onclick="sendAnalysis()">🛟 ${L("Send to the beach guard", "أرسل إلى حارس الشاطئ")}</button>`,
+    high: `<button class="btn coral" onclick="sendAnalysis()">🛟 ${L("Send to the beach guard", "أرسل إلى حارس الشاطئ")}</button>`,
+    review: `<button class="btn coral" onclick="discardAnalysis();startPhoto()">📷 ${L("Clearer photo", "صورة أوضح")}</button>`,
+    collect: r.demo ? `<p class="muted">🖼️ ${L("Demo photo: no points.", "صورة تجريبية: بدون نقاط.")}</p><button class="btn teal" onclick="discardAnalysis();startPhoto()">📷 ${L("Take a real photo", "التقط صورة حقيقية")}</button>`
+      : `${!c.count ? `<label>🔢 ${L("How much trash?", "كم كمية النفايات؟")}</label><select id="ucount"><option value="2">1–2 · 5 ⭐</option><option value="5">3–5 · 10 ⭐</option><option value="10">6–10 · 20 ⭐</option><option value="20">11–20 · 35 ⭐</option></select>` : ""}
+      <button class="btn teal" onclick="sendAnalysis()">♻️ ${L("Start clean-up", "ابدأ التنظيف")}</button>`,
   }[r.route];
   main.innerHTML = `<div class="card">
-    <h3 style="color:var(--body);font-size:14px;letter-spacing:.5px">AI ANALYSIS · ${c.ai === "groq" ? "GROQ AI" : "OUR TRAINED MODEL"}</h3>
-    <h2>${esc(c.title)}</h2>
-    ${sevMeter(c.severity || 1, c.severityWord || "")}
-    <img class="photo" src="${photo}" alt="Your photo">
-    ${c.reasons && c.reasons.length ? `<b style="font-size:15px">Why</b><ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+    ${r.demo ? `<span class="badge b-review">🖼️ DEMO</span>` : ""}
+    <h2 style="margin-top:6px">${CAT_ICON[c.category] || "🤖"} ${esc(catTitle(c.category, c.title))}</h2>
+    ${sevMeter(c.severity || 1)}
+    <img class="photo" src="${photo}" alt="">
     ${chips.length ? `<div class="chips">${chips.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
     <div class="next">${next}</div>
     ${r.route === "collect" ? pickupBox() : safetyBox(c.category)}
     ${btn}
-    <button class="btn ghost" onclick="discardAnalysis()">Cancel</button>
-    ${phoneLine}
+    ${r.route === "urgent" || r.route === "high" ? callBtns() : ""}
+    <button class="btn ghost" onclick="discardAnalysis()">${L("Cancel", "إلغاء")}</button>
+    ${analysisDetails(c, phone)}
   </div>`;
 }
 async function discardAnalysis() { const c = current; current = null; showHome(); if (c && c.id) api("discard", { id: c.id }, await userToken()).catch(() => {}); }
 async function sendAnalysis() {
   const C = current; if (!C || busy) return;
-  const uc = $("#ucount") ? +$("#ucount").value : undefined;            // amount, when the AI could not count
+  const uc = $("#ucount") ? +$("#ucount").value : undefined;
   busy = true;
-  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${C.route === "collect" ? "Starting your clean-up…" : "Sending…"}</h2></div>`;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>${C.route === "collect" ? "♻️" : "🛟"} ${L("Sending…", "جارٍ الإرسال…")}</h2></div>`;
   try {
     const loc = await getLocation(8000).catch(() => ({}));
     const r = await api("submit", { id: C.id, userCount: uc, ...loc }, await userToken());
@@ -701,39 +779,31 @@ async function sendAnalysis() {
     } else showSent(r, C);
     loadHome();
   } catch (e) {
-    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Could not send it</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="showAnalysisAgain()">Back</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not sent", "لم يُرسل")}</h2><p>${esc(errText(e.message))}</p><button class="btn coral" onclick="showAnalysisAgain()">${L("Back", "رجوع")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
   } finally { busy = false; }
 }
-function showAnalysisAgain() { if (current) showAnalysis({ route: current.route, card: current.card, analysisId: current.id, bins: current.bins, points: current.points, minutes: current.minutes }, current.photo, { emb: current.emb }); else showHome(); }
-// STEP 2 result
+function showAnalysisAgain() { if (current) showAnalysis({ route: current.route, card: current.card, analysisId: current.id, bins: current.bins, points: current.points, minutes: current.minutes, demo: current.demo }, current.photo, current.phone || { emb: current.emb }); else showHome(); }
 function agentList(checks) {
-  return checks && checks.length ? `<div class="next" style="text-align:left"><b>AI agent checks</b>${checks.map(k => `<div style="margin-top:6px">${k.ok ? "✅" : "❌"} <b>${esc(k.name)}</b><br><span class="muted">${esc(k.detail)}</span></div>`).join("")}</div>` : "";
+  return checks && checks.length ? `<details class="info"><summary>🤖 ${L("AI checks", "فحوصات الذكاء الاصطناعي")}</summary>${checks.map(k => `<div style="margin-top:6px">${k.ok ? "✅" : "❌"} <b>${esc(k.name)}</b><br><span class="muted">${esc(k.detail)}</span></div>`).join("")}</details>` : "";
 }
 function showSent(r, C) {
   const c = C.card;
   if (r.route === "rejected") {
-    main.innerHTML = `<div class="card"><span class="badge b-review">NOT SENT</span><h2 style="margin-top:10px">🤖 The AI agent stopped this report</h2>
-      <p><b>${esc(r.reason || "It could not confirm the problem.")}</b></p>${agentList(r.checks)}
-      <p class="muted">If it's a real emergency, take a new photo now. The beach team can still review it.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+    main.innerHTML = `<div class="card hero"><div class="big">🤖</div><h2>${L("Not sent", "لم يُرسل")}</h2><p><b>${esc(r.reason || L("The AI could not confirm it.", "لم يتمكن الذكاء الاصطناعي من التأكد."))}</b></p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
     return;
   }
   if (r.route === "merged") {
-    main.innerHTML = `<div class="card hero"><div class="big">🤝</div><h2>Already reported, thank you!</h2><p>Someone reported this nearby a short time ago. Your photo was added as a witness, so the guard knows it's confirmed.</p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
+    main.innerHTML = `<div class="card hero"><div class="big">🤝</div><h2>${L("Already reported. Thank you!", "تم الإبلاغ عنه مسبقاً. شكراً لك!")}</h2><p>👀 ${L("Added as a witness.", "أُضيف بلاغك كشاهد.")}</p>${agentList(r.checks)}<button class="btn" onclick="showHome()">OK</button></div>`;
     return;
   }
-  if (r.route === "review") {
-    main.innerHTML = `<div class="card hero"><div class="big">🔎</div><h2>Thanks! A person will check it</h2><p>The beach team will look at your photo.</p><button class="btn" onclick="showHome()">OK</button></div>`;
-    return;
-  }
-  main.innerHTML = `<div class="card"><span class="badge ${r.route === "urgent" ? "b-urgent" : "b-high"}">${r.route === "urgent" ? "URGENT" : "HIGH"} · SEVERITY ${c.severity}/5</span>
-    <h2 style="margin-top:10px">${r.guardAlerted ? (r.route === "urgent" ? "🚨 A beach guard is on the way" : "✅ A beach guard has it on their list") : "🚨 Sent to the beach team"}</h2>
-    <img class="photo" src="${C.photo}" alt="Your photo">
-    <div class="kv"><b>What</b><span>${esc(c.title)}</span>${c.animal ? `<b>Animal</b><span>${esc(c.animal)}${c.alive === true ? " (alive)" : ""}</span>` : ""}${c.summary ? `<b>AI</b><span>${esc(c.summary)}</span>` : ""}</div>
-    <p style="margin-top:12px"><b>Please stay at a safe distance${c.category === "trapped_animal" ? " and don't try to free the animal yourself" : ""}.</b> You'll get points when it's solved.</p>
+  main.innerHTML = `<div class="card hero"><div class="big">${r.route === "urgent" ? "🚨" : "🛟"}</div>
+    <h2>${r.guardAlerted ? (r.route === "urgent" ? L("A guard is on the way", "الحارس في الطريق") : L("The guard has it", "وصل البلاغ للحارس")) : L("Sent to the beach team", "أُرسل إلى فريق الشاطئ")}</h2>
+    <span class="badge ${r.route === "urgent" ? "b-urgent" : "b-high"}">${CAT_ICON[c.category] || ""} ${esc(catTitle(c.category, c.title))} · ${c.severity}/5</span>
+    <img class="photo" src="${C.photo}" alt="">
+    <div class="next">📏 <b>${L("Stay at a safe distance.", "ابقَ على مسافة آمنة.")}</b> ⭐ ${L("Points when solved.", "نقاط عند الحل.")}</div>
     ${safetyBox(c.category)}
-    ${agentList(r.checks)}
-    ${r.route === "urgent" ? `<a class="btn ghost" href="tel:${EAD_PHONE}">📞 Also call EAD ${EAD_PHONE.replace(/(\d{3})(\d{3})/, "$1 $2")} (free)</a>` : ""}
-    <button class="btn" onclick="showHome()">OK</button></div>`;
+    ${r.route === "urgent" ? callBtns() : ""}
+    <button class="btn" onclick="showHome()">OK</button>${agentList(r.checks)}</div>`;
 }
 
 // ----- collect & earn -----
@@ -744,49 +814,46 @@ function showCollect() {
   const bin = C.bins[0];
   main.innerHTML = `
   <div class="card">
-    <span class="badge b-ok">SAFE TO PICK UP</span>
-    <h2 style="margin-top:10px">♻️ ${C.count ? C.count + " item" + (C.count > 1 ? "s" : "") : "Small litter"} → ${C.offline ? "points when you're online" : C.points + " points"}</h2>
-    ${C.offline ? `<p class="muted">📴 Offline clean-up: everything is saved on your phone.</p>` : ""}
-    ${C.items ? `<p>${esc(C.items)}</p>` : ""}
-    ${C.photo ? `<img class="photo" src="${C.photo}" alt="Trash you found">` : ""}
-    ${safetyBox("small_litter")}
-    <div class="steps"><div class="step ok"><i>1</i>Photo of the trash ✓</div><div class="step on"><i>2</i>Carry it to <b>any registered bin</b>, near or far</div><div class="step"><i>3</i>At the bin: location on, photo of the <b>same trash</b> going in</div></div>
-    <p class="muted" style="margin-top:8px">✔️ The AI checks it's the same trash · ⏱ until 23:59 today · 📍 GPS must show you at a bin</p>
+    <span class="badge b-ok">♻️ ${L("CLEAN-UP", "تنظيف")}</span>
+    <h2 style="margin-top:10px">${C.count ? "🥤 × " + C.count : "🥤"} → ${C.offline ? "⭐ " + L("when online", "عند الاتصال") : "+" + C.points + " ⭐"}</h2>
+    ${C.offline ? `<p class="muted">📴 ${L("Saved on your phone", "محفوظ على هاتفك")}</p>` : ""}
+    ${C.photo ? `<img class="photo" src="${C.photo}" alt="" style="max-height:200px">` : ""}
+    <div class="flow"><div class="ok"><span>📷</span>✓</div><em>›</em><div class="on"><span>🚶</span>${L("Any bin", "أي حاوية")}</div><em>›</em><div><span>🗑️</span>${L("Photo", "صورة")}</div><em>›</em><div><span>⭐</span>${L("Points", "نقاط")}</div></div>
+    <p class="muted" style="text-align:center;margin-top:8px">🤖 ${L("Same trash", "نفس النفايات")} · ⏱ ${L("today", "اليوم")} · 📍 ${L("at a bin", "عند الحاوية")}</p>
   </div>
   <div class="card dark">
     ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
-      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">to ${esc(bin.name || "the nearest bin")}</p></div></div>
-      ${bin.photo || bin.id ? `<img id="binPic" class="photo hidden" alt="The bin to look for" style="max-height:180px"><p class="muted hidden" id="binPicTxt" style="color:#BFD8D5">👆 This is the bin to look for</p>` : ""}
-      <a class="btn coral" id="binLink" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 Directions to the nearest bin</a>`
-    : `<h3>No bin saved near here yet</h3><p>Ask the beach team to add bins.</p>`}
+      <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">🗑️ ${esc(bin.name || "")}</p></div></div>
+      ${bin.photo || bin.id ? `<img id="binPic" class="photo hidden" alt="" style="max-height:180px">` : ""}
+      <a class="btn coral" id="binLink" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>`
+    : `<h3>🗑️ ${L("No bin saved near here yet", "لا توجد حاوية محفوظة قريبة")}</h3>`}
     <p class="timer" id="timer" style="margin-top:12px"></p>
   </div>
   <div class="card">
-    <button class="btn teal" id="binBtn" onclick="finishCollect()" disabled>📷 Photo of the trash in the bin</button>
-    <p class="muted" id="binHint">The button unlocks when you are at the bin.</p>
-    <button class="btn ghost" onclick="cancelCollect()">Cancel</button>
+    <button class="btn teal" id="binBtn" onclick="finishCollect()" disabled>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
+    <p class="muted" id="binHint">🔒 ${L("Unlocks at a bin", "يُفتح عند الحاوية")}</p>
+    <button class="btn ghost" onclick="cancelCollect()">${L("Cancel", "إلغاء")}</button>
   </div>`;
   stopWatch();
-  if (bin && bin.id) userToken().then(t => api("u.binPhoto", { id: bin.id }, t)).then(r => { const im = $("#binPic"); if (r.photo && im) { im.src = r.photo; im.classList.remove("hidden"); $("#binPicTxt").classList.remove("hidden"); } }).catch(() => {});
+  if (bin && bin.id) userToken().then(t => api("u.binPhoto", { id: bin.id }, t)).then(r => { const im = $("#binPic"); if (r.photo && im) { im.src = r.photo; im.classList.remove("hidden"); } }).catch(() => {});
   const until = C.until || (C.start + (C.minutes || 30) * 60000);
   const upd = () => {
     const left = until - Date.now();
     const t = $("#timer"); if (!t) return stopWatch();
     const h = Math.floor(left / 3600e3), mnt = Math.floor(left / 60000) % 60;
-    t.textContent = left > 0 ? `⏱ ${h ? h + " h " : ""}${mnt} min left today to drop it in a bin` : "Time is up for today. Start a new clean-up.";
+    t.textContent = left > 0 ? `⏱ ${h ? h + L(" h ", " س ") : ""}${mnt}${L(" min left", " د متبقية")}` : L("Time is up for today.", "انتهى الوقت لهذا اليوم.");
     if (!here) return;
-    // the closest registered bin from where the person is NOW (bins sent by the server + bins saved on the phone)
     const all = [...(C.bins || []), ...((binCache.get() || {}).bins || [])];
     const nb = all.map(b => ({ ...b, d: distM(here.lat, here.lng, b.lat, b.lng) })).sort((x, y) => x.d - y.d)[0];
     if (!nb) return;
     const d = nb.d, br = bearing(here.lat, here.lng, nb.lat, nb.lng);
     if ($("#dist")) $("#dist").textContent = fmtDist(d);
-    if ($("#dir")) $("#dir").textContent = `${compass(br)} to ${nb.name || "the nearest bin"}`;
+    if ($("#dir")) $("#dir").textContent = `🧭 ${compass(br)} · 🗑️ ${nb.name || ""}`;
     const lk = $("#binLink"); if (lk) lk.href = mapsLink(nb.lat, nb.lng);
     const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
     const at = d <= 35 + Math.min(here.acc || 0, 40), weak = (here.acc || 0) > 60;
     $("#binBtn").disabled = !at || weak || left <= 0;
-    $("#binHint").textContent = weak ? `GPS is weak (± ${Math.round(here.acc)} m). Move to open sky.` : at ? "You're at a bin! Take a photo of the same trash going in." : "The button unlocks when you are at any registered bin.";
+    $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
     if (navigator.onLine) refreshBins(here);
   };
   if (navigator.geolocation) watchId = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; if (p.coords.heading != null && !isNaN(p.coords.heading)) heading = p.coords.heading; upd(); }, () => {}, { enableHighAccuracy: true, maximumAge: 3000 });
@@ -796,11 +863,11 @@ async function finishCollect() {
   const C = U.collect; if (!C || busy) return;
   let file; try { file = await pickPhoto(); } catch { return; }
   busy = true; stopWatch();
-  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking it's the same trash…</h2><p>Our trained model checks your bin photo.</p></div>`;
+  main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Same trash?", "نفس النفايات؟")}</h2></div>`;
   try {
     const p = prepare(await fileToImage(file));
-    const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), getLocation(), photoTime(file)]);     // trained model looks at the bin photo
-    const sim = similarity(C.emb, await phoneFeatures(p.model));                    // same trash as at pickup?
+    const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), getLocation(), photoTime(file)]);
+    const sim = similarity(C.emb, await phoneFeatures(p.model));
     const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now() };
     if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
     let r;
@@ -808,117 +875,109 @@ async function finishCollect() {
     catch (e) { if (e.message === "network") return saveDropForLater(C, drop); throw e; }
     if (r.result === "done") {
       const un = (r.unlocked || [])[0];
-      main.innerHTML = `${un ? `<div class="card" style="border:3px solid var(--coral)"><div class="big" style="font-size:44px">🎁</div><h2>You unlocked a discount!</h2>
-          <p><b>${esc(un.title)}</b> at <b>${esc(un.shop)}</b> (${un.cost} points)</p>
-          ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 Directions to ${esc(un.shop)}</a>` : ""}
-          <button class="btn coral" onclick="redeem('${esc(un.id)}')">Get my discount code</button></div>` : ""}
-        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} points!</h2><p>Thank you for cleaning Al Dhafra's beach.</p><div class="points-big">⭐ ${r.total}</div>
-        ${r.capped ? `<p class="muted">You reached today's points limit.</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 See rewards</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
+      main.innerHTML = `${un ? `<div class="card hero" style="border:3px solid var(--coral)"><div class="big">🎁</div><h2>${L("Discount unlocked!", "تم فتح خصم!")}</h2>
+          <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
+          ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
+          <button class="btn coral" onclick="redeem('${esc(un.id)}')">🎟️ ${L("Get my code", "احصل على الرمز")}</button></div>` : ""}
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p><div class="points-big">⭐ ${r.total}</div>
+        ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 ${L("Rewards", "المكافآت")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
-      main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>Thanks! A person will check it</h2><p>Your points arrive after a quick check.</p><button class="btn" onclick="showHome()">OK</button></div>`;
+      main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("A person will check it", "سيتحقق منه شخص")}</h2><button class="btn" onclick="showHome()">OK</button></div>`;
     } else {
-      main.innerHTML = `<div class="card hero"><div class="big">🤔</div><h2>No points this time</h2><p>${esc(r.reason || "We couldn't match the trash in the bin.")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
+      main.innerHTML = `<div class="card hero"><div class="big">🤔</div><h2>${L("No points this time", "لا نقاط هذه المرة")}</h2><p>${esc(r.reason || "")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
     }
     endCollect(false);
     loadHome();
   } catch (e) {
     if (["late", "done", "nocollect"].includes(e.message)) endCollect(false);
-    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Not yet</h2><p>${esc(errText(e.message))}</p>${U.collect ? `<button class="btn coral" onclick="showCollect()">Back to the clean-up</button>` : ""}<button class="btn ghost" onclick="showHome()">Home</button></div>`;
+    main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>${L("Not yet", "ليس بعد")}</h2><p>${esc(errText(e.message))}</p>${U.collect ? `<button class="btn coral" onclick="showCollect()">${L("Back", "رجوع")}</button>` : ""}<button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
   } finally { busy = false; }
 }
 function saveDropForLater(C, drop) {
   const q = queue.get();
   q.push(C.offline ? { type: "cleanup", pickup: C.pickup, drop } : { type: "drop", cid: C.id, pickupAt: C.start, drop });
   queue.set(q); endCollect(false); if (navigator.onLine) setTimeout(flushQueue, 800);
-  main.innerHTML = `<div class="card hero"><div class="big">📦</div><h2>Saved on your phone</h2><p>Both photos and your location are saved. As soon as you're online, the AI checks them and your points are added.</p>
-    <div class="next">Keep the app installed and open it again later.</div><button class="btn" onclick="showHome()">OK</button></div>`;
+  main.innerHTML = `<div class="card hero"><div class="big">📦</div><h2>${L("Saved on your phone", "تم الحفظ على هاتفك")}</h2><p>⭐ ${L("Points are added when you're online.", "تُضاف النقاط عند الاتصال.")}</p><button class="btn" onclick="showHome()">OK</button></div>`;
   busy = false;
 }
 async function cancelCollect() { const C = U.collect; endCollect(true); if (C && !C.offline) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
 function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); }
 
-// ----- rewards -----
 // ----- rewards: points -> levels -> vouchers at Al Dhafra shops -----
-const CATS = { all: "✨ All", food: "🍔 Food", drinks: "🥤 Drinks", beach_gear: "🏖️ Beach items", rentals: "⛱️ Rentals", clothes: "👕 Clothes", shoes: "👟 Shoes", watches: "⌚ Watches", other: "🎁 Other" };
-const LEVEL_ICON = { bronze: "🥉", silver: "🥈", gold: "🥇", platinum: "💎" };
 let rewardCat = "all", shopMap = null, shopMarkers = {};
 function loadLeaflet() {
-  if (window.L) return Promise.resolve();
+  if (window.L && window.L.map) return Promise.resolve();
   return new Promise((res, rej) => { const c = document.createElement("link"); c.rel = "stylesheet"; c.href = "lib/leaflet.css"; document.head.appendChild(c);
     const s = document.createElement("script"); s.src = "lib/leaflet.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 }
 async function showRewards() {
   main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
   await loadHome(); const H = U.home;
-  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showRewards()">Try again</button></div>`; return; }
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showRewards()">${L("Try again", "حاول مرة أخرى")}</button></div>`; return; }
   const levels = H.levels || [{ id: "bronze", name: "Bronze", min: 0 }], earned = H.earned || H.points || 0;
   const lv = H.level || levels[0], next = levels.find(l => l.min > earned);
-  const lvPct = next ? Math.round((earned - lv.min) / (next.min - lv.min) * 100) : 100;
-  const lvName = id => (levels.find(l => l.id === id) || {}).name || "";
   const lvOk = o => { const need = levels.find(l => l.id === (o.level || "bronze")) || levels[0]; return earned >= need.min; };
   const offers = H.offers.filter(o => rewardCat === "all" || (o.cat || "other") === rewardCat).sort((a, b) => a.cost - b.cost);
   const goal = H.offers.filter(o => lvOk(o) && o.cost > H.points).sort((a, b) => a.cost - b.cost)[0];
-  const steps = (H.pointSteps || []).map(([m, p], i, arr) => `<tr><td>${i === 0 ? "1" : arr[i - 1][0] + 1}${m ? "–" + m : "+"} items</td><td>${p} pts</td></tr>`).join("");
+  const steps = H.pointSteps || [];
   main.innerHTML = `
-  <div class="card hero"><p>Your points</p><div class="points-big">⭐ ${H.points}</div>
-    <p style="margin-top:10px"><b>${LEVEL_ICON[lv.id] || ""} ${esc(lv.name)} level</b>${next ? ` · ${next.min - earned} points to ${LEVEL_ICON[next.id] || ""} ${esc(next.name)}` : " · top level!"}</p>
-    <div style="height:12px;border-radius:6px;background:#E1EAEA;overflow:hidden;margin:8px 0"><div style="height:100%;width:${lvPct}%;background:var(--coral)"></div></div>
-    ${goal ? `<p class="muted">🎯 Next voucher: <b>${esc(goal.title)}</b> at ${esc(goal.shop)}, ${goal.cost - H.points} points to go</p>` : ""}
+  <div class="card"><div class="pcard" style="cursor:default">${ring(goal ? H.points / goal.cost * 100 : 100, H.points, "⭐ " + L("points", "نقطة"), 116)}
+    <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || ""} ${esc(lvName(lv))}</span>
+      ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${goal.cost - H.points} ⭐</small></div></div>` : ""}</div></div>
+    <div class="lvls">${levels.map(l => `<div class="${l.id === lv.id ? "on" : earned >= l.min ? "got" : ""}"><span>${LEVEL_ICON[l.id] || "🏅"}</span>${l.min}</div>`).join("")}</div>
+    ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div>` : ""}
   </div>
-  <div class="card"><h3>🎁 Vouchers in Al Dhafra</h3>
-    <div class="subtabs" style="margin-top:8px">${Object.entries(CATS).map(([k, n]) => `<button class="${rewardCat === k ? "on" : ""}" style="${rewardCat === k ? "" : "background:var(--light)"}" onclick="rewardCat='${k}';showRewards()">${n}</button>`).join("")}</div>
-    ${offers.length ? offers.map(o => { const unlocked = lvOk(o), can = unlocked && H.points >= o.cost; return `<div class="offer"><div class="o-main"><b>${(CATS[o.cat || "other"] || "🎁").split(" ")[0]} ${esc(o.title)}</b>
-      <span>${esc(o.shop)}${o.town ? " · " + esc(o.town) : ""} · <b>${o.cost} pts</b>${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""} ${esc(lvName(o.level))}+` : ""}</span>
-      ${!unlocked ? `<span style="color:var(--coral-d)">🔒 Unlocks at ${esc(lvName(o.level))} level</span>` : !can ? `<span>${o.cost - H.points} more points</span>` : ""}
-      ${o.lat != null ? `<a href="#" onclick="focusShop('${esc(o.id)}');return false" style="color:var(--teal);font-size:13.5px;font-weight:700">📍 Show on map</a>` : ""}</div>
-      <button class="btn small ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="redeem('${esc(o.id)}')">Get</button></div>`; }).join("") : `<p>No vouchers in this category yet. Partner shops will appear here soon.</p>`}
+  <div class="card"><h3>🎁 ${L("Vouchers", "القسائم")}</h3>
+    <div class="subtabs" style="margin-top:8px">${Object.entries(CATS).map(([k, [i, en, ar]]) => `<button class="${rewardCat === k ? "on" : ""}" style="${rewardCat === k ? "" : "background:var(--light)"}" onclick="rewardCat='${k}';showRewards()">${i} ${L(en, ar)}</button>`).join("")}</div>
+    ${offers.length ? offers.map(o => { const unlocked = lvOk(o), can = unlocked && H.points >= o.cost; return `<div class="vrow"><div class="vic">${catIcon(o.cat)}</div><div class="vm"><b>${esc(o.title)}</b>
+      <span>🏪 ${esc(o.shop)} · ⭐ ${o.cost}${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""}` : ""}${!unlocked ? " · 🔒" : !can ? ` · ${o.cost - H.points} ⭐ ${L("to go", "متبقية")}` : ""}</span>
+      ${o.lat != null ? `<br><a href="#" onclick="focusShop('${esc(o.id)}');return false" style="color:var(--teal);font-size:13px;font-weight:700">📍 ${L("Map", "الخريطة")}</a>` : ""}</div>
+      <button class="btn small ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="redeem('${esc(o.id)}')">${can ? "🎟️" : "🔒"}</button></div>`; }).join("") : `<p class="muted">🏪 ${L("No vouchers here yet.", "لا توجد قسائم هنا بعد.")}</p>`}
   </div>
-  ${H.offers.some(o => o.lat != null) ? `<div class="card"><h3>🗺️ Partner shops</h3><div id="shopmap" style="height:260px;border-radius:14px;overflow:hidden;margin-top:8px"></div><p class="muted">Tap a shop for directions.</p></div>` : ""}
-  ${H.codes.length ? `<div class="card"><h3>Your vouchers</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> at ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">Show this code at the shop · valid until ${new Date(c.until).toLocaleDateString()}</span></div>`).join("")}</div>` : ""}
-  <div class="card"><h3>How to earn</h3><p class="muted">More trash = more points. Your level goes up with all the points you ever earned (spending doesn't lower it) and unlocks bigger vouchers.</p>
-    <table class="pts">${steps}<tr><td>🐢 A report that saves an animal</td><td>50 pts</td></tr></table>
-    <table class="pts">${levels.map(l => `<tr><td>${LEVEL_ICON[l.id] || ""} ${esc(l.name)}</td><td>${l.min} pts earned</td></tr>`).join("")}</table></div>
-  ${H.history.length ? `<div class="card"><h3>History</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:right;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
+  ${H.offers.some(o => o.lat != null) ? `<div class="card"><h3>🗺️ ${L("Shops", "المتاجر")}</h3><div id="shopmap" style="height:260px;border-radius:14px;overflow:hidden;margin-top:8px"></div></div>` : ""}
+  ${H.codes.length ? `<div class="card"><h3>🎟️ ${L("My codes", "رموزي")}</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> · 🏪 ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">📅 ${new Date(c.until).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB")}</span></div>`).join("")}</div>` : ""}
+  <div class="card"><h3>⭐ ${L("How to earn", "كيف تكسب النقاط")}</h3>
+    <div class="earn">${steps.slice(0, 5).map(([m, p], i, arr) => `<div><span>${["🥤", "🥤🥫", "🛍️", "🛍️🛍️", "🗑️"][i] || "🗑️"}</span>${i === 0 ? "1" : arr[i - 1][0] + 1}${m ? "–" + m : "+"}<b>+${p}</b></div>`).join("")}<div><span>🐢</span>${L("Animal saved", "إنقاذ حيوان")}<b>+50</b></div></div></div>
+  ${H.history.length ? `<div class="card"><h3>🕒 ${L("History", "السجل")}</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:end;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
   drawShopMap(H.offers.filter(o => o.lat != null));
 }
 async function drawShopMap(shops) {
   const el = document.getElementById("shopmap"); if (!el || !shops.length) return;
-  try { await loadLeaflet(); } catch { el.innerHTML = "<p class='muted' style='padding:12px'>The map needs internet.</p>"; return; }
+  try { await loadLeaflet(); } catch { el.innerHTML = "<p class='muted' style='padding:12px'>📶</p>"; return; }
   if (shopMap) { shopMap.remove(); shopMap = null; }
-  shopMap = L.map(el, { preferCanvas: true });
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(shopMap);
+  shopMap = window.L.map(el, { preferCanvas: true });
+  window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "© OpenStreetMap" }).addTo(shopMap);
   shopMarkers = {};
-  shops.forEach(o => { shopMarkers[o.id] = L.circleMarker([o.lat, o.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#F08A4B", fillOpacity: 1 }).addTo(shopMap)
-    .bindPopup(`<b>${esc(o.shop)}</b><br>${esc(o.title)} · ${o.cost} pts<br><a href="${mapsLink(o.lat, o.lng, false)}" target="_blank" rel="noopener">🧭 Directions</a>`); });
-  if (lastLoc) L.circleMarker([lastLoc.lat, lastLoc.lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#1C8A8A", fillOpacity: 1 }).addTo(shopMap).bindTooltip("You");
+  shops.forEach(o => { shopMarkers[o.id] = window.L.circleMarker([o.lat, o.lng], { radius: 9, color: "#fff", weight: 3, fillColor: "#F08A4B", fillOpacity: 1 }).addTo(shopMap)
+    .bindPopup(`<b>${catIcon(o.cat)} ${esc(o.shop)}</b><br>${esc(o.title)} · ⭐ ${o.cost}<br><a href="${mapsLink(o.lat, o.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>`); });
+  if (lastLoc) window.L.circleMarker([lastLoc.lat, lastLoc.lng], { radius: 7, color: "#fff", weight: 2, fillColor: "#1C8A8A", fillOpacity: 1 }).addTo(shopMap).bindTooltip(L("You", "أنت"));
   const pts = shops.map(o => [o.lat, o.lng]).concat(lastLoc ? [[lastLoc.lat, lastLoc.lng]] : []);
   pts.length > 1 ? shopMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }) : shopMap.setView(pts[0], 14);
 }
 function focusShop(id) { const m = shopMarkers[id], el = document.getElementById("shopmap"); if (!m || !shopMap) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); shopMap.setView(m.getLatLng(), 16); m.openPopup(); }
 async function redeem(id) {
-  if (!confirm("Use your points for this discount?")) return;
-  try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("Your code: " + r.code); showRewards(); }
+  if (!confirm(L("Use your points for this discount?", "هل تريد استخدام نقاطك لهذا الخصم؟"))) return;
+  try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("🎟️ " + r.code, 5000); showRewards(); }
   catch (e) { toast(errText(e.message)); }
 }
 async function showMine() {
   main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
   await loadHome(); const H = U.home;
-  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">Try again</button></div>`; return; }
-  const st = { new: ["Waiting for a guard", "b-high"], accepted: ["Guard on the way", "b-high"], done: ["Solved ✓", "b-done"], rejected: ["Stopped by AI agent", "b-review"],
-               merged: ["Added as witness", "b-ok"], open: ["Clean-up started", "b-ok"], held: ["Being checked", "b-review"], expired: ["Time ran out", "b-review"], cancelled: ["Cancelled", "b-review"] };
+  if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">${L("Try again", "حاول مرة أخرى")}</button></div>`; return; }
+  const st = { new: ["⏳", "Waiting for a guard", "بانتظار الحارس", "b-high"], accepted: ["🏃", "Guard on the way", "الحارس في الطريق", "b-high"], done: ["✅", "Solved", "تم الحل", "b-done"], rejected: ["🤖", "Stopped by the AI", "أوقفه الذكاء الاصطناعي", "b-review"],
+               merged: ["🤝", "Added as witness", "أُضيف كشاهد", "b-ok"], open: ["♻️", "Clean-up started", "بدأ التنظيف", "b-ok"], held: ["🕒", "Being checked", "قيد التحقق", "b-review"], expired: ["⌛", "Time ran out", "انتهى الوقت", "b-review"], cancelled: ["✖️", "Cancelled", "أُلغي", "b-review"] };
   const items = H.reports || [];
-  main.innerHTML = `<div class="card"><h2>My reports</h2>
-    ${items.length ? items.map(r => { const [t, cls] = st[r.status] || [r.status, "b-review"]; return `<div class="list-item">
-      <div class="row"><span style="flex:none" class="badge ${r.kind === "cleanup" ? "b-ok" : cls}">${r.kind === "cleanup" ? "♻️ CLEAN-UP" : "🚨 REPORT"} · ${esc(t.toUpperCase())}</span>${r.points ? `<b style="text-align:right;color:var(--teal)">+${r.points}</b>` : ""}</div>
-      <h3 style="margin-top:6px">${esc(r.title)}</h3>${r.severity ? `<span class="muted">Severity ${r.severity}/5 · </span>` : ""}<span class="muted">${ago(r.time)}</span>
-      ${r.reason ? `<p class="muted">Reason: ${esc(r.reason)}</p>` : ""}</div>`; }).join("") : `<p>Nothing sent yet. Take a photo on the Home tab.</p>`}
-  </div>
-  ${H.checks && H.checks.length ? `<div class="card"><h3>Recent photo checks</h3>${H.checks.map(c => `<div class="list-item row"><span style="flex:3">${esc(c.title)}<br><span class="muted">${ago(c.time)}</span></span><b style="flex:1;text-align:right">${c.severity}/5</b></div>`).join("")}</div>` : ""}`;
+  main.innerHTML = `<div class="card"><h2>🗂️ ${L("My reports", "بلاغاتي")}</h2>
+    ${items.length ? items.map(r => { const [ic, en, ar, cls] = st[r.status] || ["•", r.status, r.status, "b-review"]; return `<div class="vrow"><div class="vic">${r.kind === "cleanup" ? "♻️" : CAT_ICON[r.category] || "🚨"}</div>
+      <div class="vm"><b>${esc(r.kind === "cleanup" ? L("Clean-up", "تنظيف") : catTitle(r.category, r.title))}</b><span>${ago(r.time)}</span><br><span class="badge ${cls}" style="margin-top:4px">${ic} ${L(en, ar)}</span></div>
+      ${r.points ? `<b style="color:var(--teal)">+${r.points} ⭐</b>` : ""}</div>`; }).join("") : `<p class="muted">📷 ${L("Nothing sent yet.", "لم ترسل شيئاً بعد.")}</p>`}
+  </div>`;
 }
 
 // =====================================================================
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); setTimeout(() => getModel().catch(() => {}), 1500);
+applyLang(); userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); setTimeout(() => getModel().catch(() => {}), 1500);
 </script>
+
 </body>
 </html>
