@@ -116,6 +116,10 @@ label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-to
 #locask{position:fixed;inset:0;background:rgba(10,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:999;padding:18px}
 #locask .locbox{background:#fff;border-radius:22px;padding:24px 20px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 #locask .card{box-shadow:none;margin:0;padding:0}
+.aisw{display:flex;gap:6px;background:var(--light);border:1.5px solid var(--soft);border-radius:16px;padding:5px;margin-top:8px}
+.aisw button{flex:1;border:0;border-radius:12px;padding:11px 6px;font-weight:700;font-size:14.5px;background:transparent;color:var(--body);font-family:inherit;cursor:pointer}
+.aisw button.on{background:var(--dark);color:#fff}
+.aisw button:disabled{opacity:.4}
 </style>
 </head>
 <body>
@@ -172,10 +176,19 @@ const ERR = { photo: "That photo could not be read. Please try again.", reused: 
   origin: "This app address is not allowed by the server.", noanalysis: "This check was cancelled. Take the photo again.", old: "This check is too old. Take the photo again.", setup: "The server is not set up yet.", network: "No connection. Please try again.", big: "Photo too large." };
 const errText = e => ERR[e] || "Something went wrong (" + e + ").";
 
+// which AI checks the photos: "trained" = our trained model, "groq" = Groq vision AI (the person picks it on Home)
+const aiChoice = () => store.get("smb_ai") || "trained";
+function setAi(v) { store.set("smb_ai", v); aiSwitch(); toast(v === "groq" ? "Using the Groq vision AI" : "Using our trained model"); }
+function aiSwitch() {
+  const b = document.getElementById("aisw"); if (!b) return;
+  const groqOk = !U.home || U.home.groqReady !== false, v = aiChoice();
+  b.innerHTML = `<button class="${v === "trained" ? "on" : ""}" onclick="setAi('trained')">🧠 Our trained model</button>
+    <button class="${v === "groq" ? "on" : ""}" ${groqOk ? "" : "disabled"} onclick="setAi('groq')">⚡ Groq AI${groqOk ? "" : " (off)"}</button>`;
+}
 async function api(action, data = {}, token) {
   let r;
   try {
-    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ...data }) });
+    r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(token ? { Authorization: "Bearer " + token } : {}) }, body: JSON.stringify({ action, ai: aiChoice(), ...data }) });
   } catch { throw new Error("network"); }
   let j; try { j = await r.json(); } catch { throw new Error("server"); }
   if (!j.ok) throw new Error(j.error || "server");
@@ -341,7 +354,7 @@ async function userToken() {
   const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
 }
 async function loadHome() {
-  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; }
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; aiSwitch(); }
   catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
 }
 function userTabs() {
@@ -363,6 +376,10 @@ function showHome() {
     </div>
   </div>
   <div class="card">
+    <h3>Which AI checks your photo?</h3>
+    <div class="aisw" id="aisw"></div>
+  </div>
+  <div class="card">
     <h3>How points work</h3>
     <table class="pts">
       <tr><td>🧴 Clean 1–5 items</td><td>5 pts</td></tr>
@@ -373,7 +390,7 @@ function showHome() {
     <p>Spend points on discounts at partner shops in Al Dhafra.</p>
   </div>
   <p class="foot">No name or phone number needed. Beach guards never see who reported.</p>`;
-  locBanner();
+  locBanner(); aiSwitch();
 }
 
 let busy = false;
@@ -428,7 +445,7 @@ function showAnalysis(r, photo, phone) {
     collect: `<button class="btn teal" onclick="sendAnalysis()">♻️ Start clean-up (+${r.points} points)</button>`,
   }[r.route];
   main.innerHTML = `<div class="card">
-    <h3 style="color:var(--body);font-size:14px;letter-spacing:.5px">AI ANALYSIS</h3>
+    <h3 style="color:var(--body);font-size:14px;letter-spacing:.5px">AI ANALYSIS · ${c.ai === "groq" ? "GROQ AI" : "OUR TRAINED MODEL"}</h3>
     <h2>${esc(c.title)}</h2>
     ${sevMeter(c.severity || 1, c.severityWord || "")}
     <img class="photo" src="${photo}" alt="Your photo">
