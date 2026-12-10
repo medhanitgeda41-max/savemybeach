@@ -196,8 +196,12 @@ function getLocation(timeout = 12000) {
 }
 async function askLocationAtStart() {
   try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" }); locState = p.state; p.onchange = () => { locState = p.state; locBanner(); }; } } catch {}
-  if (locState === "granted") { getLocation(15000).catch(() => {}); return; }
-  showLocAsk();                                  // our own "Allow location" screen; the tap opens the phone's permission question
+  // ask the phone straight away when the app opens -> the phone shows "Allow location?"
+  let done = false;
+  getLocation(20000).then(() => { done = true; const d = document.getElementById("locask"); if (d) d.remove(); })
+    .catch(() => { done = true; if (locState !== "granted") showLocAsk(); });
+  // some browsers only ask after a tap: if nothing happened after a few seconds, show our button
+  setTimeout(() => { if (!done && locState !== "granted") showLocAsk(); }, 4000);
 }
 function showLocAsk() {
   if (document.getElementById("locask")) return;
