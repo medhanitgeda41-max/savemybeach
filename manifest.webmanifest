@@ -1,14 +1,13 @@
 {
-  "name": "Save My Beach",
+  "name": "Save My Beach – Al Dhafra",
   "short_name": "Save My Beach",
-  "description": "Report a trapped animal or an oil spill, or clean up plastic, with one photo.",
-  "start_url": "./#/home",
+  "description": "Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches.",
+  "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0E2A36",
   "theme_color": "#0E2A36",
-  "lang": "en",
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
