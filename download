@@ -1,0 +1,12 @@
+# deploy caches and local tools
+.firebase/
+.wrangler/
+node_modules/
+.claude/
+# never commit keys
+.env
+.dev.vars
+*.key
+# training photos are rebuilt with tools/ (size + attribution rules)
+data/
+dataset/

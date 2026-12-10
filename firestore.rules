@@ -1,0 +1,13 @@
+rules_version = '2';
+// Hackathon rules: anyone with the app can read/write the 4 app collections until 31 Jan 2027.
+// Nothing can be deleted, and every other collection is locked. Tighten with Firebase Auth before a real launch.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{col}/{id} {
+      allow read: if col in ['cases', 'guards', 'bins', 'cleanups'];
+      allow create, update: if col in ['cases', 'guards', 'bins', 'cleanups']
+        && request.time < timestamp.date(2027, 1, 31);
+      allow delete: if false;
+    }
+  }
+}
