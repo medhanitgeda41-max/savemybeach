@@ -195,16 +195,16 @@ function getLocation(timeout = 12000) {
   });
 }
 async function askLocationAtStart() {
-  try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" }); locState = p.state; p.onchange = () => { locState = p.state; locBanner(); }; } } catch {}
+  // only "granted" or "denied" from the browser are trusted; "prompt" just means "not decided yet"
+  try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" });
+    if (p.state === "denied") locState = "denied";
+    p.onchange = () => { if (p.state === "granted") { locState = "granted"; closeLocAsk(); } else if (p.state === "denied") locState = "denied"; locBanner(); }; } } catch {}
   // ask the phone straight away when the app opens -> the phone shows "Allow location?"
-  let done = false;
-  getLocation(20000).then(() => { done = true; const d = document.getElementById("locask"); if (d) d.remove(); })
-    .catch(() => { done = true; if (locState !== "granted") showLocAsk(); });
-  // some browsers only ask after a tap: if nothing happened after a few seconds, show our button
-  setTimeout(() => { if (!done && locState !== "granted") showLocAsk(); }, 4000);
+  getLocation(30000).then(closeLocAsk).catch(e => { if (e.message === "locdenied") showLocAsk(); });
 }
+function closeLocAsk() { const d = document.getElementById("locask"); if (d) d.remove(); locBanner(); }
 function showLocAsk() {
-  if (document.getElementById("locask")) return;
+  if (document.getElementById("locask") || locState === "granted") return;
   const d = document.createElement("div"); d.id = "locask";
   d.innerHTML = `<div class="locbox"><div class="big">📍</div><h2>Allow location</h2>
     <p>Save My Beach needs your location so the nearest beach guard knows exactly where to go. It's only used when you send a photo.</p>
@@ -213,15 +213,15 @@ function showLocAsk() {
   d.querySelector("#locno").onclick = () => d.remove();
   d.querySelector("#locyes").onclick = () => {
     d.querySelector("#locyes").textContent = "Waiting for your phone…";
-    getLocation(20000).then(() => d.remove()).catch(e => {
+    getLocation(30000).then(closeLocAsk).catch(e => {
       d.querySelector("#locyes").textContent = "Allow location";
-      d.querySelector("p").textContent = "Location wasn't allowed. Tap Allow location, then tap Allow on your phone's question.";
+      d.querySelector("p").textContent = e.message === "locdenied" ? "Location wasn't allowed. Tap Allow location, then tap Allow on your phone's question." : "Still finding your position. Please try again outside or near a window.";
     });
   };
 }
 function locBanner() {
   const b = document.getElementById("locbar"); if (!b) return;
-  b.classList.toggle("hidden", locState === "granted" || locState === "unknown");
+  b.classList.toggle("hidden", locState !== "denied");      // shown only when the phone really said no
 }
 function distM(a, b, c, d) { const R = 6371000, r = x => x * Math.PI / 180; const h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
 function bearing(a, b, c, d) { const r = x => x * Math.PI / 180; const y = Math.sin(r(d - b)) * Math.cos(r(c)); const x = Math.cos(r(a)) * Math.sin(r(c)) - Math.sin(r(a)) * Math.cos(r(c)) * Math.cos(r(d - b)); return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360; }
