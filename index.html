@@ -491,7 +491,7 @@ const T = {
    aiTitle:"Ask LiwaLoop", aiHelp:"Ask anything: your visitors, sales ideas, posts, translations… Speak or type, English or Arabic.", aiPlaceholder:"Ask me anything…", ask:"Ask",
    speakAnswers:"Read answers aloud", micNo:"Voice input works in Chrome on Android and Safari on iPhone. You can type instead.",
    micDenied:"Please allow the microphone for this site in your browser settings.",
-   aiHello:"Hi! Ask me about your visitors, like “how many people saved me today?” or “كم زائر اليوم؟”",
+   aiHello:"Hi, I'm Noor! Ask me anything: your visitors, ideas, posts, translations… Tap 🎤 to talk in English or Arabic.",
    waMsg:(p,s,c)=>`Hello ${s}, I saved your ${p} at the Liwa festival with LiwaLoop (code ${c}). I would like to order.` },
  ar: { visitorTab:"زائر", sellerTab:"بائع", staffTab:"الموظفون",
    heroTitle:"خذ الظفرة معك إلى البيت", heroText:"مرّر سوارك عند أكشاك البائعين المحليين في المهرجان. احتفظ بكل بائع أعجبك، واطلب منه مرة أخرى، وتواصل معه بعد مغادرتك ليوا.",
@@ -544,10 +544,10 @@ const T = {
    aiTitle:"اسأل LiwaLoop", aiHelp:"اسأل أي شيء: زوارك، أفكار للبيع، منشورات، ترجمة… تحدّث أو اكتب بالعربية أو الإنجليزية.", aiPlaceholder:"اسألني أي شيء…", ask:"اسأل",
    speakAnswers:"قراءة الإجابات بصوت", micNo:"الإدخال الصوتي يعمل في كروم على أندرويد وسفاري على آيفون. يمكنك الكتابة بدلاً من ذلك.",
    micDenied:"يرجى السماح باستخدام الميكروفون لهذا الموقع من إعدادات المتصفح.",
-   aiHello:"مرحبًا! اسألني عن زوارك، مثل «كم شخص حفظني اليوم؟» أو “How many visitors today?”",
+   aiHello:"مرحبًا، أنا نور! اسألني أي شيء: زوارك، أفكار، منشورات، ترجمة… اضغط 🎤 وتحدث بالعربية أو الإنجليزية.",
    waMsg:(p,s,c)=>`مرحبًا ${s}، حفظت منتج ${p} في مهرجان ليوا عبر LiwaLoop (الرمز ${c}). أرغب في الطلب.` }
 };
-let lang = localStorage.getItem("lang") || "en";
+let lang = "en";                   // the site always opens in English; the العربية button switches for this visit
 let session = null;   // {type:"visitor", code, token} or {type:"seller", id, token}
 
 const $ = id => document.getElementById(id);
@@ -633,7 +633,7 @@ function applyLang() {
   if (session?.type === "visitor" && visitorData) drawVisitor();
   if (session?.type === "seller") { if (sellerHome) renderSellerProducts(sellerHome.products); renderChips(); }
 }
-function toggleLang() { lang = lang === "en" ? "ar" : "en"; localStorage.setItem("lang", lang); applyLang(); drawCollage(); }
+function toggleLang() { lang = lang === "en" ? "ar" : "en"; applyLang(); drawCollage(); }
 function showTab(which) {
   for (const s of ["visitor", "seller", "staff"]) {
     $(s).classList.toggle("hidden", which !== s);
@@ -1266,21 +1266,24 @@ async function askAI(textArg) {
   const wait = document.createElement("div"); wait.className = "bubble them typing"; wait.textContent = isAr ? "أفكر…" : "Thinking…";
   $("aiLog").appendChild(wait); $("aiLog").scrollTop = $("aiLog").scrollHeight;
   try {
-    const j = await api("ai", { question: text, lang: (isAr || lang === "ar") ? "ar" : "en", facts: factsFor(sellerData, now), history: aiHistory.slice(-8) }, tok());
+    const body = { question: text, lang: (isAr || lang === "ar") ? "ar" : "en", facts: factsFor(sellerData, now).slice(0, 7500),
+                   history: aiHistory.slice(-8).map(m => ({ role: m.role, content: m.content.slice(0, 500) })) };
+    let j; try { j = await api("ai", body, tok()); } catch (e1) { if (["auth", "setup", "ai_key"].includes(e1 && e1.code)) throw e1; await new Promise(r => setTimeout(r, 900)); j = await api("ai", body, tok()); }
     wait.remove();
     if (!j.answer) throw new Error("empty");
     aiHistory.push({ role: "user", content: text }, { role: "assistant", content: j.answer }); aiHistory = aiHistory.slice(-12);
     return aiSay(j.answer, a && isStallQuestion(text) ? a.card : null, true, AR.test(j.answer) ? "ar" : "en");
   } catch (e) {
     wait.remove();
-    if (a) return aiSay(a.text, a.card, true, a.lang);          // Groq not reachable -> built-in answer
     const code = (e && (e.code || e.message)) || "";
+    if (a && !["setup", "ai_key"].includes(code)) return aiSay(a.text + (isAr ? "\n(إجابة سريعة بدون الذكاء الاصطناعي)" : "\n(quick answer, the AI couldn't be reached)"), a.card, true, a.lang);
     const why = {
       setup:   ["The AI key is missing on the server (Cloudflare secret GROQ_API_KEY).", "مفتاح الذكاء الاصطناعي غير موجود في الخادم (GROQ_API_KEY)."],
       ai_key:  ["The AI key on the server is wrong or was replaced. Put the new Groq key in Cloudflare (GROQ_API_KEY).", "مفتاح الذكاء الاصطناعي في الخادم غير صحيح. ضع مفتاح Groq الجديد في Cloudflare."],
       ai_busy: ["The AI is busy. Try again in a minute.", "الذكاء الاصطناعي مشغول. حاول بعد دقيقة."],
       net:     ["No internet connection.", "لا يوجد اتصال بالإنترنت."],
-    }[code] || ["The smart assistant isn't reachable right now.", "المساعد الذكي غير متاح الآن."];
+      auth:    ["Please log in again.", "سجّل الدخول مرة أخرى."],
+    }[code] || ["The AI couldn't answer (" + code + "). Try again.", "لم يستطع الذكاء الاصطناعي الرد (" + code + "). حاول مرة أخرى."];
     return aiSay((isAr ? why[1] : why[0]), null, true, isAr ? "ar" : "en");
   }
 }
@@ -1364,18 +1367,20 @@ async function listen() {
   try {
     const ctx = new (window.AudioContext || window.webkitAudioContext)(), src = ctx.createMediaStreamSource(stream), an = ctx.createAnalyser();
     an.fftSize = 1024; src.connect(an); const data = new Uint8Array(an.fftSize); meter = { ctx };
-    let quietSince = Date.now(); const started = Date.now();
+    let quietSince = Date.now(), floor = 4, loud = 0; const started = Date.now();
     const loop = () => {
       if (!meter || !recorder || recorder.state !== "recording") return;
-      an.getByteTimeDomainData(data); let peak = 0; for (const v of data) peak = Math.max(peak, Math.abs(v - 128));
-      if (peak > 14) { heard = true; quietSince = Date.now(); }
+      an.getByteTimeDomainData(data); let sum = 0; for (const v of data) sum += (v - 128) * (v - 128);
+      const level = Math.sqrt(sum / data.length);                                  // how loud it is right now
+      if (Date.now() - started < 400) floor = Math.max(floor, level);              // learn the background noise first
+      if (level > Math.max(6, floor * 1.8 + 2)) { loud++; if (loud > 3) heard = true; quietSince = Date.now(); } else loud = 0;
       const quiet = Date.now() - quietSince;
-      if ((heard && quiet > 1300) || (!heard && Date.now() - started > 8000) || Date.now() - started > 30000) { recorder.stop(); return; }
+      if ((heard && quiet > 2200) || (!heard && Date.now() - started > 10000) || Date.now() - started > 60000) { recorder.stop(); return; }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
   } catch (e) { heard = true; stopTimer = setTimeout(() => recorder && recorder.state === "recording" && recorder.stop(), 8000); }
-  recorder.start(); setVoice("listening");
+  recorder.start(250); setVoice("listening");
 }
 function listenBrowser() {           // fallback: the browser's speech typing (Chrome / Safari)
   const rec = new SR(); rec.lang = micLang === "ar" ? "ar-AE" : "en-US"; rec.interimResults = true; rec.continuous = false;
@@ -1393,33 +1398,35 @@ function pieces(text) {
   const clean = text.replace(/[*_#`>|•]/g, " ").replace(/\p{Extended_Pictographic}/gu, "").replace(/\s+/g, " ").trim();
   const out = []; let cur = "";
   for (const sen0 of (clean.match(/[^.!?؟،,;:]+[.!?؟،,;:]*/g) || [clean])) { const sen = sen0.trim(); if (!sen) continue;
-    if ((cur + " " + sen).trim().length <= 190) { cur = (cur + " " + sen).trim(); continue; }
+    if ((cur + " " + sen).trim().length <= 150) { cur = (cur + " " + sen).trim(); continue; }
     if (cur) out.push(cur);
-    let rest = sen; while (rest.length > 190) { const cut = rest.lastIndexOf(" ", 190) > 60 ? rest.lastIndexOf(" ", 190) : 190; out.push(rest.slice(0, cut)); rest = rest.slice(cut).trim(); }
+    let rest = sen; while (rest.length > 150) { const cut = rest.lastIndexOf(" ", 150) > 50 ? rest.lastIndexOf(" ", 150) : 150; out.push(rest.slice(0, cut)); rest = rest.slice(cut).trim(); }
     cur = rest;
   }
   if (cur) out.push(cur);
-  return out.slice(0, 12);
+  return out.slice(0, 20);
 }
 function playClip(b64) {
-  return new Promise(res => { player.onended = res; player.onerror = res; player.src = "data:audio/wav;base64," + b64; player.play().catch(res); });
+  return new Promise(res => {
+    let done = false; const end = () => { if (!done) { done = true; res(); } };
+    player.onended = end; player.onerror = end; player.src = "data:audio/wav;base64," + b64;
+    player.play().catch(() => setTimeout(end, 50));
+    player.onloadedmetadata = () => { if (isFinite(player.duration)) setTimeout(end, player.duration * 1000 + 1500); };   // safety: never wait forever
+  });
 }
 async function speak(text, l) {
   stopSpeaking(); const my = speakToken;
   const parts = pieces(text); if (!parts.length) return;
   if (voiceOn) setVoice("speaking");
-  try {
-    let next = api("ai.say", { text: parts[0], lang: l === "ar" ? "ar" : "en" }, tok());
-    for (let i = 0; i < parts.length; i++) {
-      const clip = await next;
-      if (my !== speakToken) return;
-      next = i + 1 < parts.length ? api("ai.say", { text: parts[i + 1], lang: l === "ar" ? "ar" : "en" }, tok()) : null;   // fetch the next piece while this one plays
-      await playClip(clip.audio);
-      if (my !== speakToken) return;
-    }
-  } catch (e) {
+  const say = p => api("ai.say", { text: p, lang: l === "ar" ? "ar" : "en" }, tok()).catch(e => ({ failed: true, code: e && e.code }));
+  let next = say(parts[0]), groqDown = false;
+  for (let i = 0; i < parts.length; i++) {
+    const clip = groqDown ? { failed: true } : await next;
     if (my !== speakToken) return;
-    await browserSpeak(text, l);                            // no Groq voice -> the phone's own voice
+    next = !groqDown && i + 1 < parts.length ? say(parts[i + 1]) : null;     // get the next piece ready while this one plays
+    if (clip.failed) { if (["setup", "ai_key", "auth"].includes(clip.code)) groqDown = true; await browserSpeak(parts[i], l); }   // only this piece uses the phone's voice
+    else await playClip(clip.audio);
+    if (my !== speakToken) return;
   }
 }
 function browserSpeak(text, l) {
