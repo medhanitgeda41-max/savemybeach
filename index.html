@@ -181,7 +181,7 @@ const errText = e => ERR[e] || "Something went wrong (" + e + ").";
 
 // which AI checks the photos (the person picks it on Home):
 // "smart" = our trained model first, Groq AI only when it isn't sure (default) · "trained" = only our model · "groq" = always Groq
-const aiChoice = () => { const v = store.get("smb_ai2"); return ["smart", "trained", "groq"].includes(v) ? v : "smart"; };
+const aiChoice = () => "groq";       // online: the Groq vision AI checks every photo; offline: our trained model on the phone
 function setAi(v) { store.set("smb_ai2", v); aiSwitch(); toast({ smart: "Smart: our model first, Groq AI if unsure", trained: "Using only our trained model", groq: "Using only the Groq AI" }[v]); }
 function aiSwitch() {
   const b = document.getElementById("aisw"); if (!b) return;
@@ -423,7 +423,7 @@ function showHome() {
   main.innerHTML = `<div id="locbar" class="card hidden" style="border-left:6px solid var(--coral);cursor:pointer" onclick="showLocAsk()"><b>📍 Location not allowed yet</b><p>Tap here to allow it, so guards can find what you report.</p></div>
   ${IN_APP ? `<button class="btn coral" style="margin:0 0 12px" onclick="openInRealBrowser()">🧭 Open in ${IS_IOS ? "Safari" : "Chrome"}</button>` : ""}
   ${!navigator.onLine ? `<div class="card" style="border-left:6px solid var(--amber)"><b>📴 You're offline</b><p>The app still checks photos with our model on your phone, tells you how to stay safe, and saves alerts to send later.</p></div>` : ""}
-  ${queue.get().length ? `<div class="card" style="border-left:6px solid var(--coral)"><b>📨 ${queue.get().length} alert${queue.get().length > 1 ? "s" : ""} waiting to be sent</b><p>${navigator.onLine ? "Sending now…" : "They go out automatically when you're back online."}</p></div>` : ""}
+  ${queue.get().length ? `<div class="card" style="border-left:6px solid var(--coral)"><b>📨 ${queue.get().length} saved report${queue.get().length > 1 ? "s" : ""} / clean-up${queue.get().length > 1 ? "s" : ""} waiting to be sent</b><p>${navigator.onLine ? "Sending now…" : "They go out automatically when you're back online."}</p></div>` : ""}
   <div class="welcome"><h2>Keep Al Dhafra's<br>beaches safe</h2><p>حافظ على شواطئ الظفرة</p></div>
   <div class="card hero">
     <h2>See something on the beach?</h2>
@@ -439,9 +439,7 @@ function showHome() {
     <h3 style="margin-top:12px">🏖️ Al Dhafra beaches</h3>
     <table class="pts">${ALDHAFRA_BEACHES.map(b => `<tr><td>${b.name}<br><span class="muted">${b.area}</span></td><td><a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" target="_blank" rel="noopener" style="color:var(--teal)">Map ↗</a></td></tr>`).join("")}</table>
     <p class="muted">Wildlife or environment emergency anywhere in Abu Dhabi: <a href="tel:${EAD_PHONE}" style="color:var(--teal);font-weight:700">800 555</a> (EAD, free)</p>
-    <h3 style="margin-top:14px">Which AI checks your photo?</h3>
-    <div class="aisw" id="aisw"></div>
-    <p class="muted" id="aihint" style="margin-top:8px"></p>
+    <p class="muted" style="margin-top:12px">🤖 Online, every photo is checked by a vision AI. Offline, our own AI on your phone checks it, and everything is sent when you're back online.</p>
   </details>
   <p class="foot">No name or phone number needed. Beach guards never see who reported.</p>`;
   locBanner(); aiSwitch(); homeRewards();
@@ -516,6 +514,15 @@ const SAFETY = {
   unclear: ["If you don't know what it is, don't touch it.", "Take a closer, clearer photo in daylight."],
   fine: ["Nothing to handle. Thank you for checking!"], notbeach: [],
 };
+// recommended way to pick things up safely
+const PICKUP = [
+  ["🧤", "Gloves, or a plastic bag turned inside out over your hand."],
+  ["🍾", "Bottles and cans: hold them by the bottom, pour out any liquid on the sand first."],
+  ["🚬", "Small bits (caps, cigarette butts, wrappers): pinch them into your bag, don't sweep them with your bare hand."],
+  ["🛍️", "Put everything in one bag so nothing blows away on the way to the bin."],
+  ["⚠️", "Never pick up glass, needles, nets, rope tangles or anything heavy: report it instead."],
+];
+const pickupBox = () => `<div class="next" style="text-align:left;border-left:5px solid var(--coral)"><b>✋ How to pick it up</b>${PICKUP.map(([i, t]) => `<div style="margin-top:6px">${i} ${esc(t)}</div>`).join("")}</div>`;
 function safetyBox(cat) {
   const t = SAFETY[cat] || []; if (!t.length) return "";
   return `<div class="next" style="text-align:left;border-left:5px solid var(--teal)"><b>🧤 How to stay safe</b><ul class="reasons" style="margin-top:6px">${t.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
@@ -549,7 +556,7 @@ function nearestBins(loc, n = 3) {
 const queue = { get() { try { return JSON.parse(store.get("smb_queue") || "[]"); } catch { return []; } }, set(q) { store.set("smb_queue", JSON.stringify(q.slice(-5))); } };
 let offItem = null;
 function showOffline(item, phone) {
-  const d = localDecide(phone); offItem = item;
+  const d = localDecide(phone); offItem = { ...item, emb: phone.emb || null };
   const pct = Math.round((phone.conf || 0) * 100), word = ["", "None", "Minor", "Moderate", "Serious", "Critical"][d.sev];
   const head = `<div class="card"><span class="badge b-review">📴 NO INTERNET · OUR TRAINED MODEL</span><h2 style="margin-top:10px">${esc(LOCAL_TITLE[d.cat])}</h2>
     ${d.route !== "notbeach" && d.route !== "fine" ? sevMeter(d.sev, word) : ""}<img class="photo" src="${item.photo}" alt="Your photo">
@@ -560,7 +567,12 @@ function showOffline(item, phone) {
       <button class="btn red" onclick="queueOffline()" ${item.lat == null ? "disabled" : ""}>📨 Save & send when online</button>${callBtns(d.cat)}<button class="btn ghost" onclick="showHome()">Cancel</button></div>`;
   } else if (d.route === "collect") {
     const nb = nearestBins(item.lat != null ? item : lastLoc, 1)[0];
-    main.innerHTML = head + safetyBox(d.cat) + `<div class="next">♻️ <b>Safe to pick up.</b> Put it in the nearest bin. Points need internet, so take the photo again when you're online to earn them.</div>
+    if (nb && item.lat != null) {
+      main.innerHTML = head + pickupBox() + `<div class="next">♻️ <b>Safe to pick up.</b> Take it to the nearest bin and photograph it going in. We'll save both photos and add your points when you're back online.</div>
+        <button class="btn teal" onclick="startOfflineCollect()">♻️ Start clean-up (offline)</button><button class="btn ghost" onclick="showHome()">Cancel</button></div>`;
+      return;
+    }
+    main.innerHTML = head + pickupBox() + `<div class="next">♻️ <b>Safe to pick up.</b> Put it in the nearest bin. To earn points, open the app once with internet near the beach so the bins are saved on your phone.</div>
       ${nb ? `<div class="card dark" style="margin-top:12px"><h3>🗑️ Nearest bin: ${fmtDist(nb.dist)}</h3><p>${esc(nb.name)} · ${compass(bearing(item.lat, item.lng, nb.lat, nb.lng))}</p>
         <a class="btn coral" href="${mapsLink(nb.lat, nb.lng)}" target="_blank" rel="noopener">🧭 Directions (Google Maps)</a></div>` : `<p class="muted">Open the app once with internet near the beach to save the bins on your phone.</p>`}
       <button class="btn" onclick="showHome()">OK</button></div>`;
@@ -575,10 +587,30 @@ function showOffline(item, phone) {
       <button class="btn coral" onclick="startPhoto()">📷 Take a clearer photo</button>${callBtns("unclear")}<button class="btn ghost" onclick="showHome()">Back</button></div>`;
   }
 }
+function startOfflineCollect() {
+  const it = offItem; if (!it) return;
+  const until = (() => { const H4 = 4 * 3600e3, t = it.time, end = Math.floor((t + H4) / 86400e3) * 86400e3 + 86400e3 - H4; return Math.max(end - 1000, t + 2 * 3600e3); })();
+  U.collect = { id: "off_" + it.time, offline: true, pickup: it, bins: nearestBins(it, 3), points: 0, count: 0, start: it.time, until, photo: it.photo, emb: it.emb || null };
+  store.set("smb_collect", JSON.stringify(U.collect)); offItem = null; showCollect();
+}
 function queueOffline() {
   if (!offItem) return; const q = queue.get(); q.push(offItem); queue.set(q); offItem = null;
   main.innerHTML = `<div class="card hero"><div class="big">📨</div><h2>Saved on your phone</h2><p>It will be sent to the nearest beach guard as soon as you have internet. Keep the app open or open it again later.</p>
     ${safetyBox(LOCAL_CAT[(q.at(-1) || {}).label] || "unclear")}<a class="btn ghost" href="tel:${EAD_PHONE}">📞 Call EAD ${EAD_PHONE.replace(/(\d{3})(\d{3})/, "$1 $2")} (free)</a><button class="btn" onclick="showHome()">OK</button></div>`;
+}
+async function syncCleanup(it) {                    // a clean-up done (partly) offline
+  let cid = it.cid;
+  if (it.type === "cleanup") {
+    const a = await api("analyze", { ...it.pickup, emb: undefined, queued: true }, await userToken());
+    if (a.route !== "collect") { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast("A saved clean-up was checked online: no points this time", 4000); return; }
+    const s0 = await api("submit", { id: a.analysisId, queued: true, pickupAt: it.pickup.takenAt || it.pickup.time, lat: it.pickup.lat, lng: it.pickup.lng, acc: it.pickup.acc }, await userToken());
+    cid = s0.collectId;
+  }
+  try {
+    const r = await api("collect.finish", { cid, ...it.drop, queued: true, dropAt: it.drop.takenAt || it.drop.time }, await userToken());
+    toast(r.result === "done" ? `✓ Saved clean-up checked: +${r.points} points` : r.result === "held" ? "Saved clean-up: a person will check it" : "Saved clean-up: " + (r.reason || "no points"), 4500);
+    if (r.unlocked && r.unlocked.length) setTimeout(() => toast(`🎁 You unlocked: ${r.unlocked[0].title} at ${r.unlocked[0].shop}`, 6000), 4600);
+  } catch (e) { if (e.message === "network") throw e; toast("Saved clean-up: " + errText(e.message), 4500); }
 }
 let flushing = false;
 async function flushQueue() {                       // internet is back -> send the saved alerts
@@ -586,10 +618,12 @@ async function flushQueue() {                       // internet is back -> send 
   flushing = true; const left = [];
   for (const it of q) {
     try {
+      if (it.type === "cleanup" || it.type === "drop") { await syncCleanup(it); continue; }
       const a = await api("analyze", { ...it, queued: true }, await userToken());
       if (["urgent", "high"].includes(a.route)) { const s = await api("submit", { id: a.analysisId, lat: it.lat, lng: it.lng, acc: it.acc }, await userToken()); toast(s.route === "rejected" ? "A saved report was stopped by the AI agent" : "✓ Your saved alert was sent to a beach guard", 4000); }
       else { if (a.analysisId) api("discard", { id: a.analysisId }, await userToken()).catch(() => {}); toast("A saved photo was checked online: no guard needed", 4000); }
     } catch (e) { if (e.message === "network") left.push(it); }
+    loadHome();
   }
   queue.set(left); flushing = false; if (U.tab === "home" && !U.collect && !current) showHome();
 }
@@ -618,14 +652,14 @@ function showAnalysis(r, photo, phone) {
   const chips = [c.animal && (c.animal + (c.alive === true ? " · alive" : c.alive === false ? " · not alive" : "")), c.items, c.size && "size: " + c.size,
     c.area ? "about " + c.area + " m²" : "", c.nearWater && "near the water", c.peopleRisk && "risk to people", c.hazard && "danger: " + c.hazard].filter(Boolean);
   const next = {
-    urgent: `🚨 <b>Urgent.</b> If you send it, the nearest beach guard on duty is alerted now with the photo and location.`,
-    high: `🟠 <b>Needs the beach team.</b> If you send it, a guard is told to handle it during their shift.`,
+    urgent: `🚨 <b>Don't pick this up.</b> It's not safe for you. Report it and the beach guard gets the photo, the AI analysis and your location right away.`,
+    high: `🟠 <b>Too big or risky to pick up yourself.</b> Report it to the beach guard with the photo and location.`,
     review: `🔎 <b>The AI isn't sure what this is,</b> so it can't be sent to a beach guard. Only clear, high alerts go to a guard. Try a closer, clearer photo.`,
     collect: `♻️ <b>Safe to pick up.</b> Carry it to the nearest bin, take a photo of it going in, and earn <b>${r.points} points</b>.`,
   }[r.route];
   const btn = {
-    urgent: `<button class="btn red" onclick="sendAnalysis()">🚨 Send alert to beach guard</button>`,
-    high: `<button class="btn coral" onclick="sendAnalysis()">Send to the beach team</button>`,
+    urgent: `<button class="btn red" onclick="sendAnalysis()">🚨 Report to the closest beach guard</button>`,
+    high: `<button class="btn coral" onclick="sendAnalysis()">🚨 Report to the closest beach guard</button>`,
     review: `<button class="btn coral" onclick="discardAnalysis();startPhoto()">📷 Take a clearer photo</button>`,
     collect: `${!c.count ? `<label>How much trash will you collect? (more trash = more points)</label><select id="ucount"><option value="2">1–2 items · 5 pts</option><option value="5">3–5 items · 10 pts</option><option value="10">6–10 items · 20 pts</option><option value="20">11–20 items · 35 pts</option></select>` : ""}
       <button class="btn teal" onclick="sendAnalysis()">♻️ Start clean-up${c.count ? ` (+${r.points} points)` : ""}</button>`,
@@ -638,7 +672,7 @@ function showAnalysis(r, photo, phone) {
     ${c.reasons && c.reasons.length ? `<b style="font-size:15px">Why</b><ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${chips.length ? `<div class="chips">${chips.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
     <div class="next">${next}</div>
-    ${safetyBox(c.category)}
+    ${r.route === "collect" ? pickupBox() : safetyBox(c.category)}
     ${btn}
     <button class="btn ghost" onclick="discardAnalysis()">Cancel</button>
     ${phoneLine}
@@ -705,7 +739,8 @@ function showCollect() {
   main.innerHTML = `
   <div class="card">
     <span class="badge b-ok">SAFE TO PICK UP</span>
-    <h2 style="margin-top:10px">♻️ ${C.count ? C.count + " item" + (C.count > 1 ? "s" : "") : "Small litter"} → ${C.points} points</h2>
+    <h2 style="margin-top:10px">♻️ ${C.count ? C.count + " item" + (C.count > 1 ? "s" : "") : "Small litter"} → ${C.offline ? "points when you're online" : C.points + " points"}</h2>
+    ${C.offline ? `<p class="muted">📴 Offline clean-up: everything is saved on your phone.</p>` : ""}
     ${C.items ? `<p>${esc(C.items)}</p>` : ""}
     ${C.photo ? `<img class="photo" src="${C.photo}" alt="Trash you found">` : ""}
     ${safetyBox("small_litter")}
@@ -715,6 +750,7 @@ function showCollect() {
   <div class="card dark">
     ${bin ? `<div class="bin"><div class="arrow"><svg id="arr" width="40" height="40" viewBox="0 0 40 40"><path d="M20 3 L33 34 L20 27 L7 34 Z" fill="#F08A4B"/></svg></div>
       <div><div class="dist" id="dist">${fmtDist(bin.dist)}</div><p id="dir">to ${esc(bin.name || "the nearest bin")}</p></div></div>
+      ${bin.photo || bin.id ? `<img id="binPic" class="photo hidden" alt="The bin to look for" style="max-height:180px"><p class="muted hidden" id="binPicTxt" style="color:#BFD8D5">👆 This is the bin to look for</p>` : ""}
       <a class="btn coral" id="binLink" href="${mapsLink(bin.lat, bin.lng)}" target="_blank" rel="noopener">🧭 Directions to the nearest bin</a>`
     : `<h3>No bin saved near here yet</h3><p>Ask the beach team to add bins.</p>`}
     <p class="timer" id="timer" style="margin-top:12px"></p>
@@ -725,6 +761,7 @@ function showCollect() {
     <button class="btn ghost" onclick="cancelCollect()">Cancel</button>
   </div>`;
   stopWatch();
+  if (bin && bin.id) userToken().then(t => api("u.binPhoto", { id: bin.id }, t)).then(r => { const im = $("#binPic"); if (r.photo && im) { im.src = r.photo; im.classList.remove("hidden"); $("#binPicTxt").classList.remove("hidden"); } }).catch(() => {});
   const until = C.until || (C.start + (C.minutes || 30) * 60000);
   const upd = () => {
     const left = until - Date.now();
@@ -758,9 +795,18 @@ async function finishCollect() {
     const p = prepare(await fileToImage(file));
     const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), getLocation(), photoTime(file)]);     // trained model looks at the bin photo
     const sim = similarity(C.emb, await phoneFeatures(p.model));                    // same trash as at pickup?
-    const r = await api("collect.finish", { cid: C.id, photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt, ...loc }, await userToken());
+    const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now() };
+    if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
+    let r;
+    try { r = await api("collect.finish", { cid: C.id, ...drop }, await userToken()); }
+    catch (e) { if (e.message === "network") return saveDropForLater(C, drop); throw e; }
     if (r.result === "done") {
-      main.innerHTML = `<div class="card hero"><div class="big">🎉</div><h2>+${r.points} points!</h2><p>Thank you for cleaning Al Dhafra's beach.</p><div class="points-big">⭐ ${r.total}</div>
+      const un = (r.unlocked || [])[0];
+      main.innerHTML = `${un ? `<div class="card" style="border:3px solid var(--coral)"><div class="big" style="font-size:44px">🎁</div><h2>You unlocked a discount!</h2>
+          <p><b>${esc(un.title)}</b> at <b>${esc(un.shop)}</b> (${un.cost} points)</p>
+          ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 Directions to ${esc(un.shop)}</a>` : ""}
+          <button class="btn coral" onclick="redeem('${esc(un.id)}')">Get my discount code</button></div>` : ""}
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} points!</h2><p>Thank you for cleaning Al Dhafra's beach.</p><div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">You reached today's points limit.</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 See rewards</button><button class="btn ghost" onclick="showHome()">Home</button></div>`;
     } else if (r.result === "held") {
       main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>Thanks! A person will check it</h2><p>Your points arrive after a quick check.</p><button class="btn" onclick="showHome()">OK</button></div>`;
@@ -774,12 +820,20 @@ async function finishCollect() {
     main.innerHTML = `<div class="card hero"><div class="big">😕</div><h2>Not yet</h2><p>${esc(errText(e.message))}</p>${U.collect ? `<button class="btn coral" onclick="showCollect()">Back to the clean-up</button>` : ""}<button class="btn ghost" onclick="showHome()">Home</button></div>`;
   } finally { busy = false; }
 }
-async function cancelCollect() { const C = U.collect; endCollect(true); if (C) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
+function saveDropForLater(C, drop) {
+  const q = queue.get();
+  q.push(C.offline ? { type: "cleanup", pickup: C.pickup, drop } : { type: "drop", cid: C.id, pickupAt: C.start, drop });
+  queue.set(q); endCollect(false); if (navigator.onLine) setTimeout(flushQueue, 800);
+  main.innerHTML = `<div class="card hero"><div class="big">📦</div><h2>Saved on your phone</h2><p>Both photos and your location are saved. As soon as you're online, the AI checks them and your points are added.</p>
+    <div class="next">Keep the app installed and open it again later.</div><button class="btn" onclick="showHome()">OK</button></div>`;
+  busy = false;
+}
+async function cancelCollect() { const C = U.collect; endCollect(true); if (C && !C.offline) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
 function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); }
 
 // ----- rewards -----
 // ----- rewards: points -> levels -> vouchers at Al Dhafra shops -----
-const CATS = { all: "✨ All", food: "🍽️ Food", clothes: "👕 Clothes", shoes: "👟 Shoes", watches: "⌚ Watches", other: "🎁 Other" };
+const CATS = { all: "✨ All", food: "🍔 Food", drinks: "🥤 Drinks", beach_gear: "🏖️ Beach items", rentals: "⛱️ Rentals", clothes: "👕 Clothes", shoes: "👟 Shoes", watches: "⌚ Watches", other: "🎁 Other" };
 const LEVEL_ICON = { bronze: "🥉", silver: "🥈", gold: "🥇", platinum: "💎" };
 let rewardCat = "all", shopMap = null, shopMarkers = {};
 function loadLeaflet() {
