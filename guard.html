@@ -204,7 +204,7 @@ function alertCard(a, full) {
   const d = here && a.lat != null ? dist(here.lat, here.lng, a.lat, a.lng) : null;
   return `<div class="card alert ${a.level} ${a.status === "done" ? "done" : ""}">
     <div class="row" style="flex-wrap:wrap"><span style="flex:none" class="pill ${a.status === "done" ? "p-done" : "p-" + a.level}">${a.status === "done" ? "SOLVED" : a.level === "urgent" ? "URGENT" : "HIGH"} · ${a.severity}/5</span>
-      ${a.ead ? `<span style="flex:none" class="pill p-ead">SENT TO EAD</span>` : ""}<span class="muted" style="text-align:right">${ago(a.time)}${a.witnesses > 1 ? ` · ${a.witnesses} reports` : ""}</span></div>
+      ${a.ead ? `<span style="flex:none" class="pill p-ead">SENT TO EAD</span>` : ""}${a.demo ? `<span style="flex:none;background:#6b7280" class="pill p-ead">DEMO</span>` : ""}<span class="muted" style="text-align:right">${ago(a.time)}${a.witnesses > 1 ? ` · ${a.witnesses} reports` : ""}</span></div>
     <h3 style="margin-top:8px">${esc(a.title || CAT[a.category] || "Alert")}</h3>
     <div class="sev">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= a.severity ? "on" : ""}"></i>`).join("")}</div>
     <img class="photo" data-r="${esc(a.id)}" alt="Reported photo">

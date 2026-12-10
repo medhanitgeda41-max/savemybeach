@@ -159,6 +159,7 @@ details.more summary::after{content:" ▾"} details.more[open] summary::after{co
 
 <nav class="tabs" id="tabs"></nav>
 <input type="file" id="cam" accept="image/*" capture="environment" class="hidden">
+<input type="file" id="gal" accept="image/*" class="hidden">
 
 <script>
 "use strict";
@@ -176,6 +177,7 @@ const ERR = { photo: "That photo could not be read. Please try again.", reused: 
   oldphoto: "Please take a new photo now at the bin, not one from your gallery.", binlimit: "You've used this bin many times today. Try another bin or come back tomorrow.", farbin: "You're not at a bin yet. Walk a little closer.", late: "Time is up: drop-offs count only on the same day as the pickup. Start a new clean-up.",
   done: "Already finished.", nocollect: "This clean-up was not found.", points: "Not enough points yet.", level: "This voucher unlocks at a higher level. Keep cleaning!", invite: "This invite code is wrong or expired.", login: "Wrong ID or PIN.",
   pin: "PIN must be 4 to 8 numbers.", locked: "Too many tries. Wait 15 minutes.", auth: "Please log in again.", taken: "Another guard already took this.", notyours: "This alert belongs to another guard.",
+  demo: "This was a demo photo from the gallery. To clean up and earn points, take a new photo with the camera.", demooffline: "Gallery demo photos need internet. Connect and try again.",
   notsure: "Only clear, high alerts can be sent to a beach guard. Please take a clearer photo.", origin: "This app address is not allowed by the server.", noanalysis: "This check was cancelled. Take the photo again.", old: "This check is too old. Take the photo again.", setup: "The server is not set up yet.", network: "No connection. Please try again.", big: "Photo too large." };
 const errText = e => ERR[e] || "Something went wrong (" + e + ").";
 
@@ -287,9 +289,9 @@ const mapsLink = (lat, lng, walk = true) => `https://www.google.com/maps/dir/?ap
 const ago = t => { const s = (Date.now() - t) / 1000; return s < 60 ? "just now" : s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : new Date(t).toLocaleDateString(); };
 
 // ---------- camera -> photo for the server + fingerprint + input for the AI ----------
-function pickPhoto() {
+function pickPhoto(gallery) {
   return new Promise((res, rej) => {
-    const inp = $("#cam"); inp.value = "";
+    const inp = $(gallery ? "#gal" : "#cam"); inp.value = "";
     inp.onchange = () => { const f = inp.files && inp.files[0]; if (!f) return rej(new Error("cancel")); res(f); };
     inp.click();
   });
@@ -429,6 +431,8 @@ function showHome() {
     <h2>See something on the beach?</h2>
     <p>Take one photo. The AI decides what happens next.</p>
     <button class="btn coral camera" onclick="startPhoto()">📷 Take a photo</button>
+    <button class="btn ghost" onclick="startPhoto(true)" style="margin-top:8px">🖼️ Check a photo from the gallery (demo)</button>
+    <p class="muted" style="margin:4px 0 0;font-size:12px">Demo photos are checked by the AI and marked DEMO for the guard. They don't earn points.</p>
     <div class="ways">
       <div class="way"><b>🚨 Dangerous or big</b>Trapped animal, oil, drums, ghost nets → a beach guard is alerted.</div>
       <div class="way"><b>♻️ Small and safe</b>A bottle or a can → put it in the nearest bin and earn points.</div>
@@ -472,9 +476,11 @@ function showRetake(why, photo) {
     <button class="btn coral" onclick="startPhoto()">📷 Take a new photo</button><button class="btn ghost" onclick="showHome()">Back</button></div>`;
 }
 let busy = false;
-async function startPhoto() {
+let demoPhoto = false;                                       // true = photo chosen from the gallery for a demo
+async function startPhoto(gallery) {
   if (busy) return;
-  let file; try { file = await pickPhoto(); } catch { return; }
+  let file; try { file = await pickPhoto(!!gallery); } catch { return; }
+  demoPhoto = !!gallery;
   busy = true;
   main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>Checking your photo…</h2>
     <div class="steps"><div class="step on" id="s1"><i>1</i>Your phone's AI looks at the photo</div><div class="step" id="s2"><i>2</i>Finding where you are</div><div class="step" id="s3"><i>3</i>Deciding how serious it is</div></div></div>`;
@@ -489,8 +495,8 @@ async function startPhoto() {
     phone.beach = bs; phone.ood = bs != null && modelMeta.oodThreshold != null && bs < modelMeta.oodThreshold;   // not a beach / trying to confuse the app
     if (loc === "denied") throw new Error("locdenied");
     $("#s1").className = "step ok"; $("#s2").className = loc ? "step ok" : "step"; $("#s3").className = "step on";
-    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now() };
-    if (!navigator.onLine) return showOffline(item, phone);                    // no internet: our model decides on the phone
+    const item = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, ood: phone.ood, beach: phone.beach, takenAt, ...(loc || {}), time: Date.now(), ...(demoPhoto ? { demo: true } : {}) };
+    if (!navigator.onLine) { if (demoPhoto) throw new Error("demooffline"); return showOffline(item, phone); }                    // no internet: our model decides on the phone
     if (!loc) throw new Error("location");
     let r;
     try { r = await api("analyze", item, await userToken()); }
@@ -655,13 +661,13 @@ function showAnalysis(r, photo, phone) {
     urgent: `🚨 <b>Don't pick this up.</b> It's not safe for you. Report it and the beach guard gets the photo, the AI analysis and your location right away.`,
     high: `🟠 <b>Too big or risky to pick up yourself.</b> Report it to the beach guard with the photo and location.`,
     review: `🔎 <b>The AI isn't sure what this is,</b> so it can't be sent to a beach guard. Only clear, high alerts go to a guard. Try a closer, clearer photo.`,
-    collect: `♻️ <b>Safe to pick up.</b> Carry it to the nearest bin, take a photo of it going in, and earn <b>${r.points} points</b>.`,
+    collect: `♻️ <b>Safe to pick up.</b> Carry it to the nearest bin${r.demo ? "" : `, take a photo of it going in, and earn <b>${r.points} points</b>`}.`,
   }[r.route];
   const btn = {
     urgent: `<button class="btn red" onclick="sendAnalysis()">🚨 Report to the closest beach guard</button>`,
     high: `<button class="btn coral" onclick="sendAnalysis()">🚨 Report to the closest beach guard</button>`,
     review: `<button class="btn coral" onclick="discardAnalysis();startPhoto()">📷 Take a clearer photo</button>`,
-    collect: `${!c.count ? `<label>How much trash will you collect? (more trash = more points)</label><select id="ucount"><option value="2">1–2 items · 5 pts</option><option value="5">3–5 items · 10 pts</option><option value="10">6–10 items · 20 pts</option><option value="20">11–20 items · 35 pts</option></select>` : ""}
+    collect: r.demo ? `<p class="muted">🖼️ Demo photo: to clean up and earn points, take a new photo with the camera.</p><button class="btn teal" onclick="discardAnalysis();startPhoto()">📷 Take a real photo</button>` : `${!c.count ? `<label>How much trash will you collect? (more trash = more points)</label><select id="ucount"><option value="2">1–2 items · 5 pts</option><option value="5">3–5 items · 10 pts</option><option value="10">6–10 items · 20 pts</option><option value="20">11–20 items · 35 pts</option></select>` : ""}
       <button class="btn teal" onclick="sendAnalysis()">♻️ Start clean-up${c.count ? ` (+${r.points} points)` : ""}</button>`,
   }[r.route];
   main.innerHTML = `<div class="card">
