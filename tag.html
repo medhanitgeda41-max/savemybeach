@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Save My Beach · Bin tagging</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E2A36">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+:root{--dark:#0E2A36;--teal:#167A6B;--coral:#F08A4B;--light:#F7FBFA;--body:#3C5560;--soft:#D3E4E2;--red:#C8362C;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#CFE8EA;color:var(--dark)}
+header{background:var(--dark);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 18px 14px;font-weight:750;font-size:19px}
+header small{display:block;font-weight:500;font-size:12px;opacity:.75}
+main{max-width:520px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:20px;padding:18px;margin-bottom:14px;box-shadow:0 8px 24px rgba(14,42,54,.12)}
+h2{margin:0 0 6px;font-size:21px}
+p{color:var(--body);line-height:1.45;margin:6px 0}
+.btn{display:block;width:100%;border:0;border-radius:16px;padding:16px;font-size:17px;font-weight:700;background:var(--dark);color:#fff;margin-top:10px;font-family:inherit;cursor:pointer}
+.btn.coral{background:var(--coral);color:#22140a;font-size:20px;padding:22px}
+.btn.ghost{background:transparent;color:var(--dark);border:2px solid var(--soft)}
+.btn:disabled{opacity:.45}
+input{width:100%;font-size:17px;padding:13px;border:1.5px solid var(--soft);border-radius:14px;margin-top:6px;font-family:inherit}
+label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-top:10px}
+.gps{display:flex;align-items:center;gap:12px;background:var(--light);border-radius:14px;padding:12px;margin-top:10px}
+.gps b{font-size:24px} .dot{width:14px;height:14px;border-radius:50%;background:#B8C9CC;flex:none} .dot.ok{background:#21B07A} .dot.mid{background:#E4C04A}
+.item{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #E5EFEE}
+.item:first-child{border-top:0} .item div{flex:1} .item span{font-size:13px;color:var(--body)}
+.small{padding:8px 12px;font-size:14px;width:auto;margin:0;border-radius:10px}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:9}
+</style>
+</head>
+<body>
+<header>🗑️ Bin tagging<small>Save My Beach · beach team only</small></header>
+<main id="main"></main>
+<script>
+"use strict";
+// Beach team tool: walk to each bin on the beach and tap "Tag this bin" - its exact GPS position is saved.
+// The app then sends people to the nearest tagged bin and checks they are really standing at it.
+const API_URL = "https://savemybeach.medhanitgeda41.workers.dev";   // same as in index.html
+const $ = s => document.querySelector(s), main = $("#main");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+let TOKEN = sessionStorage.getItem("tag_a"), here = null, watch = null, bins = [];
+async function api(action, data = {}) {
+  let r; try { r = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json", ...(TOKEN ? { Authorization: "Bearer " + TOKEN } : {}) }, body: JSON.stringify({ action, ...data }) }); }
+  catch { throw new Error("No connection"); }
+  const j = await r.json().catch(() => ({})); if (!j.ok) throw new Error(j.error || "error"); return j;
+}
+const dist = (a, b, c, d) => { const R = 6371000, r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+function login(err) {
+  main.innerHTML = `<div class="card"><h2>Beach team login</h2>${err ? `<p style="color:var(--red)"><b>${esc(err)}</b></p>` : ""}
+    <p>Use the same admin code as the desktop app.</p><label>Admin code</label><input id="code" type="password">
+    <button class="btn" onclick="doLogin()">Log in</button></div>`;
+}
+async function doLogin() {
+  try { const r = await api("a.login", { code: $("#code").value }); TOKEN = r.token; sessionStorage.setItem("tag_a", TOKEN); start(); }
+  catch (e) { login(e.message === "login" || e.message === "forbidden" ? "Wrong code" : e.message); }
+}
+async function loadBins() { try { bins = (await api("a.dash")).bins || []; } catch (e) { if (e.message === "auth") { sessionStorage.removeItem("tag_a"); TOKEN = null; login(); } } draw(); }
+function start() {
+  main.innerHTML = `<div class="card"><h2>Tag a bin</h2>
+      <p>Stand right next to the bin, wait for a green dot, then tap the button.</p>
+      <div class="gps"><div class="dot" id="dot"></div><div><b id="acc">Finding GPS…</b><br><span class="muted" id="pos"></span></div></div>
+      <label>Bin name (beach + number)</label><input id="name" placeholder="e.g. Mirfa Public Beach – bin 3">
+      <button class="btn coral" id="tagBtn" onclick="tagBin()" disabled>📍 Tag this bin</button></div>
+    <div class="card"><h2>Tagged bins</h2><div id="list"><p>Loading…</p></div></div>`;
+  if (watch != null) navigator.geolocation.clearWatch(watch);
+  watch = navigator.geolocation.watchPosition(p => { here = { lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }; draw(); },
+    e => { $("#acc").textContent = e.code === 1 ? "Location not allowed" : "No GPS yet"; }, { enableHighAccuracy: true, maximumAge: 0 });
+  loadBins();
+}
+function draw() {
+  if (here && $("#acc")) {
+    const a = Math.round(here.acc), good = a <= 15, mid = a <= 30;
+    $("#dot").className = "dot " + (good ? "ok" : mid ? "mid" : "");
+    $("#acc").textContent = `± ${a} m ${good ? "– ready" : mid ? "– okay, better if you wait" : "– wait a moment"}`;
+    $("#pos").textContent = `${here.lat.toFixed(6)}, ${here.lng.toFixed(6)}`;
+    $("#tagBtn").disabled = !mid;
+  }
+  const L = $("#list"); if (!L) return;
+  const rows = bins.map(b => ({ ...b, d: here ? dist(here.lat, here.lng, b.lat, b.lng) : null })).sort((x, y) => (x.d ?? 1e12) - (y.d ?? 1e12));
+  L.innerHTML = rows.length ? rows.map(b => `<div class="item"><div><b>${esc(b.name)}</b><br><span>${b.lat.toFixed(5)}, ${b.lng.toFixed(5)}${b.d != null ? ` · ${b.d < 1000 ? Math.round(b.d) + " m" : (b.d / 1000).toFixed(1) + " km"} away` : ""}</span></div>
+    <a class="btn ghost small" href="https://www.google.com/maps?q=${b.lat},${b.lng}" target="_blank" rel="noopener">Map</a>
+    <button class="btn ghost small" onclick="removeBin('${esc(b.id)}')">✕</button></div>`).join("") : "<p>No bins tagged yet.</p>";
+}
+async function tagBin() {
+  if (!here) return;
+  const near = bins.find(b => dist(here.lat, here.lng, b.lat, b.lng) < 8);
+  if (near && !confirm(`"${near.name}" is already tagged ${Math.round(dist(here.lat, here.lng, near.lat, near.lng))} m from here. Tag another bin anyway?`)) return;
+  const name = $("#name").value.trim() || `Bin ${bins.length + 1}`;
+  try { await api("a.binAdd", { name, lat: here.lat, lng: here.lng }); toast("✓ Bin tagged"); $("#name").value = name.replace(/(\d+)\s*$/, (m, n) => +n + 1); loadBins(); }
+  catch (e) { toast(e.message); }
+}
+async function removeBin(id) { if (!confirm("Remove this bin?")) return; try { await api("a.binRemove", { id }); toast("Removed"); loadBins(); } catch (e) { toast(e.message); } }
+TOKEN ? start() : login();
+</script>
+</body>
+</html>
