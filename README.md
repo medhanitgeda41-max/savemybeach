@@ -1,6 +1,10 @@
-# Save My Beach (web app) · أنقذ شاطئي
-* `index.html` - visitor app, English + العربية (photo -> AI -> report or clean-up -> points -> discounts). Works in Safari, Chrome and other browsers, and offline after the first visit.
-* `model/` - our trained AI model (runs on the phone). `sw.js` - offline support.
-Hosted on Render as a static site. The server (Cloudflare Worker) and its secrets are NOT in this repo.
+# Save My Beach · Shop site
 
-The beach guard app is a separate site (its own GitHub repo). Visitors have no link to it.
+For beach cafés and shops. Upload these files to their own GitHub repo, then make a Render "Static Site" from it (no build command, publish directory `.`).
+
+- Sign in or create a shop account (stand at the shop so its location is saved).
+- Discounts: take a photo of the menu or brochure, the AI fills the list, check it and press Publish.
+- Orders: new orders beep. Accept, then "On the way" (delivery) or "Ready" (pick-up). Type the visitor's code to finish.
+- Demo shop: username `demoshop`, password `shop2026`.
+
+The server address is `API_URL` at the top of index.html. Add this site's address to the Cloudflare secret ALLOWED_ORIGIN.

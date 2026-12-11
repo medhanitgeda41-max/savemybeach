@@ -1,16 +1,2 @@
-{
-  "name": "Save My Beach – Al Dhafra",
-  "short_name": "Save My Beach",
-  "description": "Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches.",
-  "start_url": "./",
-  "scope": "./",
-  "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0E2A36",
-  "theme_color": "#0E2A36",
-  "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
-}
+{"name":"Save My Beach · Shop","short_name":"SMB Shop","id":"./","start_url":"./","scope":"./","display":"standalone","background_color":"#F2F5F5","theme_color":"#0E2A36",
+ "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"}]}
