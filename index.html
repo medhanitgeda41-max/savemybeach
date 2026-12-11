@@ -113,7 +113,7 @@ label{font-size:13.5px;font-weight:700;color:var(--body);display:block;margin-to
 .pts{width:100%;border-collapse:collapse;border:none;margin:6px 0 10px}
 .pts td{border:none;padding:7px 0;font-size:15px}
 .pts td:last-child{text-align:right;font-weight:700;color:var(--coral);white-space:nowrap}
-#locask{position:fixed;inset:0;background:rgba(10,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:999;padding:18px}
+#locask{position:fixed;inset:0;background:rgba(10,30,40,.55);display:flex;align-items:center;justify-content:center;z-index:2000;padding:18px}
 #locask .locbox{background:#fff;border-radius:22px;padding:24px 20px;max-width:380px;width:100%;max-height:92vh;overflow:auto;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 #locask .card{box-shadow:none;margin:0;padding:0}
 .aisw{display:flex;gap:6px;background:var(--light);border:1.5px solid var(--soft);border-radius:16px;padding:5px;margin-top:8px}
@@ -253,6 +253,24 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
 .hero .big .ic{width:54px;height:54px} .big .ic{width:54px;height:54px}
 #locask .locbox{border-radius:16px} #locask .big .ic{width:48px;height:48px}
 .toast{border-radius:12px}
+
+.earnbox p{font-size:14.5px}
+.earn2{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.earn2 button{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;background:var(--light);border:1px solid var(--soft);border-radius:12px;padding:12px 6px;font-family:inherit;color:var(--dark);cursor:pointer}
+.earn2 button:hover{border-color:var(--teal)} .earn2 button:active{transform:scale(.98)}
+.earn2 .ei .ic{width:24px;height:24px} .earn2 b{font-size:16px;color:var(--teal)} .earn2 .en{font-size:13px;font-weight:600}
+.earn2 small{font-size:11.5px;color:var(--body);line-height:1.3}
+.earn2 .animal b{color:var(--red)}
+@media (max-width:420px){.earn2{grid-template-columns:repeat(2,1fr)}}
+.howsteps{list-style:none;padding:0;margin:0;display:grid;gap:10px;counter-reset:st}
+.howsteps li{display:flex;gap:12px;align-items:flex-start;font-size:15px;color:var(--body);line-height:1.4;counter-increment:st}
+.howsteps .si{width:36px;height:36px;border-radius:10px;background:#EEF4F2;display:grid;place-items:center;flex:none;position:relative}
+.howsteps .si .ic{width:20px;height:20px}
+.howsteps .si::after{content:counter(st);position:absolute;top:-6px;inset-inline-end:-6px;width:18px;height:18px;border-radius:50%;background:var(--teal);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+
+.acc h3{margin-bottom:4px} .accrow{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 20px "Reem Kufi",sans-serif;flex:none}
+.demoacc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border:1.5px dashed var(--soft);border-radius:12px;font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -344,6 +362,10 @@ const ERR = {
   done: ["Already finished.", "تم بالفعل."], nocollect: ["Clean-up not found.", "لم يتم العثور على التنظيف."],
   points: ["Not enough points yet.", "النقاط غير كافية بعد."], level: ["Unlocks at a higher level. Keep cleaning!", "يُفتح في مستوى أعلى. واصل التنظيف!"],
   auth: ["Please open the app again.", "افتح التطبيق مرة أخرى."],
+  uname: ["Username: 3–20 letters, numbers, _ or . (no spaces).", "اسم المستخدم: 3–20 حرفاً أو رقماً أو _ أو . بدون مسافات."], upass: ["Password must be at least 6 letters.", "كلمة المرور 6 أحرف على الأقل."],
+  taken: ["That username is taken. Try another.", "اسم المستخدم مستخدم. جرّب اسماً آخر."], hasacc: ["This phone already has an account.", "هذا الهاتف لديه حساب بالفعل."],
+  login: ["Wrong username or password.", "اسم المستخدم أو كلمة المرور غير صحيحة."], locked: ["Too many tries. Wait 15 minutes.", "محاولات كثيرة. انتظر 15 دقيقة."],
+  demouser: ["The demo account can't use real vouchers. Create your own account.", "الحساب التجريبي لا يستخدم قسائم حقيقية. أنشئ حسابك."],
   demo: ["Demo photo: take a new camera photo to clean up and earn points.", "صورة تجريبية: التقط صورة جديدة بالكاميرا للتنظيف وكسب النقاط."],
   demooffline: ["Gallery demo photos need internet.", "صور المعرض التجريبية تحتاج إلى إنترنت."],
   notsure: ["Only clear, high alerts go to a guard. Take a clearer photo.", "فقط التنبيهات الواضحة والخطيرة تُرسل للحارس. التقط صورة أوضح."],
@@ -565,7 +587,7 @@ async function loadHome() {
   catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
 }
 function userTabs() {
-  const t = [["home", "🏖️", L("Home", "الرئيسية")], ["rewards", "🎁", L("Rewards", "المكافآت")], ["mine", "🗂️", L("My reports", "بلاغاتي")]];
+  const t = [["home", "🏖️", L("Home", "الرئيسية")], ["rewards", "🎁", L("Rewards", "المكافآت")], ["mine", "👥", L("Me", "حسابي")]];
   $("#tabs").innerHTML = t.map(([k, i, n]) => `<button class="${U.tab === k ? "on" : ""}" onclick="userGo('${k}')"><span>${i}</span>${n}</button>`).join("");
 }
 function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
@@ -600,7 +622,6 @@ function showHome() {
     <div class="small"><b>♻️ ${L("Small litter", "نفايات صغيرة")}</b><span>${L("Pick it up, drop it in a bin and earn points for shop discounts.", "التقطها وضعها في الحاوية واكسب نقاطاً لخصومات المتاجر.")}</span></div>
   </div>
   <div class="card" id="homeRewards" onclick="userGo('rewards')"></div>
-  <div class="gstrip"><span>🛟 ${L("Beach guard", "حارس الشاطئ")} · ${L("demo code", "رمز التجربة")} <b style="background:none;padding:0;color:var(--dark);letter-spacing:1px">2026</b></span><a href="guard.html" style="text-decoration:none"><b>${L("Guard", "الحارس")}</b></a></div>
   <div class="coast" id="beaches">
     <div class="ph" style="background-image:url('${COAST_PHOTOS.dhow}')"></div>
     <h3>${L("Al Dhafra beaches", "شواطئ الظفرة")}</h3>
@@ -639,9 +660,9 @@ function homeRewards() {
   const pct = goal ? Math.round(H.points / goal.cost * 100) : ready ? 100 : 0;
   el.innerHTML = `<div class="pcard">${ring(pct, H.points, "⭐ " + L("points", "نقطة"))}
     <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || "🥉"} ${esc(lvName(lv))}</span>
-      ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${goal.cost - H.points} ⭐ ${L("to go", "متبقية")}</small></div></div>`
+      ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${L(`${goal.cost - H.points} more points for this voucher`, `تحتاج ${goal.cost - H.points} نقطة لهذه القسيمة`)}</small></div></div>`
         : `<div class="goal"><div class="gic">${ready ? "🎉" : "🎁"}</div><div><b>${ready ? L("A voucher is ready!", "قسيمة جاهزة!") : L("Vouchers coming soon", "القسائم قريباً")}</b></div></div>`}
-      ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div><small class="muted" style="font-size:12px">${LEVEL_ICON[next.id] || ""} ${next.min - earned} ⭐</small>` : ""}
+      ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div><small class="muted" style="font-size:12px">${LEVEL_ICON[next.id] || ""} ${L(`${next.min - earned} more points to reach ${lvName(next)}`, `${next.min - earned} نقطة للوصول إلى المستوى ${lvName(next)}`)}</small>` : ""}
     </div></div>`;
 }
 
@@ -1026,10 +1047,59 @@ async function showRewards() {
   </div>
   ${H.offers.some(o => o.lat != null) ? `<div class="card"><h3>🗺️ ${L("Shops", "المتاجر")}</h3><div id="shopmap" style="height:260px;border-radius:14px;overflow:hidden;margin-top:8px"></div></div>` : ""}
   ${H.codes.length ? `<div class="card"><h3>🎟️ ${L("My codes", "رموزي")}</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> · 🏪 ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">📅 ${new Date(c.until).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB")}</span></div>`).join("")}</div>` : ""}
-  <div class="card"><h3>⭐ ${L("How to earn", "كيف تكسب النقاط")}</h3>
-    <div class="earn">${steps.slice(0, 5).map(([m, p], i, arr) => `<div><span>${["🥤", "🥤🥫", "🛍️", "🛍️🛍️", "🗑️"][i] || "🗑️"}</span>${i === 0 ? "1" : arr[i - 1][0] + 1}${m ? "–" + m : "+"}<b>+${p}</b></div>`).join("")}<div><span>🐢</span>${L("Animal saved", "إنقاذ حيوان")}<b>+50</b></div></div></div>
+  ${earnCard(H)}
   ${H.history.length ? `<div class="card"><h3>🕒 ${L("History", "السجل")}</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:end;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
   drawShopMap(H.offers.filter(o => o.lat != null));
+}
+
+// ----- "How to earn": clear, tappable ways to earn points -----
+const EARN_WAYS = [
+  { ic: "🥤", ex: ["A bottle or a can", "زجاجة أو علبة"] },
+  { ic: "🥤🥫", ex: ["A few cups, cans or wrappers", "بعض الأكواب أو العلب أو الأغلفة"] },
+  { ic: "🛍️", ex: ["A small bag of litter", "كيس صغير من النفايات"] },
+  { ic: "🛍️🛍️", ex: ["A full bag of litter", "كيس ممتلئ بالنفايات"] },
+  { ic: "🗑️", ex: ["Two or more full bags", "كيسان ممتلئان أو أكثر"] },
+];
+function earnWays(H) {
+  const steps = (H && H.pointSteps) || [[2, 5], [5, 10], [10, 20], [20, 35], [40, 60]];
+  return steps.slice(0, 5).map(([m, p], i, arr) => ({ ...EARN_WAYS[i], from: i === 0 ? 1 : arr[i - 1][0] + 1, to: m, pts: p }));
+}
+function earnCard(H) {
+  const cheap = (H.offers || []).slice().sort((a, b) => a.cost - b.cost)[0];
+  return `<div class="card earnbox"><h3>⭐ ${L("How to earn points", "كيف تكسب النقاط")}</h3>
+    <p>${L("Pick up litter, throw it in any bin and take a photo there. The points add up, and you swap them for discounts at Al Dhafra shops.", "التقط النفايات وارمها في أي حاوية والتقط صورة هناك. تتجمع النقاط وتستبدلها بخصومات في متاجر الظفرة.")}
+    ${cheap ? `<br><b>${L(`For example: ${cheap.cost} points = ${esc(cheap.title)} at ${esc(cheap.shop)}.`, `مثال: ${cheap.cost} نقطة = ${esc(cheap.title)} في ${esc(cheap.shop)}.`)}</b>` : ""}</p>
+    <div class="earn2">${earnWays(H).map((w, i) => `<button onclick="showEarn(${i})"><span class="ei">${w.ic}</span><b>+${w.pts} ${L("points", "نقطة")}</b>
+      <span class="en">${w.to ? `${w.from}–${w.to}` : `${w.from}+`} ${L("items", "قطع")}</span><small>${L(w.ex[0], w.ex[1])} ${L("in the bin", "في الحاوية")}</small></button>`).join("")}
+      <button onclick="showEarn('animal')" class="animal"><span class="ei">🐢</span><b>+50 ${L("points", "نقطة")}</b><span class="en">${L("Animal saved", "إنقاذ حيوان")}</span><small>${L("Report it, the guard rescues it", "أبلغ عنه والحارس ينقذه")}</small></button></div>
+    <p class="muted" style="margin-top:10px">👆 ${L("Tap a box to see how.", "اضغط على أي مربع لترى الطريقة.")}</p></div>`;
+}
+function showEarn(i) {
+  const H = U.home || {}, cheap = (H.offers || []).slice().sort((a, b) => a.cost - b.cost)[0];
+  let title, steps;
+  if (i === "animal") {
+    title = `🐢 +50 ${L("points: animal saved", "نقطة: إنقاذ حيوان")}`;
+    steps = [["📷", L("Take a photo of the animal in trouble (turtle, bird, fish in a net). Don't touch it.", "التقط صورة للحيوان في خطر (سلحفاة، طائر، سمكة في شبكة). لا تلمسه.")],
+             ["🛟", L("Tap “Send to the beach guard”. The guard gets the photo and the place.", "اضغط «أرسل إلى حارس الشاطئ». يصل للحارس الصورة والمكان.")],
+             ["📏", L("Stay 5 m away and keep people back.", "ابقَ على بعد 5 أمتار وأبعد الناس.")],
+             ["⭐", L("When the guard rescues it, +50 points are added for you.", "عندما ينقذه الحارس تُضاف لك 50 نقطة.")]];
+  } else {
+    const w = earnWays(H)[i];
+    title = `+${w.pts} ${L("points", "نقطة")} · ${w.to ? `${w.from}–${w.to}` : `${w.from}+`} ${L("items", "قطع")}`;
+    steps = [["📷", L(`Take a photo of the litter: ${w.ex[0].toLowerCase()}.`, `التقط صورة للنفايات: ${w.ex[1]}.`)],
+             ["🧤", L("If the AI says it's safe, pick it up with gloves or a bag over your hand.", "إذا قال الذكاء الاصطناعي إنها آمنة، التقطها بقفازات أو بكيس على يدك.")],
+             ["🗑️", L("Walk to any bin (the app shows the nearest one) and throw it in.", "امشِ إلى أي حاوية (التطبيق يريك الأقرب) وارمها فيها.")],
+             ["📷", L("Take a photo at the bin. The AI checks it's the same trash, and the points are added.", "التقط صورة عند الحاوية. يتحقق الذكاء الاصطناعي أنها نفس النفايات وتُضاف النقاط.")]];
+  }
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox" style="text-align:start"><h2 style="margin:0 0 10px">${title}</h2>
+    <ol class="howsteps">${steps.map(([ic, t]) => `<li><span class="si">${ic}</span><span>${t}</span></li>`).join("")}</ol>
+    ${cheap ? `<p class="next">🎁 ${L(`Points add up: ${cheap.cost} points = ${esc(cheap.title)} at ${esc(cheap.shop)}.`, `النقاط تتجمع: ${cheap.cost} نقطة = ${esc(cheap.title)} في ${esc(cheap.shop)}.`)}</p>` : ""}
+    <p class="muted" style="font-size:13px">${L("Same day only, up to 150 points a day.", "في نفس اليوم فقط، وحتى 150 نقطة يومياً.")}</p>
+    <button class="btn coral" onclick="document.getElementById('locask').remove();userGo('home');startPhoto()">📷 ${L("Start now: take a photo", "ابدأ الآن: التقط صورة")}</button>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Close", "إغلاق")}</button></div>`;
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d);
 }
 async function drawShopMap(shops) {
   const el = document.getElementById("shopmap"); if (!el || !shops.length) return;
@@ -1050,6 +1120,36 @@ async function redeem(id) {
   try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("🎟️ " + r.code, 5000); showRewards(); }
   catch (e) { toast(errText(e.message)); }
 }
+
+// ----- account: keeps points, vouchers and reports on any phone (no email or phone number needed) -----
+let accMode = "signup";
+function accountCard(H) {
+  if (H.account) return `<div class="card acc"><div class="accrow"><div class="avatar">${esc(H.account.slice(0, 1).toUpperCase())}</div>
+      <div style="flex:1"><b>@${esc(H.account)}</b><br><span class="muted">${H.demoUser ? L("Demo account: try everything, vouchers can't be used.", "حساب تجريبي: جرّب كل شيء، القسائم لا تُستخدم.") : L("Your points and vouchers are saved to this account.", "نقاطك وقسائمك محفوظة في هذا الحساب.")}</span></div></div>
+      <button class="btn ghost" onclick="signOut()">${L("Sign out", "تسجيل الخروج")}</button></div>`;
+  const up = accMode === "signup";
+  return `<div class="card acc"><h3>👥 ${up ? L("Save your points", "احفظ نقاطك") : L("Sign in", "تسجيل الدخول")}</h3>
+    <p>${up ? L("Create an account to keep your points and vouchers if you change phone. No email or phone number needed.", "أنشئ حساباً لتحتفظ بنقاطك وقسائمك إذا غيّرت هاتفك. لا حاجة لبريد أو رقم هاتف.") : L("Sign in to get your points back on this phone.", "سجّل الدخول لاسترجاع نقاطك على هذا الهاتف.")}</p>
+    <label for="accUser">${L("Username", "اسم المستخدم")}</label><input id="accUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L("e.g. sara_dhafra", "مثال: sara_dhafra")}">
+    <label for="accPass">${L("Password (6+ letters)", "كلمة المرور (6 أحرف أو أكثر)")}</label><input id="accPass" type="password" autocomplete="${up ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')accGo()">
+    <p class="muted" id="accErr" style="color:var(--red)"></p>
+    <button class="btn coral" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showMine()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button>
+    <div class="demoacc"><span>🎮 ${L("Demo account", "حساب تجريبي")}: <b>demo</b> / <b>demo2026</b></span><button class="btn small teal" onclick="demoSignIn()">${L("Try it", "جرّب")}</button></div></div>`;
+}
+async function accGo() {
+  const user = $("#accUser").value.trim(), pass = $("#accPass").value;
+  try {
+    const r = accMode === "signup" ? await api("u.signup", { user, pass }, await userToken()) : await api("u.signin", { user, pass });
+    U.token = r.token; store.set("smb_u", r.token); toast("✅ " + (accMode === "signup" ? L("Account created", "تم إنشاء الحساب") : L("Signed in", "تم تسجيل الدخول")));
+    await loadHome(); showMine();
+  } catch (e) { $("#accErr").textContent = errText(e.message); }
+}
+async function demoSignIn() { accMode = "signin"; showMine(); setTimeout(() => { $("#accUser").value = "demo"; $("#accPass").value = "demo2026"; accGo(); }, 50); }
+function signOut() {
+  if (!confirm(L("Sign out on this phone? Your points stay safe in your account.", "تسجيل الخروج من هذا الهاتف؟ نقاطك تبقى محفوظة في حسابك."))) return;
+  store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; accMode = "signin"; loadHome(); showMine();
+}
 async function showMine() {
   main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
   await loadHome(); const H = U.home;
@@ -1057,7 +1157,7 @@ async function showMine() {
   const st = { new: ["⏳", "Waiting for a guard", "بانتظار الحارس", "b-high"], accepted: ["🏃", "Guard on the way", "الحارس في الطريق", "b-high"], done: ["✅", "Solved", "تم الحل", "b-done"], rejected: ["🤖", "Stopped by the AI", "أوقفه الذكاء الاصطناعي", "b-review"],
                merged: ["🤝", "Added as witness", "أُضيف كشاهد", "b-ok"], open: ["♻️", "Clean-up started", "بدأ التنظيف", "b-ok"], held: ["🕒", "Being checked", "قيد التحقق", "b-review"], expired: ["⌛", "Time ran out", "انتهى الوقت", "b-review"], cancelled: ["✖️", "Cancelled", "أُلغي", "b-review"] };
   const items = H.reports || [];
-  main.innerHTML = `<div class="card"><h2>🗂️ ${L("My reports", "بلاغاتي")}</h2>
+  main.innerHTML = accountCard(H) + `<div class="card"><h2>🗂️ ${L("My reports", "بلاغاتي")}</h2>
     ${items.length ? items.map(r => { const [ic, en, ar, cls] = st[r.status] || ["•", r.status, r.status, "b-review"]; return `<div class="vrow"><div class="vic">${r.kind === "cleanup" ? "♻️" : CAT_ICON[r.category] || "🚨"}</div>
       <div class="vm"><b>${esc(r.kind === "cleanup" ? L("Clean-up", "تنظيف") : catTitle(r.category, r.title))}</b><span>${ago(r.time)}</span><br><span class="badge ${cls}" style="margin-top:4px">${ic} ${L(en, ar)}</span></div>
       ${r.points ? `<b style="color:var(--teal)">+${r.points} ⭐</b>` : ""}</div>`; }).join("") : `<p class="muted">📷 ${L("Nothing sent yet.", "لم ترسل شيئاً بعد.")}</p>`}
