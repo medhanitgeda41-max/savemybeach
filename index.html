@@ -371,7 +371,9 @@ const ERR = {
   uname: ["Username: 3–20 letters, numbers, _ or . (no spaces).", "اسم المستخدم: 3–20 حرفاً أو رقماً أو _ أو . بدون مسافات."], upass: ["Password must be at least 6 letters.", "كلمة المرور 6 أحرف على الأقل."],
   taken: ["That username is taken. Try another.", "اسم المستخدم مستخدم. جرّب اسماً آخر."], hasacc: ["This phone already has an account.", "هذا الهاتف لديه حساب بالفعل."],
   login: ["Wrong username or password.", "اسم المستخدم أو كلمة المرور غير صحيحة."], locked: ["Too many tries. Wait 15 minutes.", "محاولات كثيرة. انتظر 15 دقيقة."],
-  demouser: ["The demo account can't use real vouchers. Create your own account.", "الحساب التجريبي لا يستخدم قسائم حقيقية. أنشئ حسابك."],
+  toofar: ["This shop is too far to deliver to you. Choose pick-up.", "هذا المتجر بعيد عن التوصيل إليك. اختر الاستلام."], nodelivery: ["This shop doesn't deliver. Choose pick-up.", "هذا المتجر لا يوصّل. اختر الاستلام."],
+  toolate: ["The shop has already accepted it.", "المتجر قبل الطلب بالفعل."], noorder: ["Order not found.", "الطلب غير موجود."], noorderhere: ["This shop doesn't take orders yet.", "هذا المتجر لا يستقبل طلبات بعد."],
+  demouser: ["The demo account can only order from “Demo Beach Café”. Create your own account for real shops.", "الحساب التجريبي يطلب فقط من «Demo Beach Café». أنشئ حسابك للمتاجر الحقيقية."],
   demo: ["Demo photo: take a new camera photo to clean up and earn points.", "صورة تجريبية: التقط صورة جديدة بالكاميرا للتنظيف وكسب النقاط."],
   demooffline: ["Gallery demo photos need internet.", "صور المعرض التجريبية تحتاج إلى إنترنت."],
   badqr: ["That QR code doesn’t match a registered bin. Ask the beach team.", "رمز QR لا يطابق حاوية مسجلة. اسأل فريق الشاطئ."], oldqr: ["The QR scan is too old. Scan the bin again.", "مسح الرمز قديم. امسح الحاوية مرة أخرى."],
@@ -1091,10 +1093,12 @@ async function showRewards() {
   const levels = H.levels || [{ id: "bronze", name: "Bronze", min: 0 }], earned = H.earned || H.points || 0;
   const lv = H.level || levels[0], next = levels.find(l => l.min > earned);
   const lvOk = o => { const need = levels.find(l => l.id === (o.level || "bronze")) || levels[0]; return earned >= need.min; };
-  const offers = H.offers.filter(o => rewardCat === "all" || (o.cat || "other") === rewardCat).sort((a, b) => a.cost - b.cost);
+  const dOf = o => lastLoc && o.lat != null ? distM(lastLoc.lat, lastLoc.lng, o.lat, o.lng) : null;
+  const offers = H.offers.filter(o => rewardCat === "all" || (o.cat || "other") === rewardCat)
+    .sort((a, b) => (dOf(a) ?? 1e9) - (dOf(b) ?? 1e9) || a.cost - b.cost);          // nearest shops first
   const goal = H.offers.filter(o => lvOk(o) && o.cost > H.points).sort((a, b) => a.cost - b.cost)[0];
   const steps = H.pointSteps || [];
-  main.innerHTML = `
+  main.innerHTML = `${ordersCard(H)}
   <div class="card"><div class="pcard" style="cursor:default">${ring(goal ? H.points / goal.cost * 100 : 100, H.points, "⭐ " + L("points", "نقطة"), 116)}
     <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || ""} ${esc(lvName(lv))}</span>
       ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${goal.cost - H.points} ⭐</small></div></div>` : ""}</div></div>
@@ -1104,15 +1108,16 @@ async function showRewards() {
   <div class="card"><h3>🎁 ${L("Vouchers", "القسائم")}</h3>
     <div class="subtabs" style="margin-top:8px">${Object.entries(CATS).map(([k, [i, en, ar]]) => `<button class="${rewardCat === k ? "on" : ""}" style="${rewardCat === k ? "" : "background:var(--light)"}" onclick="rewardCat='${k}';showRewards()">${i} ${L(en, ar)}</button>`).join("")}</div>
     ${offers.length ? offers.map(o => { const unlocked = lvOk(o), can = unlocked && H.points >= o.cost; return `<div class="vrow"><div class="vic">${catIcon(o.cat)}</div><div class="vm"><b>${esc(o.title)}</b>
-      <span>🏪 ${esc(o.shop)} · ⭐ ${o.cost}${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""}` : ""}${!unlocked ? " · 🔒" : !can ? ` · ${o.cost - H.points} ⭐ ${L("to go", "متبقية")}` : ""}</span>
+      <span>🏪 ${esc(o.shop)}${dOf(o) != null ? ` · 📍 ${dOf(o) < 1500 ? L("At this beach", "على هذا الشاطئ") : fmtDist(dOf(o))}` : ""} · ⭐ ${o.cost}${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""}` : ""}${!unlocked ? " · 🔒" : !can ? ` · ${o.cost - H.points} ⭐ ${L("to go", "متبقية")}` : ""}</span>
       ${o.lat != null ? `<br><a href="#" onclick="focusShop('${esc(o.id)}');return false" style="color:var(--teal);font-size:13px;font-weight:700">📍 ${L("Map", "الخريطة")}</a>` : ""}</div>
-      <button class="btn small ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="redeem('${esc(o.id)}')">${can ? "🎟️" : "🔒"}</button></div>`; }).join("") : `<p class="muted">🏪 ${L("No vouchers here yet.", "لا توجد قسائم هنا بعد.")}</p>`}
+      <button class="btn small ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="${o.sid ? "orderSheet" : "redeem"}('${esc(o.id)}')">${can ? (o.sid ? "🛍️" : "🎟️") : "🔒"}</button></div>`; }).join("") : `<p class="muted">🏪 ${L("No vouchers here yet.", "لا توجد قسائم هنا بعد.")}</p>`}
   </div>
   ${H.offers.some(o => o.lat != null) ? `<div class="card"><h3>🗺️ ${L("Shops", "المتاجر")}</h3><div id="shopmap" style="height:260px;border-radius:14px;overflow:hidden;margin-top:8px"></div></div>` : ""}
   ${H.codes.length ? `<div class="card"><h3>🎟️ ${L("My codes", "رموزي")}</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> · 🏪 ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">📅 ${new Date(c.until).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB")}</span></div>`).join("")}</div>` : ""}
   ${earnCard(H)}
   ${H.history.length ? `<div class="card"><h3>🕒 ${L("History", "السجل")}</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:end;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
   drawShopMap(H.offers.filter(o => o.lat != null));
+  clearTimeout(orderPoll); if ((H.orders || []).some(o => ORDER_OPEN.includes(o.status))) orderPoll = setTimeout(() => { if (U.tab === "rewards" && !document.getElementById("locask")) showRewards(); }, 15000);
 }
 
 // ----- "How to earn": clear, tappable ways to earn points -----
@@ -1178,6 +1183,48 @@ async function drawShopMap(shops) {
   pts.length > 1 ? shopMap.fitBounds(pts, { padding: [30, 30], maxZoom: 15 }) : shopMap.setView(pts[0], 14);
 }
 function focusShop(id) { const m = shopMarkers[id], el = document.getElementById("shopmap"); if (!m || !shopMap) return; el.scrollIntoView({ behavior: "smooth", block: "center" }); shopMap.setView(m.getLatLng(), 16); m.openPopup(); }
+
+// ----- orders: like a delivery app. Points pay the discount, the visitor pays the rest to the shop -----
+const ORDER_OPEN = ["new", "accepted", "onway", "ready"];
+const OSTAT = { new: ["⏳", "Sent to the shop", "أُرسل إلى المتجر"], accepted: ["✅", "The shop is preparing it", "المتجر يحضّره"], onway: ["🛵", "On the way to you", "في الطريق إليك"],
+  ready: ["🛍️", "Ready: go and collect it", "جاهز: اذهب واستلمه"], done: ["🎉", "Done", "تم"], rejected: ["↩️", "The shop couldn't do it: points returned", "لم يستطع المتجر: أُعيدت النقاط"], cancelled: ["↩️", "Cancelled: points returned", "أُلغي: أُعيدت النقاط"] };
+let orderPoll = 0;
+function ordersCard(H) {
+  const list = (H.orders || []).filter(o => ORDER_OPEN.includes(o.status) || Date.now() - o.time < 6 * 3600e3);
+  if (!list.length) return "";
+  return `<div class="card"><h3>🛍️ ${L("My orders", "طلباتي")}</h3>${list.map(o => { const [ic, en, ar] = OSTAT[o.status] || OSTAT.new, open = ORDER_OPEN.includes(o.status);
+    return `<div class="list-item"><b>${esc(o.title)}</b> · 🏪 ${esc(o.shop)}<br><span class="muted">${o.mode === "deliver" ? "🛵 " + L("Delivery to your spot", "توصيل إلى مكانك") : "🚶 " + L("Pick-up at the shop", "استلام من المتجر")}</span>
+      <p style="margin:6px 0"><b>${ic} ${L(en, ar)}</b></p>
+      ${open ? `<div class="code">${esc(o.code)}</div><span class="muted">${L("Show this code when you get your order, and pay the rest of the price.", "أظهر هذا الرمز عند استلام طلبك وادفع باقي السعر.")}</span>` : ""}
+      ${o.status === "new" ? `<br><button class="btn ghost small" onclick="cancelOrder('${esc(o.id)}')">✖ ${L("Cancel", "إلغاء")}</button>` : ""}</div>`; }).join("")}</div>`;
+}
+function orderSheet(id) {
+  const o = (U.home.offers || []).find(x => x.id === id); if (!o) return;
+  const far = lastLoc && o.lat != null ? distM(lastLoc.lat, lastLoc.lng, o.lat, o.lng) : null;
+  const d = document.createElement("div"); d.id = "locask";
+  d.innerHTML = `<div class="locbox" style="text-align:start"><h2 style="margin:0 0 4px">${catIcon(o.cat)} ${esc(o.title)}</h2>
+    <p class="muted">🏪 ${esc(o.shop)}${far != null ? " · 📍 " + fmtDist(far) : ""} · ⭐ ${o.cost}</p>
+    <button class="btn teal" id="mDel" onclick="pickMode('deliver')">🛵 ${L("Deliver to my spot on the beach", "وصّل إلى مكاني على الشاطئ")}</button>
+    <button class="btn ghost" id="mPick" onclick="pickMode('pickup')">🚶 ${L("I'll pick it up at the shop", "سأستلمه من المتجر")}</button>
+    <div id="spotBox"><label for="spot">${L("Where are you? (helps the driver)", "أين أنت؟ (يساعد السائق)")}</label>
+      <input id="spot" maxlength="80" placeholder="${L("e.g. blue umbrella near the lifeguard tower", "مثال: مظلة زرقاء قرب برج المنقذ")}"></div>
+    <p class="muted" style="font-size:13px">⭐ ${L("Your points pay for the discount. You pay the rest to the shop when you get it.", "نقاطك تدفع الخصم. وتدفع الباقي للمتجر عند الاستلام.")}</p>
+    <button class="btn coral" onclick="placeOrder('${esc(o.id)}')">🛍️ ${L("Order now", "اطلب الآن")}</button>
+    <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Close", "إغلاق")}</button></div>`;
+  d.onclick = e => { if (e.target === d) d.remove(); };
+  document.body.appendChild(d); pickMode(far != null && far > 10000 ? "pickup" : "deliver");
+}
+let orderMode = "deliver";
+function pickMode(m) { orderMode = m; $("#mDel").className = "btn " + (m === "deliver" ? "teal" : "ghost"); $("#mPick").className = "btn " + (m === "pickup" ? "teal" : "ghost"); $("#spotBox").classList.toggle("hidden", m !== "deliver"); }
+async function placeOrder(id) {
+  let loc = {};
+  if (orderMode === "deliver") { try { const p = await getLocation(); loc = { lat: p.lat, lng: p.lng }; } catch { return toast(errText("location")); } }
+  try {
+    const r = await api("order.create", { offer: id, mode: orderMode, ...loc, spot: orderMode === "deliver" ? $("#spot").value : "" }, await userToken());
+    document.getElementById("locask")?.remove(); toast("🛍️ " + L("Order sent! Code ", "تم إرسال الطلب! الرمز ") + r.code, 5000); showRewards();
+  } catch (e) { toast(errText(e.message), 4000); }
+}
+async function cancelOrder(id) { try { await api("order.cancel", { id }, await userToken()); toast("↩️ ⭐"); showRewards(); } catch (e) { toast(errText(e.message)); } }
 async function redeem(id) {
   if (!confirm(L("Use your points for this discount?", "هل تريد استخدام نقاطك لهذا الخصم؟"))) return;
   try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("🎟️ " + r.code, 5000); showRewards(); }
