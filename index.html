@@ -163,6 +163,13 @@ html[dir=rtl] .ring > svg{transform:rotate(-90deg) scaleY(-1)}
 .flow div.ok{color:var(--teal)} .flow div.on{color:var(--dark)} .flow em{font-style:normal;color:#9DB3B8;font-size:18px}
 details.info{margin-top:10px;background:var(--light);border-radius:14px;padding:10px 14px}
 details.info summary{cursor:pointer;font-weight:700;color:var(--body);font-size:14px;list-style:none} details.info summary::-webkit-details-marker{display:none}
+#catBar button{background:var(--light)} #catBar button.on{background:var(--dark);color:#fff}
+.vcard{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-top:1px solid #E5EFEE} .vcard:first-child{border-top:0}
+.vtitle{display:flex;align-items:center;gap:10px} .vtitle b{font-size:17px;color:var(--dark)} .vtitle .vic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:#EEF4F2;flex:none}
+.vline{font-size:14px;color:var(--body)} .vline b{color:var(--dark)}
+.vlink{display:block;padding:10px 12px;border:1px solid #DCE7E5;border-radius:12px;color:var(--teal);font-weight:700;text-decoration:none;font-size:14px}
+.vmap{height:140px;border-radius:12px;overflow:hidden;background:#E8EFEE}
+.vcard .btn{margin-top:4px}
 .vrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid #E5EFEE} .vrow:first-of-type{border-top:0}
 .vrow .vic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--light);flex:none}
 .vrow .vm{flex:1;min-width:0} .vrow .vm b{display:block;font-size:15px} .vrow .vm span{font-size:13px;color:var(--body)}
@@ -1095,9 +1102,6 @@ async function showRewards() {
   const levels = H.levels || [{ id: "bronze", name: "Bronze", min: 0 }], earned = H.earned || H.points || 0;
   const lv = H.level || levels[0], next = levels.find(l => l.min > earned);
   const lvOk = o => { const need = levels.find(l => l.id === (o.level || "bronze")) || levels[0]; return earned >= need.min; };
-  const dOf = o => lastLoc && o.lat != null ? distM(lastLoc.lat, lastLoc.lng, o.lat, o.lng) : null;
-  const offers = H.offers.filter(o => rewardCat === "all" || (o.cat || "other") === rewardCat)
-    .sort((a, b) => (dOf(a) ?? 1e9) - (dOf(b) ?? 1e9) || a.cost - b.cost);          // nearest shops first
   const goal = H.offers.filter(o => lvOk(o) && o.cost > H.points).sort((a, b) => a.cost - b.cost)[0];
   const steps = H.pointSteps || [];
   main.innerHTML = `${ordersCard(H)}
@@ -1108,17 +1112,14 @@ async function showRewards() {
     ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div>` : ""}
   </div>
   <div class="card"><h3>🎁 ${L("Vouchers", "القسائم")}</h3>
-    <div class="subtabs" style="margin-top:8px">${Object.entries(CATS).map(([k, [i, en, ar]]) => `<button class="${rewardCat === k ? "on" : ""}" style="${rewardCat === k ? "" : "background:var(--light)"}" onclick="rewardCat='${k}';showRewards()">${i} ${L(en, ar)}</button>`).join("")}</div>
-    ${offers.length ? offers.map(o => { const unlocked = lvOk(o), can = unlocked && H.points >= o.cost; return `<div class="vrow"><div class="vic">${catIcon(o.cat)}</div><div class="vm"><b>${esc(o.title)}</b>
-      <span>🏪 ${esc(o.shop)}${dOf(o) != null ? ` · 📍 ${dOf(o) < 1500 ? L("At this beach", "على هذا الشاطئ") : fmtDist(dOf(o))}` : ""} · ⭐ ${o.cost}${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""}` : ""}${!unlocked ? " · 🔒" : !can ? ` · ${o.cost - H.points} ⭐ ${L("to go", "متبقية")}` : ""}</span>
-      ${o.lat != null ? `<br><a href="#" onclick="focusShop('${esc(o.id)}');return false" style="color:var(--teal);font-size:13px;font-weight:700">📍 ${L("Map", "الخريطة")}</a>` : ""}</div>
-      <button class="btn small ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="${o.sid ? "orderSheet" : "redeem"}('${esc(o.id)}')">${can ? (o.sid ? "🛍️" : "🎟️") : "🔒"}</button></div>`; }).join("") : `<p class="muted">🏪 ${L("No vouchers here yet.", "لا توجد قسائم هنا بعد.")}</p>`}
+    <div class="subtabs" id="catBar" style="margin-top:8px">${Object.entries(CATS).map(([k, [i, en, ar]]) => `<button data-cat="${k}" class="${rewardCat === k ? "on" : ""}" onclick="setCat('${k}')">${i} ${L(en, ar)}</button>`).join("")}</div>
+    <div id="vlist"></div>
   </div>
-  ${H.offers.some(o => o.lat != null) ? `<div class="card"><h3>🗺️ ${L("Shops", "المتاجر")}</h3><div id="shopmap" style="height:260px;border-radius:14px;overflow:hidden;margin-top:8px"></div></div>` : ""}
   ${H.codes.length ? `<div class="card"><h3>🎟️ ${L("My codes", "رموزي")}</h3>${H.codes.map(c => `<div class="list-item"><b>${esc(c.title)}</b> · 🏪 ${esc(c.shop)}<div class="code">${esc(c.code)}</div><span class="muted">📅 ${new Date(c.until).toLocaleDateString(LANG === "ar" ? "ar-AE" : "en-GB")}</span></div>`).join("")}</div>` : ""}
   ${earnCard(H)}
   ${H.history.length ? `<div class="card"><h3>🕒 ${L("History", "السجل")}</h3>${H.history.map(h => `<div class="list-item row"><span style="flex:3">${esc(h.why)}<br><span class="muted">${ago(h.time)}</span></span><b style="flex:1;text-align:end;color:${h.pts < 0 ? "var(--body)" : "var(--teal)"}">${h.pts > 0 ? "+" : ""}${h.pts}</b></div>`).join("")}</div>` : ""}`;
-  drawShopMap(H.offers.filter(o => o.lat != null));
+  const bar = $("#catBar"); if (bar) bar.scrollLeft = catScroll;          // keep the category bar where it was
+  drawVouchers();
   clearTimeout(orderPoll); if ((H.orders || []).some(o => ORDER_OPEN.includes(o.status))) orderPoll = setTimeout(() => { if (U.tab === "rewards" && !document.getElementById("locask")) showRewards(); }, 15000);
 }
 
@@ -1170,6 +1171,51 @@ function showEarn(i) {
     <button class="btn ghost" onclick="document.getElementById('locask').remove()">${L("Close", "إغلاق")}</button></div>`;
   d.onclick = e => { if (e.target === d) d.remove(); };
   document.body.appendChild(d);
+}
+
+// ----- vouchers: one vertical card each, with the shop's links and a small map -----
+let catScroll = 0, vMaps = [];
+function setCat(k) {                         // change category without redrawing the page: the bar stays where you scrolled it
+  rewardCat = k; const bar = $("#catBar"); catScroll = bar ? bar.scrollLeft : 0;
+  document.querySelectorAll("#catBar button").forEach(b => b.classList.toggle("on", b.dataset.cat === k));
+  drawVouchers();
+}
+function drawVouchers() {
+  const box = $("#vlist"), H = U.home; if (!box || !H) return;
+  const levels = H.levels || [{ id: "bronze", name: "Bronze", min: 0 }], earned = H.earned || H.points || 0;
+  const lvOk = o => { const need = levels.find(l => l.id === (o.level || "bronze")) || levels[0]; return earned >= need.min; };
+  const dOf = o => lastLoc && o.lat != null ? distM(lastLoc.lat, lastLoc.lng, o.lat, o.lng) : null;
+  const list = H.offers.filter(o => rewardCat === "all" || (o.cat || "other") === rewardCat)
+    .sort((a, b) => (dOf(a) ?? 1e9) - (dOf(b) ?? 1e9) || a.cost - b.cost);          // nearest shops first
+  vMaps.forEach(m => { try { m.remove(); } catch {} }); vMaps = [];
+  box.innerHTML = list.length ? list.map(o => {
+    const ok = lvOk(o), can = ok && H.points >= o.cost, d = dOf(o);
+    const waText = encodeURIComponent(L(`Hi! I'd like to order: ${o.title} (Save My Beach)`, `مرحباً! أريد أن أطلب: ${o.title} (أنقذ شاطئي)`));
+    return `<div class="vcard">
+      <div class="vtitle"><span class="vic">${catIcon(o.cat)}</span><b>${esc(o.title)}</b></div>
+      <div class="vline">🏪 ${esc(o.shop)}</div>
+      ${d != null ? `<div class="vline">📍 ${d < 1500 ? L("At this beach", "على هذا الشاطئ") : fmtDist(d) + " " + L("away", "منك")}</div>` : ""}
+      <div class="vline">⭐ ${L("Points needed", "النقاط المطلوبة")}: <b>${o.cost}</b>${o.level && o.level !== "bronze" ? ` · ${LEVEL_ICON[o.level] || ""}` : ""}</div>
+      <div class="vline">🎒 ${L("Points you have", "نقاطك")}: <b>${H.points}</b>${!ok ? " · 🔒 " + L("higher level needed", "يحتاج مستوى أعلى") : !can ? ` · ${o.cost - H.points} ${L("more to go", "متبقية")}` : " · ✅"}</div>
+      ${o.wa ? `<a class="vlink" href="https://wa.me/${esc(o.wa)}?text=${waText}" target="_blank" rel="noopener">💬 ${L("Order on WhatsApp", "اطلب عبر واتساب")}</a>` : ""}
+      ${o.web ? `<a class="vlink" href="${esc(o.web)}" target="_blank" rel="noopener">🌐 ${L("Website", "الموقع الإلكتروني")}</a>` : ""}
+      ${o.lat != null ? `<div class="vmap" data-lat="${o.lat}" data-lng="${o.lng}"></div><a class="vlink" href="${mapsLink(o.lat, o.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Directions", "الاتجاهات")}</a>` : ""}
+      <button class="btn ${can ? "coral" : "ghost"}" ${can ? "" : "disabled"} onclick="${o.sid ? "orderSheet" : "redeem"}('${esc(o.id)}')">${can ? (o.sid ? "🛍️ " + L("Order with points", "اطلب بالنقاط") : "🎟️ " + L("Get my code", "احصل على الرمز")) : "🔒 " + L("Not enough points yet", "لا تكفي النقاط بعد")}</button>
+    </div>`; }).join("") : `<p class="muted">🏪 ${L("No vouchers here yet.", "لا توجد قسائم هنا بعد.")}</p>`;
+  drawVoucherMaps();
+}
+async function drawVoucherMaps() {
+  const els = [...document.querySelectorAll("#vlist .vmap")]; if (!els.length) return;
+  try { await loadLeaflet(); } catch { els.forEach(el => el.remove()); return; }
+  const make = el => { if (el.dataset.on) return; el.dataset.on = 1;
+    const p = [+el.dataset.lat, +el.dataset.lng];
+    const m = window.L.map(el, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, attributionControl: false }).setView(p, 15);
+    window.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19 }).addTo(m);
+    window.L.circleMarker(p, { radius: 9, color: "#fff", weight: 3, fillColor: "#B8372B", fillOpacity: 1 }).addTo(m);
+    if (lastLoc) window.L.circleMarker([lastLoc.lat, lastLoc.lng], { radius: 6, color: "#fff", weight: 2, fillColor: "#1E6E6E", fillOpacity: 1 }).addTo(m);
+    vMaps.push(m); };
+  if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { make(e.target); io.unobserve(e.target); } }), { rootMargin: "200px" }); els.forEach(el => io.observe(el)); }
+  else els.forEach(make);
 }
 async function drawShopMap(shops) {
   const el = document.getElementById("shopmap"); if (!el || !shops.length) return;
