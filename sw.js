@@ -1,5 +1,5 @@
 // Save My Beach - offline support. The app and the AI model are saved on the phone.
-const CACHE = "smb-v34";
+const CACHE = "smb-v35";
 const FILES = ["./", "index.html", "manifest.webmanifest", "tf.min.js", "model/model.json", "model/metadata.json", "model/group1-shard1of1.bin",
   "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

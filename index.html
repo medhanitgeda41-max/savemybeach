@@ -952,7 +952,8 @@ function showCollect() {
   <div class="card">
     <div class="qrrow"><button class="btn ghost" id="qrBtn" onclick="scanBinQr()">🔳 ${L("Scan the bin’s QR code", "امسح رمز QR على الحاوية")}</button>
       <p class="muted" id="qrHint">${qrFresh() ? "✅ " + L("Bin QR scanned: +2 bonus points", "تم مسح رمز الحاوية: +2 نقطة إضافية") : L("If the bin has a QR sticker, scan it for +2 points.", "إذا كان على الحاوية ملصق QR امسحه لتحصل على +2 نقطة.")}</p></div>
-    <button class="btn teal" id="binBtn" onclick="finishCollect()" disabled>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
+    ${isDemoUser() ? `<p class="muted">🎮 ${L("Demo account: you can finish anywhere, with any photo.", "حساب تجريبي: يمكنك الإنهاء من أي مكان وبأي صورة.")}</p>` : ""}
+    <button class="btn teal" id="binBtn" onclick="finishCollect()" ${isDemoUser() ? "" : "disabled"}>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
     <p class="muted" id="binHint">🔒 ${L("Unlocks at a bin", "يُفتح عند الحاوية")}</p>
     <button class="btn ghost" onclick="cancelCollect()">${L("Cancel", "إلغاء")}</button>
   </div>`;
@@ -975,7 +976,7 @@ function showCollect() {
     const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
     const at = d <= (qrFresh() ? 60 : 35) + Math.min(here.acc || 0, 40), weak = (here.acc || 0) > 60;
     const qh = $("#qrHint"); if (qh && !qrFresh() && nb.qr && d < 80) qh.textContent = "🔳 " + L("This bin has a QR sticker: scan it for +2 points.", "على هذه الحاوية ملصق QR: امسحه لتحصل على +2 نقطة.");
-    $("#binBtn").disabled = !at || weak || left <= 0;
+    $("#binBtn").disabled = isDemoUser() ? left <= 0 : (!at || weak || left <= 0);
     $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
     if (navigator.onLine) refreshBins(here);
   };
@@ -1035,14 +1036,15 @@ async function qrFromPhoto(inp) {
     if (code) { closeQr(); gotBinQr(code); } else $("#qrMsg").textContent = L("No bin QR found in that photo. Try closer.", "لم يُعثر على رمز الحاوية في الصورة. اقترب أكثر.");
   } catch { $("#qrMsg").textContent = errText("photo"); }
 }
+const isDemoUser = () => !!(U.home && U.home.demoUser);
 async function finishCollect() {
   const C = U.collect; if (!C || busy) return;
-  let file; try { file = await pickPhoto(); } catch { return; }
+  let file; try { file = await pickPhoto(isDemoUser()); } catch { return; }
   busy = true; stopWatch();
   main.innerHTML = `<div class="card hero"><div class="spin"></div><h2>🤖 ${L("Same trash?", "نفس النفايات؟")}</h2></div>`;
   try {
     const p = prepare(await fileToImage(file));
-    const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), getLocation(), photoTime(file)]);
+    const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), isDemoUser() ? getLocation(5000).catch(() => ({})) : getLocation(), photoTime(file)]);
     const sim = similarity(C.emb, await phoneFeatures(p.model));
     const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now(), ...(qrFresh() ? { qr: binQr.code, qrAt: binQr.at } : {}) };
     if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
@@ -1054,7 +1056,7 @@ async function finishCollect() {
       main.innerHTML = `${un ? `<div class="card hero" style="border:3px solid var(--coral)"><div class="big">🎁</div><h2>${L("Discount unlocked!", "تم فتح خصم!")}</h2>
           <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
           ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
-          <button class="btn coral" onclick="redeem('${esc(un.id)}')">🎟️ ${L("Get my code", "احصل على الرمز")}</button></div>` : ""}
+          <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
         <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.qr ? `<p>🔳 ${L("Includes +2 for scanning the bin’s QR code", "يشمل +2 لمسح رمز الحاوية")}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 ${L("Rewards", "المكافآت")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
