@@ -443,7 +443,26 @@ function getLocation(timeout = 12000) {
       { enableHighAccuracy: true, timeout, maximumAge: 15000 });
   });
 }
+// iPhone: the first time, offer "Open in Safari" (app browsers and some iPhone browsers block the location)
+const IOS_ASK = () => SHOW_SAFARI && store.get("smb_ios_ok") !== "1";
+function iosSafariFirst() {
+  return new Promise(done => {
+    const d = document.createElement("div"); d.id = "locask";
+    d.innerHTML = `<div class="locbox"><div class="big">📱</div><h2>${L("Using an iPhone?", "تستخدم آيفون؟")}</h2>
+      <p>${L("Please open this page in Safari. Safari can share your location in one tap, so the guard knows where to go.", "افتح هذه الصفحة في Safari. يشارك Safari موقعك بلمسة واحدة حتى يعرف الحارس أين يذهب.")}</p>
+      <button class="btn coral" onclick="openSafari()">🧭 ${L("Open in Safari", "افتح في Safari")}</button>
+      <button class="btn ghost" onclick="copyLink(this)">🔗 ${L("Copy link (paste it in Safari)", "انسخ الرابط (الصقه في Safari)")}</button>
+      <button class="btn ghost" id="iosok">${L("Continue here", "تابع هنا")}</button></div>`;
+    document.body.appendChild(d);
+    d.querySelector("#iosok").onclick = () => { store.set("smb_ios_ok", "1"); d.remove(); done(); };
+  });
+}
 async function askLocationAtStart() {
+  if (IOS_ASK()) await iosSafariFirst();
+  else if (IN_APP && !IS_IOS && store.get("smb_app_ok") !== "1") {      // Instagram, WhatsApp, TikTok... on Android: open in Chrome first
+    showOpenBrowser(L("Please open this page in Chrome. Chrome can share your location in one tap, so the guard knows where to go.", "افتح هذه الصفحة في Chrome. يشارك Chrome موقعك بلمسة واحدة حتى يعرف الحارس أين يذهب."));
+    store.set("smb_app_ok", "1");
+  }
   // every browser first tries to get the location itself (Safari, Chrome, Edge, Firefox, app browsers…)
   if (!navigator.geolocation) { showOpenBrowser(L("This browser can't share your location.", "هذا المتصفح لا يشارك الموقع.")); return; }
   try { if (navigator.permissions) { const p = await navigator.permissions.query({ name: "geolocation" });
@@ -459,7 +478,7 @@ function showLocAsk() {
     <p>${L("So the beach guard knows where to go.", "حتى يعرف حارس الشاطئ أين يذهب.")}</p>
     <button class="btn coral" id="locyes">📍 ${L("Allow location", "اسمح بالموقع")}</button>
     <p class="muted" id="lochelp" style="font-size:13px"></p>
-    ${IN_APP || SHOW_SAFARI ? openButtons(false) : ""}
+    ${IN_APP || SHOW_SAFARI ? openButtons(false) : IS_IOS && !navigator.standalone ? `<p class="muted" style="font-size:13px">📱 ${L("On iPhone, location works best in Safari.", "على الآيفون يعمل الموقع أفضل في Safari.")}</p><button class="btn ghost" onclick="openSafari()">🧭 ${L("Open in Safari", "افتح في Safari")}</button>` : ""}
     <button class="btn ghost" id="locno">${L("Not now", "ليس الآن")}</button></div>`;
   document.body.appendChild(d);
   d.querySelector("#locno").onclick = () => d.remove();
@@ -624,12 +643,12 @@ function showHome() {
   const q = queue.get().length;
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
     <small class="credit">${L("Delma Island", "جزيرة دلما")}</small>
-    <h2>${L("Keep Al Dhafra's beaches clean and safe", "حافظ على شواطئ الظفرة نظيفة وآمنة")}</h2>
-    <p>${L("Take one photo. The AI checks it and tells you what to do.", "التقط صورة واحدة. الذكاء الاصطناعي يفحصها ويخبرك ماذا تفعل.")}</p>
+    <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
+    <p>${L("1. Take a photo of the trash  2. Put it in a bin  3. Earn points for discounts", "1. صوّر النفايات  2. ضعها في الحاوية  3. اكسب نقاطاً للخصومات")}</p>
     <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
     <button class="btn gal" onclick="startPhoto(true)">🖼️ ${L("Use a photo from the gallery (demo)", "استخدم صورة من المعرض (تجريبي)")}</button>
   </section>
-  ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : ""}
+  ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
   <div id="locbar" class="card hidden" style="border-inline-start:4px solid var(--red);cursor:pointer" onclick="showLocAsk()"><b>📍 ${L("Tap to allow location", "اضغط للسماح بالموقع")}</b></div>
   ${!navigator.onLine ? `<div class="card" style="border-inline-start:4px solid var(--amber)"><b>📴 ${L("Offline: photos are still checked on your phone", "بدون إنترنت: يتم فحص الصور على هاتفك")}</b></div>` : ""}
   ${q ? `<div class="card" style="border-inline-start:4px solid var(--teal)"><b>📨 ${q} ${L("saved, sending when online", "محفوظ، يُرسل عند الاتصال")}</b></div>` : ""}
@@ -665,6 +684,22 @@ function ring(pct, big, small, size = 104) {
     <defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E6E6E"/><stop offset="1" stop-color="#5FB3A1"/></linearGradient></defs></svg>
     <div class="in"><div><b>${big}</b><small>${small}</small></div></div></div>`;
 }
+// "You have 10 points. 10 more points to get: 50% off a drink" - one simple line everyone understands
+function nextGoal(points) {
+  const offers = ((U.home && U.home.offers) || []).filter(o => o && o.cost > 0).sort((x, y) => x.cost - y.cost);
+  const goal = offers.find(o => o.cost > points), ready = offers.filter(o => o.cost <= points).pop();
+  return { goal, ready, more: goal ? goal.cost - points : 0 };
+}
+function progressLine(points, trash) {
+  const g = nextGoal(points);
+  const tr = trash ? L(`You collected <b>${trash} piece${trash > 1 ? "s" : ""} of trash</b>. `, `جمعت <b>${trash} قطعة نفايات</b>. `) : "";
+  return tr + progressCore(points, g);
+}
+function progressCore(points, g) {
+  if (g.goal) return L(`You have <b>${points} points</b>. <b>${g.more} more points</b> to get: ${esc(g.goal.title)}`, `لديك <b>${points} نقطة</b>. تحتاج <b>${g.more} نقطة</b> أخرى للحصول على: ${esc(g.goal.title)}`);
+  if (g.ready) return L(`You have <b>${points} points</b>. You can get a discount now!`, `لديك <b>${points} نقطة</b>. يمكنك الحصول على خصم الآن!`);
+  return L(`You have <b>${points} points</b>. Keep cleaning to unlock discounts.`, `لديك <b>${points} نقطة</b>. استمر بالتنظيف لفتح الخصومات.`);
+}
 function homeRewards() {
   const el = document.getElementById("homeRewards"); if (!el) return;
   const H = U.home;
@@ -674,7 +709,7 @@ function homeRewards() {
   const goal = (H.offers || []).filter(o => o.cost > H.points).sort((x, y) => x.cost - y.cost)[0];
   const ready = (H.offers || []).some(o => o.cost <= H.points);
   const pct = goal ? Math.round(H.points / goal.cost * 100) : ready ? 100 : 0;
-  el.innerHTML = `<div class="pcard">${ring(pct, H.points, "⭐ " + L("points", "نقطة"))}
+  el.innerHTML = `<p style="margin:0 0 10px;font-size:17px;line-height:1.4">⭐ ${progressLine(H.points || 0, H.trash || 0)}</p><div class="pcard">${ring(pct, H.points, "⭐ " + L("points", "نقطة"))}
     <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || "🥉"} ${esc(lvName(lv))}</span>
       ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${L(`${goal.cost - H.points} more points for this voucher`, `تحتاج ${goal.cost - H.points} نقطة لهذه القسيمة`)}</small></div></div>`
         : `<div class="goal"><div class="gic">${ready ? "🎉" : "🎁"}</div><div><b>${ready ? L("A voucher is ready!", "قسيمة جاهزة!") : L("Vouchers coming soon", "القسائم قريباً")}</b></div></div>`}
@@ -760,7 +795,7 @@ function nearestBins(loc, n = 3) {
 }
 const queue = { get() { try { return JSON.parse(store.get("smb_queue") || "[]"); } catch { return []; } }, set(q) { store.set("smb_queue", JSON.stringify(q.slice(-5))); } };
 // the trained model's own result: hidden until the person taps "Details"
-const modelDetails = phone => phone && phone.label ? `<details class="info"><summary>ⓘ ${L("Details", "التفاصيل")}</summary><p class="muted" style="margin:8px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p></details>` : "";
+const modelDetails = phone => false && phone && phone.label ? `<details class="info"><summary>ⓘ ${L("Details", "التفاصيل")}</summary><p class="muted" style="margin:8px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p></details>` : "";
 let offItem = null;
 function showOffline(item, phone) {
   const d = localDecide(phone); offItem = { ...item, emb: phone.emb || null };
@@ -841,7 +876,8 @@ function sevMeter(n) {
     <div class="sev" role="img" aria-label="${n}/5">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= n ? "on" + n : ""}"></i>`).join("")}</div>`;
 }
 let current = null;
-function analysisDetails(c, phone) {        // why + which AI + our model: only when the person asks
+function analysisDetails(c, phone) {        // hidden for the trial: people see only what to do
+  return "";
   const reasons = c && c.reasons && c.reasons.length ? `<ul class="reasons">${c.reasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
   const who = c && c.ai ? `<p class="muted" style="margin:8px 0 0">🤖 ${c.ai === "groq" ? L("Checked by the vision AI", "فحص بالذكاء الاصطناعي للصور") : L("Checked by our trained model", "فحص بنموذجنا المدرّب")}</p>` : "";
   const mine = phone && phone.label ? `<p class="muted" style="margin:4px 0 0">🧠 ${L("Our trained model", "نموذجنا المدرّب")}: ${esc(labelTxt(phone.label))} (${Math.round((phone.conf || 0) * 100)}%)</p>` : "";
@@ -1060,11 +1096,12 @@ async function finishCollect() {
     catch (e) { if (e.message === "network") return saveDropForLater(C, drop); throw e; }
     if (r.result === "done") {
       const un = (r.unlocked || [])[0];
+      if (un && un.id === "trial50") { endCollect(false); loadHome(); return redeem("trial50", true, r); }
       main.innerHTML = `${un ? `<div class="card hero" style="border:3px solid var(--coral)"><div class="big">🎁</div><h2>${L("Discount unlocked!", "تم فتح خصم!")}</h2>
           <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
           ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
           <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
-        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.qr ? `<p>🔳 ${L("Includes +2 for scanning the bin’s QR code", "يشمل +2 لمسح رمز الحاوية")}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have collected <b>${r.trash} piece${r.trash > 1 ? "s" : ""} of trash</b> so far.`, `جمعت حتى الآن <b>${r.trash} قطعة نفايات</b>.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to get: ${esc(nextGoal(r.total).goal.title)}`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى للحصول على: ${esc(nextGoal(r.total).goal.title)}`) : ""}</p>` : ""}${r.qr ? `<p>🔳 ${L("Includes +2 for scanning the bin’s QR code", "يشمل +2 لمسح رمز الحاوية")}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 ${L("Rewards", "المكافآت")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
       main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("A person will check it", "سيتحقق منه شخص")}</h2><button class="btn" onclick="showHome()">OK</button></div>`;
@@ -1273,10 +1310,23 @@ async function placeOrder(id) {
   } catch (e) { toast(errText(e.message), 4000); }
 }
 async function cancelOrder(id) { try { await api("order.cancel", { id }, await userToken()); toast("↩️ ⭐"); showRewards(); } catch (e) { toast(errText(e.message)); } }
-async function redeem(id) {
-  if (!confirm(L("Use your points for this discount?", "هل تريد استخدام نقاطك لهذا الخصم؟"))) return;
-  try { const r = await api("reward.redeem", { offer: id }, await userToken()); toast("🎟️ " + r.code, 5000); showRewards(); }
-  catch (e) { toast(errText(e.message)); }
+async function redeem(id, auto, done) {
+  if (!auto && !confirm(L("Use your points for this discount?", "هل تريد استخدام نقاطك لهذا الخصم؟"))) return;
+  try { const r = await api("reward.redeem", { offer: id }, await userToken()); showCode(r, done); loadHome(); }
+  catch (e) { toast(errText(e.message)); if (auto) showHome(); }
+}
+function showCode(v, done) {                 // the discount code, big, and where to show it
+  const trial = /poster/i.test(v.shop || "");
+  window.scrollTo(0, 0);
+  main.innerHTML = `<div class="card hero" style="border:3px solid var(--coral)">
+    <div class="big">🎉</div>
+    ${done ? `<p style="font-size:18px;line-height:1.5;margin:0 0 6px">${done.trash ? L(`You collected <b>${done.trash} piece${done.trash > 1 ? "s" : ""} of trash</b>`, `جمعت <b>${done.trash} قطعة نفايات</b>`) + " · " : ""}<b>${done.total} ⭐</b></p>` : ""}
+    <h2>${L("Your discount is ready!", "خصمك جاهز!")}</h2>
+    <p style="font-size:20px;margin:6px 0"><b>${esc(v.title || "")}</b></p>
+    <div style="font-family:ui-monospace,Menlo,monospace;font-size:44px;font-weight:800;letter-spacing:6px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:14px 8px;margin:12px 0">${esc(v.code)}</div>
+    <p style="font-size:18px;line-height:1.5">🏪 ${trial ? L("Show this code at <b>the shop where you saw the Save My Beach poster</b>.", "أظهر هذا الرمز في <b>المحل الذي رأيت فيه ملصق أنقذ شاطئي</b>.") : L(`Show this code at <b>${esc(v.shop)}</b>.`, `أظهر هذا الرمز في <b>${esc(v.shop)}</b>.`)}</p>
+    <p class="muted">${L("Keep this screen open or find the code later in Rewards.", "أبقِ هذه الشاشة مفتوحة أو ستجد الرمز لاحقاً في المكافآت.")}</p>
+    <button class="btn" onclick="showHome()">OK</button></div>`;
 }
 
 // ----- account: keeps points, vouchers and reports on any phone (no email or phone number needed) -----
