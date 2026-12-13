@@ -1338,8 +1338,7 @@ function accountCard(H) {
     <label for="accPass">${L("Password (6+ letters)", "كلمة المرور (6 أحرف أو أكثر)")}</label><input id="accPass" type="password" autocomplete="${up ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')accGo()">
     <p class="muted" id="accErr" style="color:var(--red)"></p>
     <button class="btn coral" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
-    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showMine()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button>
-    <div class="demoacc"><span>🎮 ${L("Demo account", "حساب تجريبي")}: <b>demo</b> / <b>demo2026</b></span><button class="btn small teal" onclick="demoSignIn()">${L("Try it", "جرّب")}</button></div></div>`;
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showMine()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button></div>`;
 }
 async function accGo() {
   const user = $("#accUser").value.trim(), pass = $("#accPass").value, btn = $("#accBtn");
@@ -1351,7 +1350,6 @@ async function accGo() {
     store.set("smb_acc", user.toLowerCase()); await loadHome(); userGo("home");
   } catch (e) { if (btn) btn.disabled = false; $("#accErr").textContent = errText(e.message); }
 }
-async function demoSignIn() { accMode = "signin"; showGate(); setTimeout(() => { $("#accUser").value = "demo"; $("#accPass").value = "demo2026"; accGo(); }, 50); }
 function signOut() {
   if (!confirm(L("Sign out on this phone? Your points stay safe in your account.", "تسجيل الخروج من هذا الهاتف؟ نقاطك تبقى محفوظة في حسابك."))) return;
   store.set("smb_u", null); store.set("smb_acc", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; accMode = "signin"; showGate();
@@ -1385,8 +1383,7 @@ function showGate() {
     <label for="accPass">${L("Password (6+ letters)", "كلمة المرور (6 أحرف أو أكثر)")}</label><input id="accPass" type="password" autocomplete="${up ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')accGo()">
     <p class="muted" id="accErr" style="color:var(--red)"></p>
     <button class="btn coral" id="accBtn" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
-    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showGate()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button>
-    <div class="demoacc"><span>🎮 ${L("Demo account", "حساب تجريبي")}: <b>demo</b> / <b>demo2026</b></span><button class="btn small teal" onclick="demoSignIn()">${L("Try it", "جرّب")}</button></div></div>`;
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showGate()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button></div>`;
 }
 
 // =====================================================================
