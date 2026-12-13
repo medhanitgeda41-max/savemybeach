@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Save My Beach</title>
 <meta name="theme-color" content="#0F3A44">
-<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on Al Dhafra's beaches. · أبلغ عن الحيوانات العالقة والزيت ونظّف الشاطئ واكسب المكافآت.">
+<meta name="description" content="Report trapped animals and oil, clean up plastic and earn rewards on our beaches. · أبلغ عن الحيوانات العالقة والزيت ونظّف الشاطئ واكسب المكافآت.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -292,7 +292,7 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
 
 <header>
   <div class="logo">🐢</div>
-  <h1><span id="hdrName">Save My Beach</span><small id="hdrSub">AL DHAFRA · الظفرة</small></h1>
+  <h1><span id="hdrName">Save My Beach</span><small id="hdrSub"></small></h1>
   <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="Language">ع</button>
   <div class="pill" id="hdrPill" onclick="userGo('rewards')">⭐ 0</div>
 </header>
@@ -343,7 +343,7 @@ function applyLang() {
   document.documentElement.lang = LANG; document.documentElement.dir = LANG === "ar" ? "rtl" : "ltr";
   $("#langBtn").textContent = LANG === "ar" ? "EN" : "ع";
   $("#hdrName").textContent = L("Save My Beach", "أنقذ شاطئي");
-  $("#hdrSub").textContent = L("AL DHAFRA", "منطقة الظفرة");
+  $("#hdrSub").textContent = "";
   document.title = L("Save My Beach", "أنقذ شاطئي");
 }
 function toggleLang() {
@@ -371,7 +371,7 @@ const ERR = {
   oldphoto: ["Take a new photo at the bin, not one from the gallery.", "التقط صورة جديدة عند الحاوية، وليس من المعرض."],
   binlimit: ["You used this bin many times today. Try another bin.", "استخدمت هذه الحاوية كثيراً اليوم. جرّب حاوية أخرى."],
   farbin: ["Not at a bin yet. Walk a little closer.", "لست عند الحاوية بعد. اقترب قليلاً."],
-  late: ["Time is up for today. Start a new clean-up.", "انتهى الوقت لهذا اليوم. ابدأ تنظيفاً جديداً."],
+  late: ["Time is up: a clean-up must be finished within 30 minutes. Start a new one.", "انتهى الوقت: يجب إنهاء التنظيف خلال 30 دقيقة. ابدأ تنظيفاً جديداً."],
   done: ["Already finished.", "تم بالفعل."], nocollect: ["Clean-up not found.", "لم يتم العثور على التنظيف."],
   points: ["Not enough points yet.", "النقاط غير كافية بعد."], level: ["Unlocks at a higher level. Keep cleaning!", "يُفتح في مستوى أعلى. واصل التنظيف!"],
   auth: ["Please open the app again.", "افتح التطبيق مرة أخرى."],
@@ -635,40 +635,32 @@ const ALDHAFRA_BEACHES = [
   { name: ["Delma Island Beach", "شاطئ جزيرة دلما"], lat: 24.4885, lng: 52.2951 },
 ];
 const COAST_PHOTOS = {           // real photos of the Al Dhafra coast (Wikimedia Commons, free licences) - swap in your own any time
-  hero: "https://commons.wikimedia.org/wiki/Special:FilePath/Dalma_beach_sunset.png?width=1400",
+  hero: "images/hero.jpg",                       // small local photo: loads fast
   dhow: "https://commons.wikimedia.org/wiki/Special:FilePath/Dalma-dhow.png?width=1200",
 };
 const PHOTO_CREDITS = [["Dalma beach sunset", "https://commons.wikimedia.org/wiki/File:Dalma_beach_sunset.png"], ["Dalma dhow", "https://commons.wikimedia.org/wiki/File:Dalma-dhow.png"]];
 function showHome() {
   const q = queue.get().length;
   main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
-    <small class="credit">${L("Delma Island", "جزيرة دلما")}</small>
     <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
     <p>${L("1. Take a photo of the trash  2. Put it in a bin  3. Earn points for discounts", "1. صوّر النفايات  2. ضعها في الحاوية  3. اكسب نقاطاً للخصومات")}</p>
     <button class="btn camera" onclick="startPhoto()">📷 ${L("Take a photo", "التقط صورة")}</button>
-    <button class="btn gal" onclick="startPhoto(true)">🖼️ ${L("Use a photo from the gallery (demo)", "استخدم صورة من المعرض (تجريبي)")}</button>
   </section>
   ${SHOW_SAFARI || IN_APP ? `<div class="openbar">${openButtons(true)}</div>` : IS_IOS && !navigator.standalone && locState !== "granted" ? `<div class="openbar"><button class="btn ghost" onclick="openSafari()">📱 ${L("iPhone? Open in Safari", "آيفون؟ افتح في Safari")}</button></div>` : ""}
   <div id="locbar" class="card hidden" style="border-inline-start:4px solid var(--red);cursor:pointer" onclick="showLocAsk()"><b>📍 ${L("Tap to allow location", "اضغط للسماح بالموقع")}</b></div>
   ${!navigator.onLine ? `<div class="card" style="border-inline-start:4px solid var(--amber)"><b>📴 ${L("Offline: photos are still checked on your phone", "بدون إنترنت: يتم فحص الصور على هاتفك")}</b></div>` : ""}
   ${q ? `<div class="card" style="border-inline-start:4px solid var(--teal)"><b>📨 ${q} ${L("saved, sending when online", "محفوظ، يُرسل عند الاتصال")}</b></div>` : ""}
   <div class="how">
-    <div class="danger"><b>🚨 ${L("Dangerous", "خطير")}</b><span>${L("Trapped turtles, oil, nets or drums go straight to the beach guard.", "السلاحف العالقة والزيت والشباك والبراميل تُرسل مباشرة إلى حارس الشاطئ.")}</span></div>
+    <div class="danger"><b>🚨 ${L("Dangerous", "خطير")}</b><span>${L("Endangered marine life, oil, nets or drums go straight to the beach guard.", "الكائنات البحرية المهددة والزيت والشباك والبراميل تُرسل مباشرة إلى حارس الشاطئ.")}</span></div>
     <div class="small"><b>♻️ ${L("Small litter", "نفايات صغيرة")}</b><span>${L("Pick it up, drop it in a bin and earn points for shop discounts.", "التقطها وضعها في الحاوية واكسب نقاطاً لخصومات المتاجر.")}</span></div>
   </div>
   <div class="card" id="homeRewards" onclick="userGo('rewards')"></div>
-  <div class="coast" id="beaches">
-    <div class="ph" style="background-image:url('${COAST_PHOTOS.dhow}')"></div>
-    <h3>${L("Al Dhafra beaches", "شواطئ الظفرة")}</h3>
-    <div class="rows">${ALDHAFRA_BEACHES.map(b => `<a href="https://www.google.com/maps/search/?api=1&query=${b.lat},${b.lng}" target="_blank" rel="noopener"><span>🌊 ${esc(L(b.name[0], b.name[1]))}</span><span>🗺️</span></a>`).join("")}</div>
-  </div>
   <div class="quick">
     <a href="tel:${EAD_PHONE}"><span>📞</span>EAD 800 555</a>
     <a href="tel:999"><span>🚑</span>${L("Emergency 999", "الطوارئ 999")}</a>
     <button onclick="userGo('rewards')"><span>🎁</span>${L("Rewards", "المكافآت")}</button>
   </div>
-  <p class="foot">🔒 ${L("No name needed. Guards never see who reported.", "لا حاجة لاسمك. الحراس لا يرون من أرسل البلاغ.")}
-    <span class="credits" style="display:block">${L("Photos", "الصور")}: ${PHOTO_CREDITS.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(", ")} (Wikimedia Commons)</span></p>`;
+  <p class="foot">🔒 ${L("No name needed. Guards never see who reported.", "لا حاجة لاسمك. الحراس لا يرون من أرسل البلاغ.")}</p>`;
   locBanner(); homeRewards();
 }
 // points card on Home: ring + medal + next voucher
@@ -828,7 +820,7 @@ function showOffline(item, phone) {
 }
 function startOfflineCollect() {
   const it = offItem; if (!it) return;
-  const until = (() => { const H4 = 4 * 3600e3, t = it.time, end = Math.floor((t + H4) / 86400e3) * 86400e3 + 86400e3 - H4; return Math.max(end - 1000, t + 2 * 3600e3); })();
+  const until = it.time + 30 * 60e3;              // 30 minutes to pick up and drop it in a bin
   U.collect = { id: "off_" + it.time, offline: true, pickup: it, bins: nearestBins(it, 3), points: 0, count: 0, start: it.time, until, photo: it.photo, emb: it.emb || null };
   store.set("smb_collect", JSON.stringify(U.collect)); offItem = null; showCollect();
 }
@@ -936,7 +928,7 @@ async function sendAnalysis() {
     const r = await api("submit", { id: C.id, userCount: uc, ...loc }, await userToken());
     current = null;
     if (r.route === "collect") {
-      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, start: Date.now(), until: r.until || Date.now() + 2 * 3600e3, photo: C.photo, emb: C.emb || null };
+      U.collect = { id: r.collectId, bins: r.bins || [], points: r.points, count: C.card.count, items: C.card.items, start: Date.now(), until: r.until || Date.now() + 30 * 60e3, photo: C.photo, emb: C.emb || null };
       store.set("smb_collect", JSON.stringify({ ...U.collect, photo: null }));
       showCollect();
     } else showSent(r, C);
@@ -993,8 +985,6 @@ function showCollect() {
     <p class="timer" id="timer" style="margin-top:12px"></p>
   </div>
   <div class="card">
-    <div class="qrrow"><button class="btn ghost" id="qrBtn" onclick="scanBinQr()">🔳 ${L("Scan the bin’s QR code", "امسح رمز QR على الحاوية")}</button>
-      <p class="muted" id="qrHint">${qrFresh() ? "✅ " + L("Bin QR scanned: +2 bonus points", "تم مسح رمز الحاوية: +2 نقطة إضافية") : L("If the bin has a QR sticker, scan it for +2 points.", "إذا كان على الحاوية ملصق QR امسحه لتحصل على +2 نقطة.")}</p></div>
     ${isDemoUser() ? `<p class="muted">🎮 ${L("Demo account: you can finish anywhere, with any photo.", "حساب تجريبي: يمكنك الإنهاء من أي مكان وبأي صورة.")}</p>` : ""}
     <button class="btn teal" id="binBtn" onclick="finishCollect()" ${isDemoUser() ? "" : "disabled"}>📷 ${L("Photo of the trash in the bin", "صورة النفايات في الحاوية")}</button>
     <p class="muted" id="binHint">🔒 ${L("Unlocks at a bin", "يُفتح عند الحاوية")}</p>
@@ -1007,7 +997,7 @@ function showCollect() {
     const left = until - Date.now();
     const t = $("#timer"); if (!t) return stopWatch();
     const h = Math.floor(left / 3600e3), mnt = Math.floor(left / 60000) % 60;
-    t.textContent = left > 0 ? `⏱ ${h ? h + L(" h ", " س ") : ""}${mnt}${L(" min left", " د متبقية")}` : L("Time is up for today.", "انتهى الوقت لهذا اليوم.");
+    t.textContent = left > 0 ? `⏱ ${h ? h + L(" h ", " س ") : ""}${mnt}${L(" min left", " د متبقية")}` : L("Time is up (30 minutes). Start a new clean-up.", "انتهى الوقت (30 دقيقة). ابدأ تنظيفاً جديداً.");
     if (!here) return;
     const all = [...(C.bins || []), ...((binCache.get() || {}).bins || [])];
     const nb = all.map(b => ({ ...b, d: distM(here.lat, here.lng, b.lat, b.lng) })).sort((x, y) => x.d - y.d)[0];
@@ -1017,7 +1007,7 @@ function showCollect() {
     if ($("#dir")) $("#dir").textContent = `🧭 ${compass(br)} · 🗑️ ${nb.name || ""}`;
     const lk = $("#binLink"); if (lk) lk.href = mapsLink(nb.lat, nb.lng);
     const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
-    const at = d <= (qrFresh() ? 60 : 35) + Math.min(here.acc || 0, 40), weak = (here.acc || 0) > 60;
+    const at = d <= 35 + Math.min(here.acc || 0, 40), weak = (here.acc || 0) > 60;
     const qh = $("#qrHint"); if (qh && !qrFresh() && nb.qr && d < 80) qh.textContent = "🔳 " + L("This bin has a QR sticker: scan it for +2 points.", "على هذه الحاوية ملصق QR: امسحه لتحصل على +2 نقطة.");
     $("#binBtn").disabled = isDemoUser() ? left <= 0 : (!at || weak || left <= 0);
     $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
@@ -1175,7 +1165,7 @@ function earnWays(H) {
 function earnCard(H) {
   const cheap = (H.offers || []).slice().sort((a, b) => a.cost - b.cost)[0];
   return `<div class="card earnbox"><h3>⭐ ${L("How to earn points", "كيف تكسب النقاط")}</h3>
-    <p>${L("Pick up litter, throw it in any bin and take a photo there. The points add up, and you swap them for discounts at Al Dhafra shops.", "التقط النفايات وارمها في أي حاوية والتقط صورة هناك. تتجمع النقاط وتستبدلها بخصومات في متاجر الظفرة.")}
+    <p>${L("Pick up litter, throw it in any bin and take a photo there. The points add up, and you swap them for discounts at nearby shops.", "التقط النفايات وارمها في أي حاوية والتقط صورة هناك. تتجمع النقاط وتستبدلها بخصومات في متاجر الظفرة.")}
     ${cheap ? `<br><b>${L(`For example: ${cheap.cost} points = ${esc(cheap.title)} at ${esc(cheap.shop)}.`, `مثال: ${cheap.cost} نقطة = ${esc(cheap.title)} في ${esc(cheap.shop)}.`)}</b>` : ""}</p>
     <div class="earn2">${earnWays(H).map((w, i) => `<button onclick="showEarn(${i})"><span class="ei">${w.ic}</span><b>+${w.pts} ${L("points", "نقطة")}</b>
       <span class="en">${w.to ? `${w.from}–${w.to}` : `${w.from}+`} ${L("items", "قطع")}</span><small>${L(w.ex[0], w.ex[1])} ${L("in the bin", "في الحاوية")}</small></button>`).join("")}
@@ -1186,8 +1176,8 @@ function showEarn(i) {
   const H = U.home || {}, cheap = (H.offers || []).slice().sort((a, b) => a.cost - b.cost)[0];
   let title, steps;
   if (i === "animal") {
-    title = `🐢 +50 ${L("points: animal saved", "نقطة: إنقاذ حيوان")}`;
-    steps = [["📷", L("Take a photo of the animal in trouble (turtle, bird, fish in a net). Don't touch it.", "التقط صورة للحيوان في خطر (سلحفاة، طائر، سمكة في شبكة). لا تلمسه.")],
+    title = `🌊 +50 ${L("points: endangered marine life", "نقطة: كائنات بحرية مهددة")}`;
+    steps = [["📷", L("Take a photo of the endangered marine animal in trouble. Don't touch it.", "التقط صورة للكائن البحري المهدد الذي في خطر. لا تلمسه.")],
              ["🛟", L("Tap “Send to the beach guard”. The guard gets the photo and the place.", "اضغط «أرسل إلى حارس الشاطئ». يصل للحارس الصورة والمكان.")],
              ["📏", L("Stay 5 m away and keep people back.", "ابقَ على بعد 5 أمتار وأبعد الناس.")],
              ["⭐", L("When the guard rescues it, +50 points are added for you.", "عندما ينقذه الحارس تُضاف لك 50 نقطة.")]];
@@ -1374,7 +1364,8 @@ async function showMine() {
 
 // =====================================================================
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-applyLang(); iconize(document.querySelector("header")); userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); setTimeout(() => getModel().catch(() => {}), 1500);
+applyLang(); iconize(document.querySelector("header")); userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
+  if (!slow) setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => getModel().catch(() => {})), 8000); })();
 </script>
 
 </body>
