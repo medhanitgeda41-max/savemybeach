@@ -280,10 +280,6 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
 .demoacc{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border:1.5px dashed var(--soft);border-radius:12px;font-size:14px}
 
 .qrrow{margin-bottom:8px} .qrrow .btn{margin-top:0}
-.qrview{position:relative;width:100%;aspect-ratio:1/1;max-height:340px;border-radius:14px;overflow:hidden;background:#0F3A44;margin:10px 0}
-.qrview video{width:100%;height:100%;object-fit:cover;display:block}
-.qrframe{position:absolute;inset:18%;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 999px rgba(15,58,68,.35)}
-.qrsheet{position:fixed;inset:0;background:rgba(10,30,40,.6);display:flex;align-items:center;justify-content:center;z-index:2100;padding:16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -1015,7 +1011,6 @@ function showCollect() {
     const lk = $("#binLink"); if (lk) lk.href = mapsLink(nb.lat, nb.lng);
     const a = $("#arr"); if (a) a.style.transform = `rotate(${heading != null ? br - heading : br}deg)`;
     const at = d <= 35 + Math.min(here.acc || 0, 40), weak = (here.acc || 0) > 60;
-    const qh = $("#qrHint"); if (qh && !qrFresh() && nb.qr && d < 80) qh.textContent = "🔳 " + L("This bin has a QR sticker: scan it for +2 points.", "على هذه الحاوية ملصق QR: امسحه لتحصل على +2 نقطة.");
     $("#binBtn").disabled = isDemoUser() ? left <= 0 : (!at || weak || left <= 0);
     $("#binHint").textContent = weak ? `📡 ${L("Weak GPS", "إشارة ضعيفة")} (± ${Math.round(here.acc)} ${L("m", "م")})` : at ? "✅ " + L("You're at a bin!", "أنت عند الحاوية!") : "🔒 " + L("Unlocks at a bin", "يُفتح عند الحاوية");
     if (navigator.onLine) refreshBins(here);
@@ -1024,58 +1019,6 @@ function showCollect() {
   tick = setInterval(upd, 1000); upd();
 }
 
-// ----- bin QR stickers: scan in the app, or with the phone camera (the sticker opens this app with ?bin=...) -----
-let binQr = null; try { binQr = JSON.parse(store.get("smb_qr") || "null"); } catch {}
-const QR_MAX_AGE = 20 * 60e3;
-const qrFresh = () => !!(binQr && Date.now() - binQr.at < QR_MAX_AGE);
-function qrFromText(t) {
-  const m = String(t || "").match(/[?&]bin=([A-Za-z0-9_-]{1,40}\.[0-9a-f]{12})/) || String(t || "").match(/^SMB:([A-Za-z0-9_-]{1,40}\.[0-9a-f]{12})$/);
-  return m ? m[1] : null;
-}
-function gotBinQr(code) {
-  binQr = { code, at: Date.now() }; store.set("smb_qr", JSON.stringify(binQr));
-  toast("✅ " + (U.collect ? L("Bin QR scanned: now take the photo of the trash in the bin", "تم مسح رمز الحاوية: التقط الآن صورة النفايات في الحاوية") : L("Bin QR scanned. Start a clean-up to use it (20 min).", "تم مسح رمز الحاوية. ابدأ تنظيفاً لاستخدامه (20 دقيقة).")), 4500);
-  if (U.collect && U.tab === "home") showCollect();
-}
-(() => { const c = qrFromText(location.search); if (c) { gotBinQr(c); try { history.replaceState(null, "", location.pathname); } catch {} } })();
-function loadJsQR() { return window.jsQR ? Promise.resolve() : new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/jsqr.js"; s.onload = res; s.onerror = rej; document.head.appendChild(s); }); }
-let qrStream = null, qrLoop = 0;
-function closeQr() { cancelAnimationFrame(qrLoop); if (qrStream) qrStream.getTracks().forEach(t => t.stop()); qrStream = null; const d = document.getElementById("qrask"); if (d) d.remove(); }
-async function scanBinQr() {
-  try { await loadJsQR(); } catch { return toast(errText("network")); }
-  const d = document.createElement("div"); d.id = "qrask"; d.className = "qrsheet";
-  d.innerHTML = `<div class="locbox"><h2>🔳 ${L("Scan the bin’s QR code", "امسح رمز QR على الحاوية")}</h2>
-    <div class="qrview"><video id="qrVid" playsinline muted></video><span class="qrframe"></span></div>
-    <p class="muted" id="qrMsg">${L("Point the camera at the sticker on the bin.", "وجّه الكاميرا نحو الملصق على الحاوية.")}</p>
-    <label class="btn ghost">📷 ${L("Take a photo of the QR instead", "التقط صورة للرمز بدلاً من ذلك")}<input type="file" accept="image/*" capture="environment" class="hidden" onchange="qrFromPhoto(this)"></label>
-    <button class="btn ghost" onclick="closeQr()">${L("Close", "إغلاق")}</button></div>`;
-  document.body.appendChild(d);
-  try {
-    qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-    const v = $("#qrVid"); v.srcObject = qrStream; await v.play();
-    const c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true });
-    const tick = () => {
-      if (!qrStream) return;
-      if (v.readyState >= 2 && v.videoWidth) {
-        const k = Math.min(1, 640 / Math.max(v.videoWidth, v.videoHeight)); c.width = v.videoWidth * k | 0; c.height = v.videoHeight * k | 0;
-        g.drawImage(v, 0, 0, c.width, c.height);
-        const hit = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height, { inversionAttempts: "dontInvert" });
-        if (hit) { const code = qrFromText(hit.data); if (code) { closeQr(); return gotBinQr(code); } $("#qrMsg").textContent = L("That QR code isn’t a Save My Beach bin.", "هذا الرمز ليس لحاوية أنقذ شاطئي."); }
-      }
-      qrLoop = requestAnimationFrame(tick);
-    };
-    tick();
-  } catch { const m = $("#qrMsg"); if (m) m.textContent = L("Camera not available here. Take a photo of the QR instead.", "الكاميرا غير متاحة هنا. التقط صورة للرمز بدلاً من ذلك."); }
-}
-async function qrFromPhoto(inp) {
-  const f = inp.files && inp.files[0]; if (!f) return;
-  try {
-    const im = await fileToImage(f), k = Math.min(1, 1200 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement("canvas");
-    c.width = im.naturalWidth * k | 0; c.height = im.naturalHeight * k | 0; const g = c.getContext("2d"); g.drawImage(im, 0, 0, c.width, c.height);
-    const hit = jsQR(g.getImageData(0, 0, c.width, c.height).data, c.width, c.height), code = hit && qrFromText(hit.data);
-    if (code) { closeQr(); gotBinQr(code); } else $("#qrMsg").textContent = L("No bin QR found in that photo. Try closer.", "لم يُعثر على رمز الحاوية في الصورة. اقترب أكثر.");
-  } catch { $("#qrMsg").textContent = errText("photo"); }
-}
 const isDemoUser = () => !!(U.home && U.home.demoUser);
 async function finishCollect() {
   const C = U.collect; if (!C || busy) return;
@@ -1086,7 +1029,7 @@ async function finishCollect() {
     const p = prepare(await fileToImage(file));
     const [phone, loc, takenAt] = await Promise.all([phoneCheck(p.model), isDemoUser() ? getLocation(5000).catch(() => ({})) : getLocation(), photoTime(file)]);
     const sim = similarity(C.emb, await phoneFeatures(p.model));
-    const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now(), ...(qrFresh() ? { qr: binQr.code, qrAt: binQr.at } : {}) };
+    const drop = { photo: p.data, hash: p.hash, label: phone.label, conf: phone.conf, sim, takenAt: takenAt || Date.now(), ...loc, time: Date.now() };
     if (C.offline || !navigator.onLine) return saveDropForLater(C, drop);
     let r;
     try { r = await api("collect.finish", { cid: C.id, ...drop }, await userToken()); }
@@ -1098,7 +1041,7 @@ async function finishCollect() {
           <p>${catIcon(un.cat)} <b>${esc(un.title)}</b><br>🏪 ${esc(un.shop)}</p>
           ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
           <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
-        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have collected <b>${r.trash} piece${r.trash > 1 ? "s" : ""} of trash</b> so far.`, `جمعت حتى الآن <b>${r.trash} قطعة نفايات</b>.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to get: ${esc(nextGoal(r.total).goal.title)}`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى للحصول على: ${esc(nextGoal(r.total).goal.title)}`) : ""}</p>` : ""}${r.qr ? `<p>🔳 ${L("Includes +2 for scanning the bin’s QR code", "يشمل +2 لمسح رمز الحاوية")}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
+        <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have collected <b>${r.trash} piece${r.trash > 1 ? "s" : ""} of trash</b> so far.`, `جمعت حتى الآن <b>${r.trash} قطعة نفايات</b>.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to get: ${esc(nextGoal(r.total).goal.title)}`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى للحصول على: ${esc(nextGoal(r.total).goal.title)}`) : ""}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
         ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('mine')">⭐ ${L("My points", "نقاطي")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
       main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("A person will check it", "سيتحقق منه شخص")}</h2><button class="btn" onclick="showHome()">OK</button></div>`;
@@ -1120,7 +1063,7 @@ function saveDropForLater(C, drop) {
   busy = false;
 }
 async function cancelCollect() { const C = U.collect; endCollect(true); if (C && !C.offline) api("collect.cancel", { cid: C.id }, await userToken()).catch(() => {}); showHome(); }
-function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); binQr = null; store.set("smb_qr", null); }
+function endCollect() { stopWatch(); U.collect = null; store.set("smb_collect", null); try { store.set("smb_qr", null); } catch {} }
 
 // ----- rewards: points -> levels -> vouchers at Al Dhafra shops -----
 let rewardCat = "all", shopMap = null, shopMarkers = {};
