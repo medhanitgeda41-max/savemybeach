@@ -618,7 +618,8 @@ async function userToken() {
   const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
 }
 async function loadHome() {
-  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; if (U.home.account) store.set("smb_acc", U.home.account); homeRewards(); }
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + (U.home.earned != null ? U.home.earned : U.home.points); if (U.home.demoUser || /^demo$/i.test(U.home.account || "")) { store.set("smb_acc", null); store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; showGate(); return; }
+    if (U.home.account) store.set("smb_acc", U.home.account); homeRewards(); }
   catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
 }
 function userTabs() {
@@ -701,7 +702,7 @@ function homeRewards() {
 // ONE simple points box: points collected, trash collected, bar to 50, what is left
 function drinkGoal(H) { const o = ((H && H.offers) || []).find(x => x.id === "trial50" || x.trial); return o ? o.cost : 50; }
 function pointsBox(H, small) {
-  const goal = drinkGoal(H), pts = (H && H.points) || 0, trash = (H && H.trash) || 0, left = Math.max(0, goal - pts), pct = Math.min(100, Math.round(pts / goal * 100));
+  const goal = drinkGoal(H), pts = (H && (H.earned != null ? H.earned : H.points)) || 0, trash = (H && H.trash) || 0, left = Math.max(0, goal - pts), pct = Math.min(100, Math.round(pts / goal * 100));
   const code = H && (H.codes || []).find(c => /poster/i.test(c.shop || "") || /50%/.test(c.title || ""));
   const done = left === 0 || code;
   return `<div style="text-align:center">
@@ -1321,8 +1322,8 @@ function showCode(v, done) {                 // the discount code, big, and wher
     <p style="font-size:20px;margin:6px 0"><b>${esc(v.title || "")}</b></p>
     <div style="font-family:ui-monospace,Menlo,monospace;font-size:44px;font-weight:800;letter-spacing:6px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:14px 8px;margin:12px 0">${esc(v.code)}</div>
     <p style="font-size:18px;line-height:1.5">🏪 ${trial ? L("Show this code at <b>the shop where you saw the Save My Beach poster</b>.", "أظهر هذا الرمز في <b>المحل الذي رأيت فيه ملصق أنقذ شاطئي</b>.") : L(`Show this code at <b>${esc(v.shop)}</b>.`, `أظهر هذا الرمز في <b>${esc(v.shop)}</b>.`)}</p>
-    <p class="muted">${L("Keep this screen open or find the code later in Rewards.", "أبقِ هذه الشاشة مفتوحة أو ستجد الرمز لاحقاً في المكافآت.")}</p>
-    <button class="btn" onclick="showHome()">OK</button></div>`;
+    <p class="muted">${L("Keep this screen open, or find the code later in My points.", "أبقِ هذه الشاشة مفتوحة، أو ستجد الرمز لاحقاً في نقاطي.")}</p>
+    <button class="btn" onclick="userGo('mine')">OK</button></div>`;
 }
 
 // ----- account: keeps points, vouchers and reports on any phone (no email or phone number needed) -----
@@ -1343,6 +1344,8 @@ function accountCard(H) {
 async function accGo() {
   const user = $("#accUser").value.trim(), pass = $("#accPass").value, btn = $("#accBtn");
   if (!user || !pass) { $("#accErr").textContent = L("Write a username and a password.", "اكتب اسم المستخدم وكلمة المرور."); return; }
+  if (/^demo$/i.test(user)) { $("#accErr").textContent = L("Choose another username.", "اختر اسم مستخدم آخر."); return; }
+  if (accMode === "signup") { U.token = null; store.set("smb_u", null); store.set("smb_collect", null); U.collect = null; U.home = null; }   // new account starts at 0 points
   if (btn) btn.disabled = true;
   try {
     const r = accMode === "signup" ? await api("u.signup", { user, pass }, await userToken()) : await api("u.signin", { user, pass });
@@ -1363,13 +1366,15 @@ async function showMine() {
   main.innerHTML = `<div class="card">${pointsBox(H, false)}
     ${code ? `<div style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:6px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:12px 8px;margin:14px 0 6px;text-align:center">${esc(code.code)}</div>
       <p class="muted" style="text-align:center;margin:0">${L("Show this code at the shop.", "أظهر هذا الرمز في المحل.")}</p>`
-      : (H.points || 0) >= goal ? `<button class="btn coral" style="margin-top:14px" onclick="redeem('trial50', true)">🎟️ ${L("Show my discount code", "اعرض رمز الخصم")}</button>`
+      : (H.points || 0) >= goal ? `<div id="autoCode"><div class="spin"></div></div>`
       : `<button class="btn coral" style="margin-top:14px" onclick="userGo('home');startPhoto()">📷 ${L("Take a photo of trash", "صوّر النفايات")}</button>`}
   </div>
   <div class="card"><div class="accrow"><div class="avatar">${esc((H.account || "?").slice(0, 1).toUpperCase())}</div>
     <div style="flex:1"><b>@${esc(H.account || store.get("smb_acc") || "")}</b></div>
     <button class="btn ghost small" onclick="signOut()">${L("Sign out", "تسجيل الخروج")}</button></div></div>`;
+  if (!code && (H.points || 0) >= goal && !autoTried) { autoTried = true; redeem("trial50", true, { total: H.earned || H.points, trash: H.trash || 0 }); }
 }
+let autoTried = false;
 // first screen: username and password (sign up or sign in)
 function showGate() {
   U.tab = "home"; $("#tabs").innerHTML = "";
@@ -1388,6 +1393,8 @@ function showGate() {
 
 // =====================================================================
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+if (/^demo$/i.test(store.get("smb_acc") || "")) { store.set("smb_acc", null); store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.collect = null; }
+if (!store.get("smb_acc")) { store.set("smb_collect", null); U.collect = null; }
 applyLang(); iconize(document.querySelector("header")); userTabs(); !store.get("smb_acc") ? (U.token ? loadHome().then(() => store.get("smb_acc") ? userGo("home") : showGate()) : showGate()) : (U.collect ? showCollect() : showHome()); if (store.get("smb_acc")) loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
   if (!slow) setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => getModel().catch(() => {})), 8000); })();
 </script>
