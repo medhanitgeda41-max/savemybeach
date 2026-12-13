@@ -1,5 +1,5 @@
 // Save My Beach - offline support. The app and the AI model are saved on the phone.
-const CACHE = "smb-v40";
+const CACHE = "smb-v41";
 // only the small files at install (fast first visit); the AI model and tf.min.js are saved the first time they are used
 const FILES = ["./", "index.html", "manifest.webmanifest", "images/hero.jpg", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-180.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

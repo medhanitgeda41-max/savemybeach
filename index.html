@@ -294,7 +294,7 @@ nav.tabs button span .ic{width:24px;height:24px} nav.tabs button.on{color:var(--
   <div class="logo">🐢</div>
   <h1><span id="hdrName">Save My Beach</span><small id="hdrSub"></small></h1>
   <button class="lang" id="langBtn" onclick="toggleLang()" aria-label="Language">ع</button>
-  <div class="pill" id="hdrPill" onclick="userGo('rewards')">⭐ 0</div>
+  <div class="pill" id="hdrPill" onclick="userGo('mine')">⭐ 0</div>
 </header>
 
 <main id="main"></main>
@@ -618,14 +618,15 @@ async function userToken() {
   const r = await api("u.start"); U.token = r.token; store.set("smb_u", r.token); return U.token;
 }
 async function loadHome() {
-  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; homeRewards(); }
+  try { U.home = await api("u.home", {}, await userToken()); $("#hdrPill").textContent = "⭐ " + U.home.points; if (U.home.account) store.set("smb_acc", U.home.account); homeRewards(); }
   catch (e) { if (e.message === "auth") { store.set("smb_u", null); U.token = null; } }
 }
 function userTabs() {
-  const t = [["home", "🏖️", L("Home", "الرئيسية")], ["rewards", "🎁", L("Rewards", "المكافآت")], ["mine", "👥", L("Me", "حسابي")]];
+  if (!store.get("smb_acc")) { $("#tabs").innerHTML = ""; return; }      // not signed in yet: no tabs
+  const t = [["home", "🏖️", L("Home", "الرئيسية")], ["mine", "⭐", L("My points", "نقاطي")]];
   $("#tabs").innerHTML = t.map(([k, i, n]) => `<button class="${U.tab === k ? "on" : ""}" onclick="userGo('${k}')"><span>${i}</span>${n}</button>`).join("");
 }
-function userGo(tab) { U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else if (tab === "rewards") showRewards(); else showMine(); window.scrollTo(0, 0); }
+function userGo(tab) { if (!store.get("smb_acc")) return showGate(); if (tab === "rewards") tab = "mine"; U.tab = tab; userTabs(); if (tab === "home") (U.collect ? showCollect() : showHome()); else showMine(); window.scrollTo(0, 0); }
 
 const EAD_PHONE = "800555";
 const ALDHAFRA_BEACHES = [
@@ -654,11 +655,11 @@ function showHome() {
     <div class="danger"><b>🚨 ${L("Dangerous", "خطير")}</b><span>${L("Endangered marine life, oil, nets or drums go straight to the beach guard.", "الكائنات البحرية المهددة والزيت والشباك والبراميل تُرسل مباشرة إلى حارس الشاطئ.")}</span></div>
     <div class="small"><b>♻️ ${L("Small litter", "نفايات صغيرة")}</b><span>${L("Pick it up, drop it in a bin and earn points for shop discounts.", "التقطها وضعها في الحاوية واكسب نقاطاً لخصومات المتاجر.")}</span></div>
   </div>
-  <div class="card" id="homeRewards" onclick="userGo('rewards')"></div>
+  <div class="card" id="homeRewards" onclick="userGo('mine')" style="cursor:pointer"></div>
   <div class="quick">
     <a href="tel:${EAD_PHONE}"><span>📞</span>EAD 800 555</a>
     <a href="tel:999"><span>🚑</span>${L("Emergency 999", "الطوارئ 999")}</a>
-    <button onclick="userGo('rewards')"><span>🎁</span>${L("Rewards", "المكافآت")}</button>
+    <button onclick="userGo('mine')"><span>⭐</span>${L("My points", "نقاطي")}</button>
   </div>
   <p class="foot">🔒 ${L("No name needed. Guards never see who reported.", "لا حاجة لاسمك. الحراس لا يرون من أرسل البلاغ.")}</p>`;
   locBanner(); homeRewards();
@@ -678,7 +679,8 @@ function ring(pct, big, small, size = 104) {
 }
 // "You have 10 points. 10 more points to get: 50% off a drink" - one simple line everyone understands
 function nextGoal(points) {
-  const offers = ((U.home && U.home.offers) || []).filter(o => o && o.cost > 0).sort((x, y) => x.cost - y.cost);
+  const all = ((U.home && U.home.offers) || []).filter(o => o && o.cost > 0), tr = all.filter(o => o.id === "trial50" || o.trial);
+  const offers = (tr.length ? tr : all).sort((x, y) => x.cost - y.cost);
   const goal = offers.find(o => o.cost > points), ready = offers.filter(o => o.cost <= points).pop();
   return { goal, ready, more: goal ? goal.cost - points : 0 };
 }
@@ -694,19 +696,23 @@ function progressCore(points, g) {
 }
 function homeRewards() {
   const el = document.getElementById("homeRewards"); if (!el) return;
-  const H = U.home;
-  if (!H) { el.innerHTML = `<div class="pcard">${ring(0, "⭐", L("points", "نقاط"))}<div class="pinfo"><span class="medal">🎁 ${L("Rewards", "المكافآت")}</span><div class="goal"><div class="gic">🍔</div><div><b>${L("Clean up, get discounts", "نظّف واحصل على خصومات")}</b><small>👕 👟 ⌚ 🏖️</small></div></div></div></div>`; return; }
-  const levels = H.levels || [], earned = H.earned || H.points || 0, lv = H.level || levels[0] || { id: "bronze", name: "Bronze", min: 0 };
-  const next = levels.find(l => l.min > earned);
-  const goal = (H.offers || []).filter(o => o.cost > H.points).sort((x, y) => x.cost - y.cost)[0];
-  const ready = (H.offers || []).some(o => o.cost <= H.points);
-  const pct = goal ? Math.round(H.points / goal.cost * 100) : ready ? 100 : 0;
-  el.innerHTML = `<p style="margin:0 0 10px;font-size:17px;line-height:1.4">⭐ ${progressLine(H.points || 0, H.trash || 0)}</p><div class="pcard">${ring(pct, H.points, "⭐ " + L("points", "نقطة"))}
-    <div class="pinfo"><span class="medal">${LEVEL_ICON[lv.id] || "🥉"} ${esc(lvName(lv))}</span>
-      ${goal ? `<div class="goal"><div class="gic">${catIcon(goal.cat)}</div><div><b>${esc(goal.title)}</b><small>🏪 ${esc(goal.shop)} · ${L(`${goal.cost - H.points} more points for this voucher`, `تحتاج ${goal.cost - H.points} نقطة لهذه القسيمة`)}</small></div></div>`
-        : `<div class="goal"><div class="gic">${ready ? "🎉" : "🎁"}</div><div><b>${ready ? L("A voucher is ready!", "قسيمة جاهزة!") : L("Vouchers coming soon", "القسائم قريباً")}</b></div></div>`}
-      ${next ? `<div class="bar"><i style="width:${Math.round((earned - lv.min) / (next.min - lv.min) * 100)}%"></i></div><small class="muted" style="font-size:12px">${LEVEL_ICON[next.id] || ""} ${L(`${next.min - earned} more points to reach ${lvName(next)}`, `${next.min - earned} نقطة للوصول إلى المستوى ${lvName(next)}`)}</small>` : ""}
-    </div></div>`;
+  el.innerHTML = pointsBox(U.home, true);
+}
+// ONE simple points box: points collected, trash collected, bar to 50, what is left
+function drinkGoal(H) { const o = ((H && H.offers) || []).find(x => x.id === "trial50" || x.trial); return o ? o.cost : 50; }
+function pointsBox(H, small) {
+  const goal = drinkGoal(H), pts = (H && H.points) || 0, trash = (H && H.trash) || 0, left = Math.max(0, goal - pts), pct = Math.min(100, Math.round(pts / goal * 100));
+  const code = H && (H.codes || []).find(c => /poster/i.test(c.shop || "") || /50%/.test(c.title || ""));
+  const done = left === 0 || code;
+  return `<div style="text-align:center">
+    <div style="font-size:${small ? 40 : 56}px;font-weight:800;color:var(--teal);line-height:1">⭐ ${pts}</div>
+    <div style="font-size:17px;font-weight:700;margin-top:4px">${L("points collected", "نقطة جمعتها")}</div>
+    ${trash ? `<div class="muted" style="margin-top:2px">🗑️ ${L(`${trash} piece${trash > 1 ? "s" : ""} of trash collected`, `${trash} قطعة نفايات جمعتها`)}</div>` : ""}
+    <div style="background:#EAF1F0;border-radius:99px;height:16px;margin:14px 0 8px;overflow:hidden"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,#1E6E6E,#5FB3A1);border-radius:99px"></div></div>
+    <div style="font-size:15px" class="muted">${Math.min(pts, goal)} / ${goal} ${L("points", "نقطة")} 🥤</div>
+    ${done ? `<p style="font-size:19px;line-height:1.45;margin:12px 0 0">🎉 <b>${L("You reached " + goal + " points!", "وصلت إلى " + goal + " نقطة!")}</b><br>${L("Go back to the shop where you saw the poster and enjoy your drink at <b>50% off</b>.", "ارجع إلى المحل الذي رأيت فيه الملصق واستمتع بمشروبك بخصم <b>50%</b>.")}</p>`
+      : `<p style="font-size:19px;line-height:1.45;margin:12px 0 0"><b>${L(`${left} more points`, `${left} نقطة متبقية`)}</b> ${L("to get your drink at 50% off 🥤", "لتحصل على مشروبك بخصم 50% 🥤")}</p>`}
+  </div>`;
 }
 
 function showRetake(q, photo) {
@@ -1092,7 +1098,7 @@ async function finishCollect() {
           ${un.lat != null ? `<a class="btn ghost" href="${mapsLink(un.lat, un.lng, false)}" target="_blank" rel="noopener">🧭 ${L("Go to the shop", "اذهب إلى المتجر")}</a>` : ""}
           <button class="btn coral" onclick="${un.sid ? "orderSheet" : "redeem"}('${esc(un.id)}')">${un.sid ? "🛍️ " + L("Order it", "اطلبه") : "🎟️ " + L("Get my code", "احصل على الرمز")}</button></div>` : ""}
         <div class="card hero"><div class="big">🎉</div><h2>+${r.points} ⭐</h2><p>${L("Thank you for cleaning the beach!", "شكراً لتنظيف الشاطئ!")}</p>${r.total != null ? `<p style="font-size:18px;line-height:1.5">${r.trash ? L(`You have collected <b>${r.trash} piece${r.trash > 1 ? "s" : ""} of trash</b> so far.`, `جمعت حتى الآن <b>${r.trash} قطعة نفايات</b>.`) + "<br>" : ""}${L(`You reached <b>${r.total} points</b>!`, `وصلت إلى <b>${r.total} نقطة</b>!`)}<br>${nextGoal(r.total).goal ? L(`<b>${nextGoal(r.total).more} more points</b> to get: ${esc(nextGoal(r.total).goal.title)}`, `تحتاج <b>${nextGoal(r.total).more} نقطة</b> أخرى للحصول على: ${esc(nextGoal(r.total).goal.title)}`) : ""}</p>` : ""}${r.qr ? `<p>🔳 ${L("Includes +2 for scanning the bin’s QR code", "يشمل +2 لمسح رمز الحاوية")}</p>` : ""}<div class="points-big">⭐ ${r.total}</div>
-        ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('rewards')">🎁 ${L("Rewards", "المكافآت")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
+        ${r.capped ? `<p class="muted">${L("Today's points limit reached.", "وصلت إلى حد النقاط اليوم.")}</p>` : ""}<button class="btn coral" onclick="userGo('mine')">⭐ ${L("My points", "نقاطي")}</button><button class="btn ghost" onclick="showHome()">${L("Home", "الرئيسية")}</button></div>`;
     } else if (r.result === "held") {
       main.innerHTML = `<div class="card hero"><div class="big">🕒</div><h2>${L("A person will check it", "سيتحقق منه شخص")}</h2><button class="btn" onclick="showHome()">OK</button></div>`;
     } else {
@@ -1336,35 +1342,56 @@ function accountCard(H) {
     <div class="demoacc"><span>🎮 ${L("Demo account", "حساب تجريبي")}: <b>demo</b> / <b>demo2026</b></span><button class="btn small teal" onclick="demoSignIn()">${L("Try it", "جرّب")}</button></div></div>`;
 }
 async function accGo() {
-  const user = $("#accUser").value.trim(), pass = $("#accPass").value;
+  const user = $("#accUser").value.trim(), pass = $("#accPass").value, btn = $("#accBtn");
+  if (!user || !pass) { $("#accErr").textContent = L("Write a username and a password.", "اكتب اسم المستخدم وكلمة المرور."); return; }
+  if (btn) btn.disabled = true;
   try {
     const r = accMode === "signup" ? await api("u.signup", { user, pass }, await userToken()) : await api("u.signin", { user, pass });
     U.token = r.token; store.set("smb_u", r.token); toast("✅ " + (accMode === "signup" ? L("Account created", "تم إنشاء الحساب") : L("Signed in", "تم تسجيل الدخول")));
-    await loadHome(); showMine();
-  } catch (e) { $("#accErr").textContent = errText(e.message); }
+    store.set("smb_acc", user.toLowerCase()); await loadHome(); userGo("home");
+  } catch (e) { if (btn) btn.disabled = false; $("#accErr").textContent = errText(e.message); }
 }
-async function demoSignIn() { accMode = "signin"; showMine(); setTimeout(() => { $("#accUser").value = "demo"; $("#accPass").value = "demo2026"; accGo(); }, 50); }
+async function demoSignIn() { accMode = "signin"; showGate(); setTimeout(() => { $("#accUser").value = "demo"; $("#accPass").value = "demo2026"; accGo(); }, 50); }
 function signOut() {
   if (!confirm(L("Sign out on this phone? Your points stay safe in your account.", "تسجيل الخروج من هذا الهاتف؟ نقاطك تبقى محفوظة في حسابك."))) return;
-  store.set("smb_u", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; accMode = "signin"; loadHome(); showMine();
+  store.set("smb_u", null); store.set("smb_acc", null); store.set("smb_collect", null); U.token = null; U.home = null; U.collect = null; $("#hdrPill").textContent = "⭐ 0"; accMode = "signin"; showGate();
 }
 async function showMine() {
+  if (!store.get("smb_acc")) return showGate();
   main.innerHTML = `<div class="card hero"><div class="spin"></div></div>`;
   await loadHome(); const H = U.home;
   if (!H) { main.innerHTML = `<div class="card hero"><p>${esc(errText("network"))}</p><button class="btn" onclick="showMine()">${L("Try again", "حاول مرة أخرى")}</button></div>`; return; }
-  const st = { new: ["⏳", "Waiting for a guard", "بانتظار الحارس", "b-high"], accepted: ["🏃", "Guard on the way", "الحارس في الطريق", "b-high"], done: ["✅", "Solved", "تم الحل", "b-done"], rejected: ["🤖", "Stopped by the AI", "أوقفه الذكاء الاصطناعي", "b-review"],
-               merged: ["🤝", "Added as witness", "أُضيف كشاهد", "b-ok"], open: ["♻️", "Clean-up started", "بدأ التنظيف", "b-ok"], held: ["🕒", "Being checked", "قيد التحقق", "b-review"], expired: ["⌛", "Time ran out", "انتهى الوقت", "b-review"], cancelled: ["✖️", "Cancelled", "أُلغي", "b-review"] };
-  const items = H.reports || [];
-  main.innerHTML = accountCard(H) + `<div class="card"><h2>🗂️ ${L("My reports", "بلاغاتي")}</h2>
-    ${items.length ? items.map(r => { const [ic, en, ar, cls] = st[r.status] || ["•", r.status, r.status, "b-review"]; return `<div class="vrow"><div class="vic">${r.kind === "cleanup" ? "♻️" : CAT_ICON[r.category] || "🚨"}</div>
-      <div class="vm"><b>${esc(r.kind === "cleanup" ? L("Clean-up", "تنظيف") : catTitle(r.category, r.title))}</b><span>${ago(r.time)}</span><br><span class="badge ${cls}" style="margin-top:4px">${ic} ${L(en, ar)}</span></div>
-      ${r.points ? `<b style="color:var(--teal)">+${r.points} ⭐</b>` : ""}</div>`; }).join("") : `<p class="muted">📷 ${L("Nothing sent yet.", "لم ترسل شيئاً بعد.")}</p>`}
-  </div>`;
+  const goal = drinkGoal(H), code = (H.codes || []).find(c => /poster/i.test(c.shop || "") || /50%/.test(c.title || ""));
+  main.innerHTML = `<div class="card">${pointsBox(H, false)}
+    ${code ? `<div style="font-family:ui-monospace,Menlo,monospace;font-size:40px;font-weight:800;letter-spacing:6px;background:#fff;color:#10282E;border:2px dashed var(--coral);border-radius:16px;padding:12px 8px;margin:14px 0 6px;text-align:center">${esc(code.code)}</div>
+      <p class="muted" style="text-align:center;margin:0">${L("Show this code at the shop.", "أظهر هذا الرمز في المحل.")}</p>`
+      : (H.points || 0) >= goal ? `<button class="btn coral" style="margin-top:14px" onclick="redeem('trial50', true)">🎟️ ${L("Show my discount code", "اعرض رمز الخصم")}</button>`
+      : `<button class="btn coral" style="margin-top:14px" onclick="userGo('home');startPhoto()">📷 ${L("Take a photo of trash", "صوّر النفايات")}</button>`}
+  </div>
+  <div class="card"><div class="accrow"><div class="avatar">${esc((H.account || "?").slice(0, 1).toUpperCase())}</div>
+    <div style="flex:1"><b>@${esc(H.account || store.get("smb_acc") || "")}</b></div>
+    <button class="btn ghost small" onclick="signOut()">${L("Sign out", "تسجيل الخروج")}</button></div></div>`;
+}
+// first screen: username and password (sign up or sign in)
+function showGate() {
+  U.tab = "home"; $("#tabs").innerHTML = "";
+  const up = accMode === "signup";
+  main.innerHTML = `<section class="shore" style="background-image:url('${COAST_PHOTOS.hero}')">
+    <h2>${L("Keep our beach clean", "حافظ على شاطئنا نظيفاً")}</h2>
+    <p>${L("Collect trash, earn points, get a drink at 50% off 🥤", "اجمع النفايات واكسب النقاط واحصل على مشروب بخصم 50% 🥤")}</p></section>
+  <div class="card acc"><h3>👤 ${up ? L("Create your account", "أنشئ حسابك") : L("Sign in", "تسجيل الدخول")}</h3>
+    <p class="muted" style="margin-top:0">${L("Just a username and a password. No email or phone number.", "فقط اسم مستخدم وكلمة مرور. بدون بريد أو رقم هاتف.")}</p>
+    <label for="accUser">${L("Username", "اسم المستخدم")}</label><input id="accUser" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="${L("e.g. sara22", "مثال: sara22")}">
+    <label for="accPass">${L("Password (6+ letters)", "كلمة المرور (6 أحرف أو أكثر)")}</label><input id="accPass" type="password" autocomplete="${up ? "new-password" : "current-password"}" onkeydown="if(event.key==='Enter')accGo()">
+    <p class="muted" id="accErr" style="color:var(--red)"></p>
+    <button class="btn coral" id="accBtn" onclick="accGo()">${up ? L("Create account", "إنشاء حساب") : L("Sign in", "دخول")}</button>
+    <button class="btn ghost" onclick="accMode='${up ? "signin" : "signup"}';showGate()">${up ? L("I already have an account", "لدي حساب بالفعل") : L("Create a new account", "إنشاء حساب جديد")}</button>
+    <div class="demoacc"><span>🎮 ${L("Demo account", "حساب تجريبي")}: <b>demo</b> / <b>demo2026</b></span><button class="btn small teal" onclick="demoSignIn()">${L("Try it", "جرّب")}</button></div></div>`;
 }
 
 // =====================================================================
 if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
-applyLang(); iconize(document.querySelector("header")); userTabs(); U.collect ? showCollect() : showHome(); loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
+applyLang(); iconize(document.querySelector("header")); userTabs(); !store.get("smb_acc") ? (U.token ? loadHome().then(() => store.get("smb_acc") ? userGo("home") : showGate()) : showGate()) : (U.collect ? showCollect() : showHome()); if (store.get("smb_acc")) loadHome(); askLocationAtStart(); setTimeout(flushQueue, 2500); (() => { const c = navigator.connection || {}, slow = c.saveData || /(^|-)2g|3g/.test(c.effectiveType || "");
   if (!slow) setTimeout(() => (window.requestIdleCallback || (f => setTimeout(f, 1)))(() => getModel().catch(() => {})), 8000); })();
 </script>
 
